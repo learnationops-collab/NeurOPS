@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, StickyNote, Undo2, UserX } from 'lucide-react';
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
+import { colorDe } from '../../salesMax/colas';
 import { useProceso } from './Acciones';
-import { OBJECIONES, PROTOCOLOS, atrasado, cuandoToca, cuotaQueDebe, detalleDeEtapa, diaCorto, dinero, elegiblesDe, eraDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, pagoDe, paraDe, pct, resultadoDe, segmentoDe } from './modelo';
+import { OBJECIONES, PROTOCOLOS, atrasado, cuandoToca, cuotaQueDebe, detalleDeEtapa, diaCorto, dinero, elegiblesDe, eraDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, pagoDe, paraDe, pct, resultadoDe, segmentoDe, sinTomar } from './modelo';
 
 const TANDA = 80;
 const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
@@ -52,6 +53,7 @@ const TIPOS = [...OBJECIONES.map((o) => ({ value: o.id, label: o.label, short: o
 /** Si la objeción fue logística o de miedo: tocarla la marca. Al pasar el mouse se lee lo que escribió el closer. */
 function Objecion({ caso, onObjecion }) {
     const o = objecionDe(caso), dicho = caso.objecion?.replace(/\|/g, '/');
+    if (!o.id && !dicho && sinTomar(caso)) return nada;  // no hubo llamada: no hay qué marcar
     return (
         <span className={'pt-obj' + (o.id ? ' pt-obj--puesta' + (o.de ? ' pt-obj--ia' : '') : caso.objecion ? ' pt-obj--falta' : '')} style={{ '--c': o.c }} data-tip={dicho ? `${o.id ? o.label : 'Objeción'}|${dicho.length > 220 ? dicho.slice(0, 220) + '…' : dicho}` : o.id ? `Objeción|${o.label}` : 'Marcar la objeción'} onClick={parar} onKeyDown={parar}>
             <Select size="sm" label={`Objeción de ${caso.nombre || 'la persona'}`} value={o.id || ''} options={TIPOS.filter((t) => t.value === (o.id || '') || !t.value.endsWith('_ia'))} onChange={(v) => onObjecion([caso], v || null)} />
@@ -71,7 +73,13 @@ export function Asignado({ caso, equipo, onAsignar }) {
     );
 }
 
-/** «Era de Jean Carlo»: la llamada la tuvo otro closer. Se lee antes de escribirle. */
+/** De qué closer era la última call. La propia va callada: lo que hay que ver es que era de otro. */
+function CloserInicial({ caso, equipo }) {
+    if (!caso.closer) return nada;
+    const p = equipo.find((x) => x.id === caso.closer_id);
+    return <span className={'pt-closer' + (p?.yo ? ' pt-closer--yo' : '')} data-tip={`Tuvo la última call|${caso.closer}`}><Avatar name={caso.closer} color={p?.c || colorDe(caso.closer_id)} size="xs" /><span className="trunc">{p?.yo ? 'Yo' : p?.corto || caso.closer}</span></span>;
+}
+/** «Era de Jean Carlo»: la llamada la tuvo otro closer. En la ficha, y en la lista donde no entra «Closer inicial». */
 export function EraDe({ caso }) {
     const closer = eraDe(caso);
     return closer && <span className="pt-era" data-tip={`Era de ${closer}|Tuvo la última call con esta persona.`}><Undo2 size={11} aria-hidden="true" /><span>Era de {closer}</span></span>;
@@ -167,7 +175,7 @@ export default function Tabla({ lista, protocolo, whatsapp = null, grupos, orden
 
     return (
         <div className="pt-caja">
-            <table className={'pt-tabla' + (lista.monto ? ' pt-tabla--cobro' : '')} data-lista={lista.id}>
+            <table className={'pt-tabla' + (lista.monto ? ' pt-tabla--cobro' : ' pt-tabla--call') + (mias ? '' : ' pt-tabla--todas')} data-lista={lista.id}>
                 <thead>
                     <tr>
                         <th scope="col" className="pt-c-tilde"><Tilde checked={todas} mixto={algunas && !todas} label="Elegir todas" onChange={(v) => onElegir(visibles, v)} /></th>
@@ -207,7 +215,8 @@ export default function Tabla({ lista, protocolo, whatsapp = null, grupos, orden
                                     </th>
                                     {columnas.slice(1).map(([k]) => (
                                         <td key={k} data-c={k}>
-                                            {k === 'telefono' && whatsapp && c.telefono ? <button type="button" className="pt-tel num" data-tip="Escribirle por WhatsApp" onClick={(e) => { e.stopPropagation(); whatsapp(c); }}><MessageCircle size={14} aria-hidden="true" /><span>{c.telefono}</span></button>
+                                            {k === 'closer' ? <CloserInicial caso={c} equipo={equipo} />
+                                                : k === 'telefono' && whatsapp && c.telefono ? <button type="button" className="pt-tel num" data-tip="Escribirle por WhatsApp" onClick={(e) => { e.stopPropagation(); whatsapp(c); }}><MessageCircle size={14} aria-hidden="true" /><span>{c.telefono}</span></button>
                                                 : k === 'etapa' ? <Etapa caso={c} protocolo={protocolo} tope={tope} onPaso={(clave, op) => onPaso([c], clave, op)} />
                                                 : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} />
                                                     : k === 'objecion' ? <Objecion caso={c} onObjecion={onObjecion} /> : CELDAS[k](c)}

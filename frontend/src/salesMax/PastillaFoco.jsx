@@ -27,8 +27,8 @@ export function Pastilla({ foco, onAbrir, className = '' }) {
     return (
         <span className={`sm-pas${abierto ? ' sm-pas--va' : ''} ${className}`} style={{ '--c': cola.c }} role="timer">
             {abierto && <cola.Icono size={15} aria-hidden="true" />}
-            {abierto && <button type="button" className="sm-pas-t num" onClick={onAbrir} data-tip={`Flowmodoro|${cola.label}`}>{reloj((ahora - abierto.desde) / 1000)}</button>}
-            <button type="button" className="sm-pas-b" aria-label={abierto ? 'Parar el Flowmodoro' : 'Empezar el Flowmodoro'} data-tip={abierto ? 'Parar|Y tomarte un descanso' : `Flowmodoro|Mide el tiempo que le dedicás a ${cola.label}`}
+            {abierto && <button type="button" className="sm-pas-t num" onClick={onAbrir} data-tip={`Max|${cola.label}`}>{reloj((ahora - abierto.desde) / 1000)}</button>}
+            <button type="button" className="sm-pas-b" aria-label={abierto ? 'Parar el tiempo' : 'Empezar el tiempo'} data-tip={abierto ? 'Parar|Y tomarte un descanso' : `Max|Mide el tiempo que le dedicás a ${cola.label}`}
                 onClick={() => (abierto ? parar({ descansar: true }) : empezar(foco))}>
                 {abierto ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
             </button>

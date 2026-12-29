@@ -38,6 +38,7 @@ import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import ProtocoloPage from './pages/protocolo/ProtocoloPage';
 import PastillaFoco from './salesMax/PastillaFoco';
+import { Camino } from './sesion/volver';
 import WorkshopPage from './pages/workshop/WorkshopPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
@@ -88,6 +89,11 @@ function SoloInterno({ children }) {
   return esRutaPublica(pathname) ? null : children;
 }
 
+function CaminoDeLaCuenta() {
+  const { user } = useAuth();
+  return <Camino uid={user?.id} />;
+}
+
 // Al entrar y salir de la práctica de una guía se remonta la pantalla: un ejemplo no queda al lado de un lead real (ADR-W660).
 function Rutas({ children }) {
   return <Routes key={useVersionPractica()}>{children}</Routes>;
@@ -109,6 +115,7 @@ function App() {
             <BugReportWidget />
             <HostVentanas />
             <PastillaFoco />
+            <CaminoDeLaCuenta />
             <CentroDeAvisos />
             <BibliotecaGuias />
             <EditorGuias />

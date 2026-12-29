@@ -28,6 +28,7 @@ import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
+import { useVolver } from '../../sesion/volver';
 import '../comercial/comercial.css';
 import '../../components/dashboard/pareja.css';
 import './clarity-v6.css';
@@ -134,6 +135,7 @@ const formatIdcardDate = (iso) => {
 
 const Mazo = () => {
     const navigate = useNavigate();
+    const volver = useVolver();
     const { user, logout } = useAuth();
     const { pendingCount, abrirGuias } = useGuias();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -1599,6 +1601,8 @@ const Mazo = () => {
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
                 <div className={`topin topin--buscador${conBarra ? ' topin--barra' : ''}${barraPlena ? ' topin--plena' : ''}`}>
                     <div className="brand-v6">
+                        {/* De dónde se vino (ADR-W700), p. ej. Sales Maximization; entrando directo no está. */}
+                        {volver && <IconButton className="volver-v6" icon={<ArrowLeft size={16} aria-hidden="true" />} label={volver.label} data-tip={volver.label} size="sm" onClick={volver.ir} />}
                         {/* Solo el isotipo (Mario, 08/12/2026): el aprobado de la biblioteca de logos, sin aura por el tamaño. */}
                         <svg className="logo-v6" viewBox="0 0 100 100" role="img" aria-label="Learnation">
                             <defs>

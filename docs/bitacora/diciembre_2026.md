@@ -2101,3 +2101,10 @@
 ### 29/12/2026 · Las calls de closers que ya no están, mitad para Dari y mitad para Andrés (ADR-W699)
 - Las de los últimos 60 días de Jean Carlo y Juliana Avila dejan de estar sin asignar ([protocolo_casos.py](../../app/services/protocolo_casos.py)).
 - Si la llamada la tuvo otro closer se lee «Era de …» en la lista y en la ficha del costado ([Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx), [PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).
+
+### 29/12/2026 · Sales Maximization: «Max», volver, closer inicial y objeciones (ADR-W700)
+- El reloj de Hoy dice «Max» y compara Esperado (las horas libres de llamadas de hoy) con Obtenido; la sección Tareas ya no está, salvo que la dirección sume una ([Flowmodoro.jsx](../../frontend/src/salesMax/Flowmodoro.jsx), [Hoy.jsx](../../frontend/src/pages/protocolo/Hoy.jsx)).
+- La flecha del encabezado vuelve a la pantalla de antes, tal como estaba, en Sales Maximization y en el mazo de llamadas ([volver.js](../../frontend/src/sesion/volver.js)).
+- Calls se ordena logístico, miedo y no shows, y suma la columna «Closer inicial» al lado de Asignado ([listas.js](../../frontend/src/pages/protocolo/listas.js), [Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx)).
+- Las llamadas de Mario que no cerraron son de Dari; sus cierres siguen siendo suyos en Cash ([protocolo_casos.py](../../app/services/protocolo_casos.py)).
+- Lo que el triage descalificó por «No tenía dinero» aparece como logística marcada por el equipo ([objeciones_service.py](../../app/services/objeciones_service.py)).

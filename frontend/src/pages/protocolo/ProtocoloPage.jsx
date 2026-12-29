@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
+import { useVolver } from '../../sesion/volver';
 import { useEstadoGuardado } from '../../hooks/useEstadoGuardado';
 import useEscribirWhatsapp from '../../components/whatsapp/useEscribirWhatsapp';
 import { localToday } from '../../utils/datetime';
@@ -204,13 +205,15 @@ export default function ProtocoloPage() {
     const recargar = () => Object.values(fuentes).forEach((f) => f.recargar());
     const conMazo = CON_MAZO.some((x) => [user?.role, ...(user?.roles || [])].includes(x)), delMazo = CON_MAZO.includes(user?.role);
     const lado = !!persona || app.resumen;
+    // A la pantalla de donde se vino; quien entró directo y tiene mazo, a sus llamadas.
+    const volver = useVolver() || (delMazo ? { label: 'Volver a tus llamadas', ir: () => navigate('/closer/deck?step=calls') } : null);
 
     return (
         <>
             <div className="thalamus thalamus-app cprot" data-theme={dataThemeDe(apariencia)}>
                 <div className="wrap">
-                    <PageHeader title={TITULO_CASH} logo={delMazo
-                        ? <IconButton className="sm-volver" label="Volver a tus llamadas" data-tip="Volver a tus llamadas" icon={<ArrowLeft size={18} aria-hidden="true" />} onClick={() => navigate('/closer/deck?step=calls')} />
+                    <PageHeader title={TITULO_CASH} logo={volver
+                        ? <IconButton label={volver.label} data-tip={volver.label} icon={<ArrowLeft size={18} aria-hidden="true" />} onClick={volver.ir} />
                         : <span className="icono-m" aria-hidden="true"><CircleDollarSign size={19} /></span>}
                         actions={lista && (
                             <div className="barra pt-barra">

@@ -68,7 +68,7 @@ function latir() {
     const quieta = Date.now() - Math.max(movimiento, guardado()?.mov || 0);
     if (quieta > QUIETO_MS) {
         parar({ hace: quieta });
-        avisar('El Flowmodoro se paró: 45 minutos sin actividad');
+        avisar('Max se paró: 45 minutos sin actividad');
         return;
     }
     guardar({ visto: Date.now() });

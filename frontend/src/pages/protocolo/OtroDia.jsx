@@ -1,5 +1,5 @@
 // El checklist de otro día (ADR-W694): se abre al tocar un hueco del calendario que no es de hoy. De uno que viene se ve cuánto
-// hay libre y se le dejan tareas; de uno que pasó, lo que se hizo y el tiempo. Trabajar es siempre en el de hoy.
+// hay libre; de uno que pasó, lo que se hizo y el tiempo. Trabajar es siempre en el de hoy.
 import { ArrowRight, CalendarRange } from 'lucide-react';
 import { Button, EmptyState, SkeletonPanel } from '../../components/standard';
 import { LineaDelDia } from '../../salesMax/Flowmodoro';
@@ -28,9 +28,9 @@ export default function OtroDia({ dia, onHoy }) {
                 </div>
                 <LineaDelDia bloques={datos.bloques} tramos={datos.foco.tramos} ahora={0} />
             </Paso>
-            {(viene || datos.tareas.length > 0) && (
+            {datos.tareas.length > 0 && (
                 <Paso titulo="Tareas" aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']} detalle={faltan > 0 && <span className="pt-cuenta num">{faltan}</span>}>
-                    <Tareas tareas={datos.tareas} onAgregar={viene ? dia.agregar : null} onTildar={dia.tildar} onBorrar={dia.borrar} />
+                    <Tareas tareas={datos.tareas} onTildar={dia.tildar} onBorrar={dia.borrar} />
                 </Paso>
             )}
         </div>

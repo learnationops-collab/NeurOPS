@@ -60,6 +60,8 @@ const RESULTADOS = {
 };
 /** {label, Icono, c} de la última call; null si no hay. */
 export const resultadoDe = (caso) => (caso.resultado?.label ? RESULTADOS[caso.resultado.key] || { label: caso.resultado.label, Icono: Phone, c: 'var(--idle)' } : null);
+/** La última call no se tomó: no vino, canceló o la reprogramó y no volvió a agendar. */
+export const sinTomar = (caso) => ['no_show', 'cancelo', 'reagendo'].includes(caso.resultado?.key);
 // De qué tipo fue la objeción (ADR-W690): el closer lo elige al reportar «No cerró» y acá se marca o se corrige.
 export const TIPOS_OBJECION = [
     { id: 'logistica', label: 'Logística', Icono: Route, c: 'var(--pt-contactado)' },
@@ -202,7 +204,7 @@ const DIMENSIONES = {
     inversion: { label: 'Inversión', de: (c) => c.inversion || SIN, orden: (c) => -(c.inversion_nivel ?? -1) },
     formacion: { label: 'Formación', de: (c) => c.formacion || SIN },
     asignado: { label: 'Asignado', de: (c) => c.asignado || 'Sin asignar' },
-    closer: { label: 'Closer', de: (c) => c.closer || 'Sin asignar' },
+    closer: { label: 'Closer inicial', de: (c) => c.closer || 'Sin asignar' },
     pais: { label: 'País', de: (c) => c.pais_nombre || SIN },
     resultado: { label: 'Qué pasó', de: (c) => resultadoDe(c)?.label || SIN },
     objecion: { label: 'Objeción', de: (c) => objecionDe(c).label, orden: ordenObjecion },

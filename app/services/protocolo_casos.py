@@ -47,7 +47,7 @@ TANDA = 500
 # ADR-W698).
 DIAS_CALLS = 60
 COLAS_DE_CALLS = ('calls', 'viejos')  # las secciones que salen de `cash` además de la lista completa (Clase Mario)
-# Entre quiénes se reparten las viejas, y las recientes de closers que ya no están (ADR-W699), mientras nadie lo cambie a
+# Entre quiénes se reparten las viejas, y las recientes que no son de nadie del equipo (ADR-W700), mientras nadie lo cambie a
 # mano (Mario, 27/12/2026, ADR-W675): Dari González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de
 # baja deja de recibir.
 REPARTO = {'cash': (1143, 1147)}
@@ -55,7 +55,10 @@ REPARTO = {'cash': (1143, 1147)}
 # lo que cerraron, y lo de cualquier otro closer (los que ya no están) es de Dari González (Mario, 29/12/2026, ADR-W697).
 HEREDAN = ('cuotas', 'adelantos')
 HEREDERO = 1143
-CONSERVAN = (1135, 1147)
+# Los cierres de Mario Bühler también siguen siendo suyos; sus llamadas que no cerraron, en cambio, son todas de Dari, sin
+# repartir y tengan el tiempo que tengan (Mario, 29/12/2026, ADR-W700).
+MARIO = 3
+CONSERVAN = (1135, 1147, MARIO)
 # El funnel de Thalamus de Cash Protocol y su evento: el link que se manda para agendar. Lo que se agenda ahí es lo
 # único que se cuenta como cash del protocolo. El link no dice qué es (app/agendas_v2/operacion.py, FUNNELS_RESERVADOS).
 FUNNEL_CASH = 'aceleracion'
@@ -262,19 +265,22 @@ def reparto(protocolo):
     return [activas[i] for i in ids if i in activas]
 
 
-def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None, vieja=None, activos=()):
+def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None, vieja=None, equipo=()):
     """De quién es: lo que se eligió a mano o, si nadie tocó nada, el de siempre. En cuotas y adelantos, su closer si
-    conserva lo suyo y si no quien hereda. Una llamada de los últimos `DIAS_CALLS` días (`vieja` = False) es de quien la
-    tuvo (`activos`: los ids con cuenta). Las viejas, y las recientes de quien ya no está, el reparto por partes iguales,
-    que sale del id: no cambia de un día para el otro, ni al entrar gente nueva, ni cuando la llamada pasa a ser vieja."""
+    conserva lo suyo y si no quien hereda. Las llamadas de Mario, de quien hereda. Una de los últimos `DIAS_CALLS` días
+    (`vieja` = False) es de quien la tuvo si es del equipo (`equipo`: los ids de closers y triage de hoy). Las viejas, y
+    las recientes de cualquier otro, el reparto por partes iguales, que sale del id: no cambia de un día para el otro, ni
+    al entrar gente nueva, ni cuando la llamada pasa a ser vieja."""
     if client_id in a_mano:
         return a_mano[client_id]
-    if vieja is False and closer_id in activos:
-        return closer_id
+    activos = {u.id for u in entre}
     if protocolo in HEREDAN:
         dueno = closer_id if closer_id in CONSERVAN else HEREDERO
-        activos = {u.id for u in entre}
         return next((i for i in (dueno, HEREDERO) if i in activos), None)
+    if closer_id == MARIO and HEREDERO in activos:
+        return HEREDERO
+    if vieja is False and closer_id in equipo:
+        return closer_id
     return entre[client_id % len(entre)].id if entre else None
 
 

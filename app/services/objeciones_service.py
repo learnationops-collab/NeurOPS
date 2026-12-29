@@ -19,6 +19,8 @@ reportaron antes de ahora». Desde ese día la objeción es obligatoria al repor
     que se marcó después, sin tocar el texto (`clasificar`: una fila `action_type='objecion_tipo'` con
     `payload['tipo']`; null lo quita). Una llamada puede tener tipo sin tener objeción escrita (ADR-W690). Si lo
     puso la IA leyendo el texto, la fila lleva `payload['ia']` y se lee aparte: `logistica_ia`, `miedo_ia` (ADR-W691).
+    La que el triage descalificó porque no tenía dinero es logística sin que nadie lo repita: ya lo marcó al reportar
+    (`triage_motivos`). No hay fila; si después se marca otra cosa, manda lo marcado (ADR-W700).
 
 Además queda una nota del equipo en Comunicación (el hilo del cliente), que es donde el equipo la
 lee. No avisa a nadie: es un registro, no un pedido.
@@ -26,7 +28,7 @@ lee. No avisa a nadie: es un registro, no un pedido.
 import pytz
 
 from app import db
-from app.models import LeadEventLog
+from app.models import Appointment, LeadEventLog
 from app.services import lead_log_service
 
 ACCION = 'objecion'
@@ -82,6 +84,20 @@ def admite_objecion(appt, estado, cerro):
     return estado == _ASISTIO or (estado == _PERDIDO and appt.offer_presented is True)
 
 
+def _sin_dinero(ids=None):
+    """Las agendas que el triage descalificó por plata. Las de antes de que hubiera motivos (17/11/2026) también: hasta ahí
+    descalificar era eso."""
+    from app.services import triage_motivos
+
+    q = db.session.query(Appointment.id, Appointment.triage_calificacion).filter(
+        Appointment.triage_calificacion == 'descalificado')
+    if ids is not None:
+        q = q.filter(Appointment.id.in_(ids))
+    agendas = q.all()
+    motivos = triage_motivos.de_agendas(agendas)
+    return [a.id for a in agendas if motivos.get(a.id, 'sin_dinero') == 'sin_dinero']
+
+
 def vigentes(ids=None):
     """(objeciones, tipos) de cada agenda: `objeciones_por_agenda` y {appointment_id: clave de `CLAVES`}. Sin `ids`,
     todas."""
@@ -89,7 +105,7 @@ def vigentes(ids=None):
                                   LeadEventLog.appointment_id.isnot(None))
     if ids is not None:
         q = q.filter(LeadEventLog.appointment_id.in_(ids))
-    objeciones, tipos = {}, {}
+    objeciones, tipos = {}, dict.fromkeys(_sin_dinero(ids), 'logistica')
     # En orden de antigüedad: cada agenda se queda con lo último que se le escribió y se le marcó.
     for e in q.order_by(LeadEventLog.created_at.asc(), LeadEventLog.id.asc()):
         p = e.payload if isinstance(e.payload, dict) else {}

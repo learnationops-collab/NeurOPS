@@ -1,6 +1,6 @@
-// El Flowmodoro en grande (ADR-W694): el tiempo que corre en la cola que se está trabajando, parar con descanso y el día
-// dibujado: los huecos sin llamadas y, encima, los tramos trabajados con el color de cada cola.
-import { Coffee, Pause, Play } from 'lucide-react';
+// «Max», el tiempo de Sales Maximization (ADR-W694 y W700): el reloj de lo que corre, parar con descanso, y lo esperado (las horas
+// libres de llamadas de hoy) contra lo obtenido. El aro se llena con esa parte; abajo, el día dibujado.
+import { Coffee, Pause, Play, Timer } from 'lucide-react';
 import { Button } from '../components/standard';
 import { Humo } from '../pages/agendas_v2/ui/base';
 import { COLAS, colaDe, duracion, hora, reloj } from './colas';
@@ -37,27 +37,32 @@ export default function Flowmodoro({ sugerida, bloques = [] }) {
     const { abierto, descanso, hoy } = useFoco();
     const ahora = useAhora(!!(abierto || descanso));
     const va = abierto ? (ahora - abierto.desde) / 1000 : 0, falta = descanso ? Math.max(0, descanso.hasta - ahora) / 1000 : 0;
-    const cola = colaDe(abierto?.foco || sugerida), total = hoy.segundos + va;
-    const parte = descanso && !abierto ? falta / (descanso.total / 1000) : (va % 3600) / 3600;  // una vuelta es una hora
+    const total = hoy.segundos + va;
+    const esperado = bloques.reduce((n, [a, b]) => n + (b - a) / 1000, 0);
+    // Sin horas libres hoy no hay contra qué medir: una vuelta es una hora.
+    const parte = descanso && !abierto ? falta / (descanso.total / 1000) : esperado ? Math.min(1, total / esperado) : (va % 3600) / 3600;
     const suma = (id) => (hoy.por_foco[id] || 0) + (abierto?.foco === id ? va : 0);
     const usadas = COLAS.filter((c) => suma(c.id) > 0);
     return (
-        <section className="caja sm-flow" style={{ '--c': descanso && !abierto ? 'var(--fc-turquesa)' : cola.c }} aria-label="Flowmodoro">
-            <Humo clase="humo--tarjeta humo--suave" cols={[cola.c, 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']} />
+        <section className="caja sm-flow" style={{ '--c': descanso && !abierto ? 'var(--fc-turquesa)' : 'var(--brand-secondary)' }} aria-label="Max">
+            <Humo clase="humo--tarjeta humo--suave" cols={['var(--brand-secondary)', 'var(--brand-primary)', 'var(--fc-violeta)', 'var(--brand-navy)']} />
             <div className={'sm-aro' + (abierto ? ' sm-aro--va' : '')}>
                 <svg viewBox="0 0 200 200" aria-hidden="true">
                     <circle cx="100" cy="100" r={RADIO} className="sm-aro-fondo" />
-                    <circle cx="100" cy="100" r={RADIO} className="sm-aro-va" strokeDasharray={VUELTA} strokeDashoffset={VUELTA * (1 - (abierto || descanso ? parte : 0))} />
+                    <circle cx="100" cy="100" r={RADIO} className="sm-aro-va" strokeDasharray={VUELTA} strokeDashoffset={VUELTA * (1 - parte)} data-vacio={parte ? undefined : ''} />
                 </svg>
                 <div className="sm-aro-c">
-                    <span className="sm-aro-cola">{descanso && !abierto ? <Coffee size={15} aria-hidden="true" /> : <cola.Icono size={15} aria-hidden="true" />}{descanso && !abierto ? 'Descanso' : cola.label}</span>
+                    <span className="sm-aro-cola">{descanso && !abierto ? <Coffee size={15} aria-hidden="true" /> : <Timer size={15} aria-hidden="true" />}{descanso && !abierto ? 'Descanso' : 'Max'}</span>
                     <b className="num" role="timer">{reloj(descanso && !abierto ? falta : va)}</b>
                     {abierto ? <Button variant="secondary" icon={<Pause size={15} aria-hidden="true" />} onClick={() => parar({ descansar: true })}>Parar</Button>
                         : <Button variant="primary" icon={<Play size={15} aria-hidden="true" />} onClick={() => { terminarDescanso(); empezar(sugerida); }}>{descanso || total ? 'Seguir' : 'Empezar'}</Button>}
                 </div>
             </div>
             <div className="sm-flow-hoy">
-                <span>Hoy<b className="num">{duracion(total)}</b></span>
+                <dl className="sm-vs">
+                    <div data-tip="Esperado|Tus horas libres de llamadas, hoy"><dt>Esperado</dt><dd className="num">{duracion(esperado)}</dd></div>
+                    <div className="sm-vs-o" data-tip="Obtenido|Lo que trabajaste en Sales Maximization, hoy"><dt>Obtenido</dt><dd className="num">{duracion(total)}</dd></div>
+                </dl>
                 <LineaDelDia bloques={bloques} tramos={hoy.tramos} abierto={abierto} ahora={ahora} />
                 {usadas.length > 0 && (
                     <ul className="sm-usos">

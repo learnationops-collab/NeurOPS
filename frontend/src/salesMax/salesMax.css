@@ -61,8 +61,6 @@
 .cprot .sm-tarea--hecha label > span{color:var(--text-muted);text-decoration:line-through;text-decoration-color:var(--text-muted-40)}
 .cprot .sm-tarea-x{opacity:0;transition:opacity .15s}
 .cprot .sm-tarea:is(:hover,:focus-within) .sm-tarea-x{opacity:1}
-.cprot .sm-sumar{display:flex;align-items:center;gap:8px;margin-top:6px}
-.cprot .sm-sumar .ui-input{flex:1;min-width:0}
 .cprot .sm-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
 .cprot .sm-link{display:flex;align-items:center;gap:11px;min-height:50px;padding:0 16px;border-radius:16px;font-size:14.5px;font-weight:600;color:inherit;text-decoration:none;background:var(--hundido);border:1px solid var(--border-subtle);transition:border-color .2s}
 .cprot .sm-link:hover{border-color:var(--border-control)}
@@ -78,14 +76,20 @@
 .cprot .sm-aro > svg circle{fill:none;stroke-width:9;stroke-linecap:round}
 .cprot .sm-aro-fondo{stroke:var(--hueco)}
 .cprot .sm-aro-va{stroke:var(--c);transition:stroke-dashoffset 1s linear,stroke .4s}
+.cprot .sm-aro-va[data-vacio]{opacity:0}
 .cprot .sm-aro--va .sm-aro-va{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 65%,transparent))}
 .cprot .sm-aro-c{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px}
 .cprot .sm-aro-c b{font-size:48px;line-height:1;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .cprot .sm-aro-cola{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
 .cprot .sm-aro-cola svg{color:color-mix(in srgb,var(--c) 72%,var(--text-on-surface))}
 .cprot .sm-flow-hoy{width:100%;display:grid;gap:14px}
-.cprot .sm-flow-hoy > span{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;font-weight:600;color:var(--text-muted)}
-.cprot .sm-flow-hoy > span b{font-size:20px;font-weight:900;letter-spacing:-.03em;color:var(--text-on-surface)}
+/* Esperado contra obtenido; las muestras son las de la línea del día: rayado lo libre, lleno lo trabajado. */
+.cprot .sm-vs{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cprot .sm-vs > div{display:grid;gap:5px;min-width:0;padding:11px 14px 12px;border-radius:16px;background:var(--hundido);border:1px solid var(--border-subtle)}
+.cprot .sm-vs dt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-vs dt::before{content:'';flex:none;width:11px;height:11px;border-radius:4px;border:1px solid color-mix(in srgb,var(--brand-secondary) 55%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--brand-secondary) 40%,transparent) 0 2px,transparent 2px 4px)}
+.cprot .sm-vs-o dt::before{background:var(--brand-secondary)}
+.cprot .sm-vs dd{margin:0;font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
 .cprot .sm-usos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .cprot .sm-usos li{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
 .cprot .sm-usos i{width:9px;height:9px;border-radius:3px;background:var(--c)}
@@ -150,9 +154,12 @@ body:has(.sm-av-sobre) .dc-shell.scrim > .fi-modal{max-height:calc(100dvh - 92px
   .cprot .sm-cola-n small{display:none}
   .thalamus.cprot .sm-cola .ui-btn{min-width:0;padding:0 12px}
   .cprot .sm-tarea-x{opacity:1}
-  .cprot .sm-sumar .ui-input{font-size:16px}
   .cprot .sm-flow{grid-template-columns:126px minmax(0,1fr);gap:14px;padding:14px}
   .cprot .sm-usos{display:none}
+  .cprot .sm-vs{grid-template-columns:minmax(0,1fr);gap:6px}
+  .cprot .sm-vs > div{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:12px}
+  .cprot .sm-vs dd{font-size:14px}
+  .cprot .sm-vs dt{font-size:12px;gap:5px}
   .cprot .sm-av{flex-wrap:nowrap;gap:8px}
   .cprot .sm-av > .sm-ico,.cprot .sm-av-p{display:none}
   .cprot .sm-av-q{flex:1}

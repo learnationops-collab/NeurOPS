@@ -125,6 +125,16 @@
 .cprot .pt-tabla thead [data-c="asignado"]{width:130px}
 .cprot .pt-tabla thead [data-c="objecion"]{width:148px}
 .cprot .pt-tabla thead [data-c="etapa"]{width:176px}
+/* Las de llamadas suman «Closer inicial»: lo demás se ajusta para que el nombre se lea entero. */
+.cprot .pt-tabla--call thead [data-c="closer"]{width:132px}
+.cprot .pt-tabla--call thead [data-c="asignado"]{width:136px}
+.cprot .pt-tabla--call thead [data-c="telefono"]{width:166px}
+.cprot .pt-tabla--call thead [data-c="fecha"]{width:140px}
+.cprot .pt-tabla--call thead [data-c="etapa"]{width:160px}
+.cprot .pt-closer{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:600}
+.cprot .pt-closer .ui-avatar{flex:none}
+.cprot .pt-closer--yo{color:var(--text-muted);font-weight:500}
+.cprot .pt-tabla .pt-era{display:none}
 .cprot .pt-tabla .pt-c-tilde{width:46px;padding:0 0 0 18px}
 .cprot .pt-tabla .pt-c-acc{width:58px;padding-right:16px;text-align:right}
 .cprot .pt-tabla thead th{padding:0;text-align:left;border-bottom:1px solid var(--border-main);white-space:nowrap}
@@ -250,8 +260,17 @@
 .cprot .pt-grupo th{font-size:13px;font-weight:800}
 .cprot .pt-grupo th > span{margin-right:8px}
 /* Con menos ancho (el costado abierto, una laptop) la tabla suelta lo que el panel de la persona ya muestra. */
+@container (max-width:1420px){
+  .cprot .pt-tabla--call.pt-tabla--todas thead [data-c="telefono"]{width:52px}
+  .cprot .pt-tabla--call.pt-tabla--todas thead [data-c="telefono"] button{font-size:0}
+  .cprot .pt-tabla--call.pt-tabla--todas .pt-tel span{display:none}
+  .cprot .pt-tabla--call.pt-tabla--todas .pt-tel{width:32px;height:32px;justify-content:center;border-radius:50%;background:var(--bg-input);border:1px solid var(--border-subtle)}
+}
+@container (max-width:1240px){
+  .cprot .pt-tabla--call.pt-tabla--todas [data-c="inversion"]{display:none}
+}
 @container (max-width:1300px){
-  .cprot .pt-tabla thead [data-c="telefono"]{width:52px}
+  .cprot .pt-tabla.pt-tabla thead [data-c="telefono"]{width:52px}
   .cprot .pt-tabla thead [data-c="telefono"] button{font-size:0}
   .cprot .pt-tel span{display:none}
   .cprot .pt-tel{width:32px;height:32px;justify-content:center;border-radius:50%;background:var(--bg-input);border:1px solid var(--border-subtle)}
@@ -261,7 +280,9 @@
   .cprot .pt-tabla thead [data-c="vencido"]{width:98px}
   .cprot .pt-tabla thead [data-c="debe"]{width:122px}
   .cprot .pt-tabla thead [data-c="vence"]{width:104px}
-  .cprot .pt-tabla thead [data-c="asignado"]{width:58px}
+  .cprot .pt-tabla.pt-tabla thead [data-c="asignado"]{width:58px}
+  .cprot .pt-tabla [data-c="closer"]{display:none}
+  .cprot .pt-tabla .pt-era{display:inline-flex}
   .cprot .pt-tabla thead [data-c="asignado"] button{font-size:0}
   .cprot .pt-tabla thead [data-c="objecion"]{width:50px}
   .cprot .pt-tabla thead [data-c="objecion"] button{font-size:0}
@@ -449,7 +470,9 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .cprot .pt-tabla .pt-fila > [data-c="asignado"]{display:block;order:7}
   .cprot .pt-tabla .pt-fila > [data-c="etapa"]{display:block;order:8}
   .cprot .pt-fila .pt-lead-b,.cprot .pt-fila .pt-etapa small,.cprot .pt-fila .ag-estado > i{display:none}
+  .cprot .pt-fila .ag-estado{display:flex;max-width:100%}
   .cprot .pt-fila .ag-estado > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .cprot .pt-tabla--call .pt-fila{column-gap:8px}
   .cprot .pt-fila .seg-letra{width:24px;height:24px;border-radius:8px;font-size:12px}
   .thalamus.cprot .pt-fila .pt-asig .ui-select.ui-select{padding:0;width:26px;justify-content:center}
   .thalamus.cprot .pt-fila .pt-obj .ui-select.ui-select{width:24px;height:24px}

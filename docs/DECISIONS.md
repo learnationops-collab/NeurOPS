@@ -6232,3 +6232,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La regla vale para cualquier closer que se dé de baja más adelante. Al pasar los 60 días la llamada sigue siendo de la misma persona.
   - Cuando la llamada la tuvo otro closer se lee «Era de Jean Carlo», en la fila y en la ficha del costado, para Calls, Viejos y Clase Mario. En Cash no aparece.
 - **Consecuencias:** «Mías» en Calls suma, para Dari y Andrés, llamadas que no tuvieron, siempre con la etiqueta. Sin migración y sin escribir datos; lo asignado a mano sigue mandando.
+
+## ADR-W700: Sales Maximization: «Max» con esperado y obtenido, volver a donde estabas, closer inicial y las objeciones que marca el equipo
+
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Sales Maximization (`protocolo_casos.asignado_a`, `objeciones_service.vigentes`, `pages/protocolo/`, `salesMax/`, `sesion/volver.js`). **Enmienda:** ADR-W690, W691, W694, W697, W698 y W699. Pedido de Mario.
+- **Contexto:** el reloj decía «Cash» y no mostraba cuánto tiempo había para trabajar; desde Sales Maximization se iba al mazo y no había cómo volver; en «Mías» no se sabía de quién había sido la llamada; y muchas llamadas sin cerrar no tenían la objeción marcada aunque el triage ya había dicho por qué.
+- **Decisión:**
+  - **Tiempo.** El reloj dice «Max». Al lado, **Esperado** (la suma de los huecos sin llamadas de hoy) y **Obtenido** (lo trabajado hoy); el aro es uno sobre el otro. La sección Tareas sale de Hoy: aparece solo si la dirección le sumó alguna a esa persona.
+  - **Volver.** `sesion/volver.js` recuerda el camino entre pantallas (por pestaña y por cuenta) y la flecha del encabezado, en Sales Maximization y en el mazo, lleva a la anterior con su sección y sus filtros.
+  - **De quién es cada llamada.** Las de los últimos 60 días, de quien la tuvo (Dari, Marlon o Andrés); las de cualquier otro, mitad Dari y mitad Andrés. Las que tuvo Mario y no cerraron son todas de Dari, también las viejas; en Cash (cuotas, señas, adelantos) lo que cerró Mario sigue siendo de Mario (`CONSERVAN`).
+  - **Closer inicial.** Columna propia al lado de Asignado: el closer de la última llamada. Donde no entra, queda la etiqueta «Era de …» (ADR-W699).
+  - **Orden de Calls:** no cierre logístico, no cierre por miedo, no shows.
+  - **Objeciones.** Lo que el triage descalificó por «No tenía dinero» cuenta como logística marcada por el equipo, sin escribir nada: se deriva al leer, y si después alguien marca otra cosa, manda lo marcado. Las que tenían el motivo escrito y no el tipo se clasificaron una vez leyendo el texto, con la marca de la IA (`payload.ia`, igual que ADR-W691); donde el texto no dice por qué, quedan sin marcar. En las llamadas que no se tomaron no se ofrece marcar: nadie habló.
+- **Consecuencias:** sin migración. El tipo se pide al reportar «No cerró» desde el 21/12/2026 (ADR-W617). «Lo va a pensar» del triage y «Sin oferta» del closer todavía no lo piden: esas llamadas siguen llegando sin objeción.

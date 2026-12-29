@@ -343,11 +343,13 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
     if ver_todas:
         filas.update(_fuera_de_la_fuente(set(eventos) - set(filas), protocolo, eventos))
 
-    activos = ()
+    equipo = ()
     if protocolo == 'cash':
+        from app.services import sales_max_equipo
+
         _con_fecha(filas.values(), hoy)
         _con_objecion(filas.values())
-        activos = {uid for uid, in db.session.query(User.id).filter(User.is_active.is_(True))}
+        equipo = {u.id for u in sales_max_equipo.quienes()}
     estados = {cid: pc.estado_de(eventos.get(cid, ()), hoy) for cid in filas}
     marcas = {cid: (filas[cid].get('person_uuid'), e['t_contacto']) for cid, e in estados.items() if e['t_contacto']}
     cash_de = pc.cash_desde(marcas)
@@ -369,7 +371,7 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
         f.update(e)
         if protocolo == 'cash':
             f['vieja'] = pc.es_vieja(f.get('fecha'), e, ahora)
-        f['asignado_id'] = pc.asignado_a(protocolo, cid, a_mano, entre, f.get('closer_id'), f.get('vieja'), activos)
+        f['asignado_id'] = pc.asignado_a(protocolo, cid, a_mano, entre, f.get('closer_id'), f.get('vieja'), equipo)
         f['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos.get(cid, ())]
         salida.append(f)
     return salida

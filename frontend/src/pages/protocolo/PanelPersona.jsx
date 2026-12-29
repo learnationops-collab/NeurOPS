@@ -13,7 +13,7 @@ import { EVENTOS, atrasado, detalleDeEtapa, etapaDe, fechaHora, linkInstagram, l
 
 function datosDe(caso, protocolo) {
     const comunes = [['Número', caso.telefono], ['Inversión', caso.inversion], ['Formación', caso.formacion], ['Examen', caso.examen],
-        ['Closer', caso.closer], ['Setter', caso.setter], ['Fuente', caso.fuente]];
+        [protocolo === 'cash' ? 'Closer inicial' : 'Closer', caso.closer], ['Setter', caso.setter], ['Fuente', caso.fuente]];
     const propios = protocolo === 'cash' ? [['Agendas', caso.agendas]]
         : [['Programa', caso.programa], ['Puede pasar a', caso.hacia_nombre], ['Cobra', caso.cobra]];
     return [...propios, ...comunes].filter(([, v]) => v != null && v !== '');

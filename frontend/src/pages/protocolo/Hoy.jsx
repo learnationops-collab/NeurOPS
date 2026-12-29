@@ -1,10 +1,9 @@
 // El checklist de los huecos sin llamadas (ADR-W694), lo que se abre al tocar «Sales Maximization» en el calendario:
-// 1. Cash collected (cobros, calls, viejos y Clase Mario: «Empezar» abre a la primera persona y pone a contar el tiempo),
-// 2. las tareas (propias o las que sumó la dirección) y 3. el reporte. Al costado, el Flowmodoro.
-import { useState } from 'react';
+// 1. Cash collected (cobros, calls, viejos y Clase Mario: «Empezar» abre a la primera persona y pone a contar el tiempo) y 2. el
+// reporte. Las tareas se ven solo si la dirección sumó alguna. Al costado, el tiempo: lo esperado y lo obtenido.
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, CheckCheck, ClipboardList, PhoneCall, Play, Plus, X } from 'lucide-react';
-import { Avatar, Button, EmptyState, IconButton, Input, SkeletonPanel } from '../../components/standard';
+import { ArrowRight, Check, CheckCheck, ClipboardList, PhoneCall, Play, X } from 'lucide-react';
+import { Avatar, Button, EmptyState, IconButton, SkeletonPanel } from '../../components/standard';
 import { Humo } from '../agendas_v2/ui/base';
 import Flowmodoro from '../../salesMax/Flowmodoro';
 import { DE_CASH, colorDe, duracion } from '../../salesMax/colas';
@@ -26,25 +25,19 @@ export function Paso({ n, titulo, hecho, onHecho, detalle, aura, children }) {
     );
 }
 
-export function Tareas({ tareas, onAgregar, onTildar, onBorrar }) {
-    const [texto, setTexto] = useState('');
-    const sumar = (e) => { e.preventDefault(); if (texto.trim()) { onAgregar(texto.trim()); setTexto(''); } };
+export function Tareas({ tareas, onTildar, onBorrar }) {
     return (
         <div className="sm-tareas">
             {tareas.map((t) => (
                 <div key={t.id} className={'sm-tarea' + (t.hecha ? ' sm-tarea--hecha' : '')}>
                     <label>
-                        <input type="checkbox" className="pt-tilde" checked={t.hecha} disabled={t.nueva} onChange={(e) => onTildar(t, e.target.checked)} />
+                        <input type="checkbox" className="pt-tilde" checked={t.hecha} onChange={(e) => onTildar(t, e.target.checked)} />
                         <span>{t.titulo}</span>
                     </label>
                     {!t.propia && t.por && <span className="sm-tarea-de" data-tip={`La sumó ${t.por}`}><Avatar name={t.por} color={colorDe(t.por_id)} size="xs" /></span>}
-                    {t.propia && !t.nueva && <IconButton size="sm" variant="ghost" className="sm-tarea-x" label={`Borrar ${t.titulo}`} icon={<X size={14} aria-hidden="true" />} onClick={() => onBorrar(t)} />}
+                    {t.propia && <IconButton size="sm" variant="ghost" className="sm-tarea-x" label={`Borrar ${t.titulo}`} icon={<X size={14} aria-hidden="true" />} onClick={() => onBorrar(t)} />}
                 </div>
             ))}
-            {onAgregar && <form className="sm-sumar" onSubmit={sumar}>
-                <Input aria-label="Agregar una tarea" name="tarea" placeholder="Agregar una tarea…" maxLength={200} autoComplete="off" value={texto} onChange={(e) => setTexto(e.target.value)} />
-                <IconButton type="submit" label="Agregar la tarea" icon={<Plus size={17} aria-hidden="true" />} disabled={!texto.trim()} />
-            </form>}
         </div>
     );
 }
@@ -56,7 +49,7 @@ export default function Hoy({ hoy, pendientes, conMazo, onEmpezar, onVer }) {
     if (!datos) return error ? <EmptyState title="No se pudo traer tu día" action={<Button onClick={hoy.recargar}>Reintentar</Button>}>Revisá la conexión y probá de nuevo.</EmptyState> : <SkeletonPanel title={false} rows={7} rowHeight={64} />;
     const { tareas, checks, hechos, meta } = datos;
     const faltan = tareas.filter((t) => !t.hecha).length, total = DE_CASH.reduce((n, c) => n + (hechos[c.id] || 0), 0);
-    const listas = [checks.cash, tareas.length > 0 && !faltan, checks.reporte];
+    const listas = [checks.cash, !faltan, checks.reporte];
     const sugerida = abierto?.foco || DE_CASH.find((c) => pendientes[c.id])?.id || 'cuotas';
     return (
         <div className="sm-hoy">
@@ -80,10 +73,10 @@ export default function Hoy({ hoy, pendientes, conMazo, onEmpezar, onVer }) {
                         })}
                     </ol>
                 </Paso>
-                <Paso n={2} titulo="Tareas" hecho={listas[1]} aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']} detalle={faltan > 0 && <span className="pt-cuenta num">{faltan}</span>}>
-                    <Tareas tareas={tareas} onAgregar={hoy.agregar} onTildar={hoy.tildar} onBorrar={hoy.borrar} />
-                </Paso>
-                <Paso n={3} titulo="Reporte" hecho={listas[2]} onHecho={(v) => hoy.marcar('reporte', v)} aura={['var(--fc-ambar)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
+                {tareas.length > 0 && <Paso n={2} titulo="Tareas" hecho={listas[1]} aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']} detalle={faltan > 0 && <span className="pt-cuenta num">{faltan}</span>}>
+                    <Tareas tareas={tareas} onTildar={hoy.tildar} onBorrar={hoy.borrar} />
+                </Paso>}
+                <Paso n={tareas.length ? 3 : 2} titulo="Reporte" hecho={listas[2]} onHecho={(v) => hoy.marcar('reporte', v)} aura={['var(--fc-ambar)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
                     {conMazo && (
                         <div className="sm-links">
                             <Link to="/closer/deck?step=calls" className="sm-link"><PhoneCall size={16} aria-hidden="true" />Llamadas sin reportar<b className={'num' + (datos.sin_reportar ? ' sm-link--falta' : '')}>{datos.sin_reportar}</b><ArrowRight size={15} aria-hidden="true" /></Link>
