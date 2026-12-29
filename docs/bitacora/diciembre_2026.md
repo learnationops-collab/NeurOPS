@@ -2126,3 +2126,7 @@
 
 ### 29/12/2026 · Skill para explorar diseños antes de construir
 - `explorar-ui`: investiga cómo resuelven un caso parecido otros productos, arma un mockup con tres alternativas y recomienda una. Trae un revisor que toca los botones del mockup y avisa si falla o queda en blanco ([SKILL.md](../../.agents/skills/explorar-ui/SKILL.md)). La misma está en la Academia.
+
+### 29/12/2026 · Inbox: el link de agenda de noche corre en ensayo, con el texto de Eli (ADR-W638)
+- Eli y Pau dieron el OK. Cada setter puede tener su texto: Eli usa el suyo y Pau el que ya estaba ([link_nocturno.py](../../app/automatizaciones/link_nocturno.py)).
+- `IG_LINK_NOCTURNO=ensayo`: decide y anota a quién le mandaría el link, sin escribirle a nadie.

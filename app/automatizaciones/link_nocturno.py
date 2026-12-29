@@ -36,6 +36,13 @@ _ultima = None
 
 TEXTO = ('Bien, acá te paso el link para que puedas agendar tu cupo\n\n{link}\n\nElegí un espacio que no te choque con '
          'el trabajo u otra actividad, y si no conseguís horario avisame y te doy una mano')
+# El texto propio de cada setter, por su id de usuario; el que no está usa TEXTO.
+TEXTOS = {
+    # Elias (29/12/2026). Sin su «Me quedo por aquí hasta que logres reservar»: de noche no hay nadie para contestar.
+    1111: ('De una, aquí te paso el link para que puedas agendar tu espacio, es súper simple, te toma 1 minuto máximo\n\n{link}\n\n'
+           'Es importante que agendes en un espacio que no te choque con el trabajo u otras actividades, para que podamos '
+           'hacer un buen diagnóstico. Si no consigues uno, avísame y te doy una mano'),
+}
 
 SISTEMA = (
     'Leés el final de una charla de Instagram entre el equipo de Mario (ayudan a médicos a preparar el examen de '
@@ -180,7 +187,7 @@ def _uno(motor, contacto, setter_id, ciclo, acepta, motivo):
     link = _link(setter_id)
     if not link:
         return no_sale('El setter no tiene link de agenda')
-    texto = TEXTO.replace('{link}', link)
+    texto = TEXTOS.get(setter_id, TEXTO).replace('{link}', link)
     cuerpo = {'text': texto}
     try:
         mid = escribir._mandar(motor, contacto, cuerpo, None)
