@@ -2111,3 +2111,6 @@
 
 ### 29/12/2026 · La grabación de una reunión interna, solo para quienes estuvieron (ADR-W701)
 - Sigue la misma regla que las notas de Gemini: invitados y quienes coordinan. Las ya compartidas también se limitan. Ventas, sesiones con alumnos y clases quedan igual ([compartir.py](../../app/services/notas_meet/compartir.py)).
+
+### 29/12/2026 · Las grabaciones internas que graba team@ también llegan a quienes estuvieron (ADR-W702)
+- Work las comparte con la cuenta que las tiene; antes solo las abrían Santi y Mario ([compartir.py](../../app/services/notas_meet/compartir.py)).

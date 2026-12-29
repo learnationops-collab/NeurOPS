@@ -6252,3 +6252,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la grabación sigue la misma regla que el Doc (`es_interna`, `lectores`), y `limitar` saca de los dos archivos el acceso de quien no corresponde. Se corrió una vez sobre las ya compartidas.
 - **Qué se pierde:** quien faltó y no estaba invitado tiene que pedir el video.
 - **Consecuencias:** sin migración. No cambian las ventas, las sesiones con alumnos ni las clases. Cuando la grabación es de otra cuenta que la que leyó la nota (las que graba team@ y lee santiago@), Work no puede tocar sus permisos: queda como la dejó Meet, sin abrirse al equipo. Los permisos dados a mano no se tocan.
+
+## ADR-W702: la grabación de una reunión interna se comparte con la cuenta que la tiene
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Notas de Meet (`notas_meet/compartir.py`: `_abrir`). Completa ADR-W701. Pedido de Santi.
+- **Contexto:** 10 grabaciones internas eran de team@ y la nota la leía santiago@, que no puede compartirlas: solo las abrían Santi y Mario, y no quienes estuvieron.
+- **Decisión:** en una reunión interna, si la cuenta que leyó la nota no puede ver los permisos de un archivo, se prueba con las otras cuentas conectadas. A quién se comparte no cambia (`lectores`).
+- **Qué se pierde:** nada para quien ya la abría.
+- **Consecuencias:** sin migración. Se corrió una vez sobre las que ya estaban. Solo las internas: en ventas y sesiones con alumnos el mismo caso queda como lo dejó Meet, porque abrirlas a todo el equipo no se pidió.

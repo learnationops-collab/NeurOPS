@@ -52,8 +52,8 @@ def _id(url):
     return m.group(1) if m else None
 
 
-def _drive(nota):
-    email = nota.account_email
+def _drive(nota, email=None):
+    email = email or nota.account_email
     if not email or not conexion.puede_compartir(email):
         return None
     creds = conexion.credenciales(email)
@@ -68,6 +68,24 @@ def _archivos(nota):
 def _permisos(drive, file_id):
     r = drive.permissions().list(fileId=file_id, fields='permissions(id,type,role,emailAddress)', supportsAllDrives=True).execute()
     return r.get('permissions', [])
+
+
+def _abrir(nota, file_id, drive):
+    """(drive, permisos) con la cuenta que puede compartir el archivo. En una reunión interna la grabación puede ser de
+    otra cuenta que la que leyó la nota (graba team@, lee santiago@): se prueba con las demás conectadas (ADR-W702)."""
+    try:
+        return drive, _permisos(drive, file_id)
+    except HttpError as e:
+        if e.resp.status not in (403, 404) or not es_interna(nota):
+            raise
+        for email in sorted(set(conexion.cuentas()) - {nota.account_email}):
+            otro = _drive(nota, email)
+            try:
+                if otro:
+                    return otro, _permisos(otro, file_id)
+            except HttpError:
+                continue  # esta tampoco: si ninguna puede, sale el error de la primera
+        raise
 
 
 def es_interna(nota):
@@ -102,12 +120,13 @@ def limitar(nota, emails, aplicar=False):
     pueden, quitados = lectores(nota, emails), []
     for file_id in _archivos(nota):
         try:
-            for p in _permisos(drive, file_id):
+            quien, permisos = _abrir(nota, file_id, drive)
+            for p in permisos:
                 email = (p.get('emailAddress') or '').lower()
                 if p['type'] != 'user' or p['role'] != 'reader' or email not in emails or email in pueden:
                     continue
                 if aplicar:
-                    drive.permissions().delete(fileId=file_id, permissionId=p['id'], supportsAllDrives=True).execute()
+                    quien.permissions().delete(fileId=file_id, permissionId=p['id'], supportsAllDrives=True).execute()
                 quitados.append((file_id, email))
         except HttpError as e:
             logger.error(f'[NOTAS_MEET] No se pudo limitar {file_id} (nota {nota.id}): {e}')
@@ -126,7 +145,7 @@ def con_el_equipo(nota, emails=None):
     sumados = 0
     for file_id in _archivos(nota):
         try:
-            permisos = _permisos(drive, file_id)
+            quien, permisos = _abrir(nota, file_id, drive)
         except HttpError as e:
             logger.error(f'[NOTAS_MEET] No se pudieron leer los permisos de {file_id} (nota {nota.id}): {e}')
             continue
@@ -134,7 +153,7 @@ def con_el_equipo(nota, emails=None):
         ids = {p.get('id') for p in permisos}
         for email in sorted(para - ya - _SIN_CUENTA):
             try:
-                creado = drive.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,
+                creado = quien.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,
                                                     body={'type': 'user', 'role': 'reader', 'emailAddress': email}).execute()
                 # Un alias de una cuenta que ya tenía el permiso: Google lo acepta pero lo guarda con el otro email, así
                 # que nunca aparece en la lista y se reintentaba en cada lectura. Cada intento cambia la fecha del Doc y
