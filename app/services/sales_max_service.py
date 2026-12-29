@@ -20,8 +20,9 @@ from app.services.user_time_service import hoy_del_usuario, limites_dia_utc, zon
 TIPO = 'sales_max'
 TIPO_CHECK = 'sales_max_check'
 FOCO = 'foco'
-COLAS = {'cash': 'Sales calls', 'cuotas': 'Cash', 'seguimientos': 'Seguimientos', 'tareas': 'Tareas',
+COLAS = {'cuotas': 'Cash', 'calls': 'Calls', 'viejos': 'Viejos', 'cash': 'Clase Mario', 'tareas': 'Tareas',
          'reporte': 'Reporte'}
+DE_PERSONAS = ('cuotas', 'calls', 'viejos', 'cash')  # las que se trabajan de a una persona
 CHECKS = ('cash', 'reporte')
 VIVO_S = 180            # sin aviso del navegador en este tiempo, el tramo terminó en el último
 MAX_TRAMO_S = 4 * 3600  # nadie trabaja más de esto sin una pausa: es una pestaña olvidada
@@ -222,7 +223,7 @@ def dia_de(usuario, dia=None):
         'checks': checks_de(usuario.id, dia),
         'tareas': [tarea_a_dict(t, nombres) for t in tareas],
         'foco': resumen_de_foco(tramos_de([usuario.id], desde, hasta)),
-        'hechos': {c: len({h['quien'] for h in hechos if h['cola'] == c}) for c in ('cash', 'cuotas', 'seguimientos')},
+        'hechos': {c: len({h['quien'] for h in hechos if h['cola'] == c}) for c in DE_PERSONAS},
         'sin_reportar': sin_reportar(usuario, hoy), 'meta': META_DIARIA,
     }
 

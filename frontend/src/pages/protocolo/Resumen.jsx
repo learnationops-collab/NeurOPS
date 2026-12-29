@@ -24,9 +24,7 @@ export default function Resumen({ lista, casos, filas, vista, onEtapa, onStats, 
     const cuenta = useMemo(() => { const m = {}; sinEtapa.forEach((c) => { m[c.etapa] = (m[c.etapa] || 0) + 1; }); return m; }, [sinEtapa]);
     const puestas = vista.filtros?.etapa || [];
     const max = Math.max(1, ...Object.values(cuenta));
-    // En Seguimientos cada contacto se reporta en la ficha: no hay embudo del mes que mostrar.
-    const fin = PROTOCOLOS[protocolo].fin;
-    const tasas = fin ? [['Contacto', s.contactados, s.total], ['Respuesta', s.respondieron, s.contactados], [fin.tasa, s.aceptaron, s.contactados]] : [];
+    const tasas = [['Contacto', s.contactados, s.total], ['Respuesta', s.respondieron, s.contactados], [PROTOCOLOS[protocolo].fin.tasa, s.aceptaron, s.contactados]];
 
     return (
         <aside className="pt-lado pt-res caja" aria-label="Resumen">
@@ -63,15 +61,15 @@ export default function Resumen({ lista, casos, filas, vista, onEtapa, onStats, 
                 </div>
             </section>
 
-            {fin && <section aria-label="Últimos 30 días">
+            <section aria-label="Últimos 30 días">
                 <h3 className="pt-res-t">Últimos 30 días</h3>
                 <dl className="tot-l pt-res-mes">
                     {tasas.map(([k, a, b]) => <div key={k}><dt>{k}</dt><dd className="num">{pct(a, b)}<small>{a} de {b}</small></dd></div>)}
                     {protocolo !== 'cash' && <div><dt>{PROTOCOLOS[protocolo].dinero}</dt><dd className="num">{dinero(s.cash)}</dd></div>}
                 </dl>
-            </section>}
+            </section>
 
-            {fin && <Button variant="secondary" size="sm" className="pt-res-ir" icon={<ArrowUpRight size={15} aria-hidden="true" />} onClick={onStats}>Ver Stats</Button>}
+            <Button variant="secondary" size="sm" className="pt-res-ir" icon={<ArrowUpRight size={15} aria-hidden="true" />} onClick={onStats}>Ver Stats</Button>
         </aside>
     );
 }

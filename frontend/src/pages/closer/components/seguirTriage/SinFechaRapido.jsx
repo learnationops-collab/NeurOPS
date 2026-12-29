@@ -1,5 +1,5 @@
 // «Reprogramó sin fecha» desde la tarjeta de Reportar › Atrasadas, sin abrir la ficha (ADR-W241).
-// La llamada queda como Reagendado y espera en Sales Maximization › Seguimientos; no cuenta como cancelación.
+// La llamada queda como Reagendado y espera en Sales Maximization › Calls; no cuenta como cancelación.
 import { useState } from 'react';
 import { CalendarOff } from 'lucide-react';
 import api from '../../../../services/api';
@@ -21,7 +21,7 @@ export default function SinFechaRapido({ agenda, onListo }) {
         setGuardando(true);
         try {
             await api.post(`/closer/followups/triage/${agenda.id}`, { accion: 'reprogramo_sin_fecha', cuando: cuando || null, nota });
-            toast(`${agenda.lead_name}: espera fecha en Seguimientos`);
+            toast(`${agenda.lead_name}: espera fecha en Sales Maximization`);
             setAbierto(false);
             onListo?.();
         } catch (e) {

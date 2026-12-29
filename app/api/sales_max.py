@@ -1,5 +1,4 @@
-"""/api/sales-max: el checklist de los huecos, las tareas, el Flowmodoro, los seguimientos y lo que ve la dirección
-comercial (ADR-W694).
+"""/api/sales-max: el checklist de los huecos, las tareas, el Flowmodoro y lo que ve la dirección comercial (ADR-W694).
 
   · GET  /bloques?desde&hasta&equipo=1       → {bloques: [{persona_id, inicio, fin}], dias: {«persona:día»: {pendientes, hechas, segundos}}}
   · GET  /hoy?dia                            → el checklist del día (hoy si no viene): huecos, tareas y tiempo.
@@ -7,9 +6,6 @@ comercial (ADR-W694).
   · PATCH · DELETE /tareas/<id>              → {hecha?, titulo?, fecha?}
   · PUT  /check {clave, hecho}               → tilda «cash» o «reporte» de hoy.
   · POST /foco {accion: empezar|latido|parar, foco?, hace_s?} → {foco}
-  · GET  /seguimientos?todas=1               → {casos, personas, equipo, yo, puede_todas}
-  · POST /seguimientos/<agenda>/accion       → {accion: no_respondio|mas_adelante|no_interesa|agendo|deshacer, …}
-  · POST /seguimientos/objecion {ids, tipo}  → logística, miedo o null.
   · GET  /equipo?desde&hasta · /equipo/<id>  → tiempo y productividad (dirección comercial).
 
 Entra cualquiera con sesión y ve lo suyo. Simulando a alguien no se guarda tiempo a su nombre.
@@ -20,17 +16,16 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.models import Appointment, Task, User
+from app.models import Task, User
 from app.models.user import get_impersonation_state
-from app.services import objeciones_service, sales_max_equipo, sales_max_seguimientos
+from app.services import sales_max_equipo
 from app.services import sales_max_service as sm
-from app.services.triage_seguir_service import MOTIVOS_NO_INTERESA, ErrorDeSeguir
 from app.services.user_time_service import hoy_del_usuario, limites_dia_utc
 
 bp = Blueprint('sales_max', __name__)
 DIRECCION = {'admin', 'director_comercial'}
 MAX_DIAS_CALENDARIO, MAX_DIAS_EQUIPO = 9, 92
-MAX_PERSONAS, MAX_LOTE = 60, 300
+MAX_PERSONAS = 60
 
 
 @bp.before_request
@@ -180,43 +175,6 @@ def foco():
     db.session.commit()
     desde, hasta = limites_dia_utc(current_user, hoy_del_usuario(current_user))
     return jsonify({'foco': sm.resumen_de_foco(sm.tramos_de([current_user.id], desde, hasta))})
-
-
-# --- Seguimientos ---------------------------------------------------------------------------------------
-
-
-@bp.route('/seguimientos', methods=['GET'])
-def seguimientos():
-    todas = _dirige() and request.args.get('todas') == '1'
-    filas = sales_max_seguimientos.casos(current_user, todas=todas)
-    personas = sm.nombres_de({f['closer_id'] for f in filas} | {current_user.id})
-    return jsonify({'casos': filas, 'personas': personas, 'equipo': sorted(personas, key=lambda i: personas[i].lower()),
-                    'yo': current_user.id, 'puede_todas': _dirige(), 'todas': todas,
-                    'max_seguimientos': len(sales_max_seguimientos.CADENCIA), 'motivos': MOTIVOS_NO_INTERESA})
-
-
-@bp.route('/seguimientos/<int:appt_id>/accion', methods=['POST'])
-def accion(appt_id):
-    a = db.session.get(Appointment, appt_id)
-    if a is None:
-        return _error('No se encontró la llamada.', 404)
-    try:
-        return jsonify(sales_max_seguimientos.accion(a, request.get_json(silent=True) or {}, current_user))
-    except ErrorDeSeguir as e:
-        db.session.rollback()
-        return _error(str(e))
-
-
-@bp.route('/seguimientos/objecion', methods=['POST'])
-def objecion():
-    datos = request.get_json(silent=True) or {}
-    ids = [int(i) for i in (datos.get('ids') or []) if str(i).isdigit()][:MAX_LOTE]
-    tipo = datos.get('tipo')
-    if not ids or (tipo is not None and tipo not in objeciones_service.CLAVES):
-        return _error('Falta a quién o qué objeción marcar.')
-    marcadas = sales_max_seguimientos.marcar_objecion(ids, tipo, current_user)
-    db.session.commit()
-    return jsonify({'casos': [{'id': i, 'objecion_tipo': tipo} for i in marcadas]})
 
 
 # --- Dirección comercial --------------------------------------------------------------------------------

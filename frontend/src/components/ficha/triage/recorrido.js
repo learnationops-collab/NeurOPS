@@ -32,10 +32,10 @@ export const LOW_TICKET = [
   { valor: 'descartado', label: 'Perdido', sub: 'No hay nada que hacer' },
   { valor: 'no_pitch', label: 'No se lo presenté', sub: 'No llegué a ofrecerlo' },
 ];
-// Reagenda sin fecha: el lead pidió otro día pero no lo dio; espera en Seguimientos (ADR-W241).
+// Reagenda sin fecha: el lead pidió otro día pero no lo dio; espera en Sales Maximization (ADR-W241).
 export const DEJO_FECHA = [
   { valor: 'si', label: 'Sí', sub: 'Elegís día y hora: vuelve a Confirmar' },
-  { valor: 'no', label: 'No, va a avisar', sub: 'Queda en Seguimientos, sin fecha' },
+  { valor: 'no', label: 'No, va a avisar', sub: 'Queda en Sales Maximization, sin fecha' },
 ];
 export const sinFecha = (r) => r.res === 'reagenda' && r.dejo === 'no';
 const ASISTENCIA = { asistio: 'asistio', no_asistio: 'no_show', cancelo: 'cancelo', reagenda: 'reagenda' };

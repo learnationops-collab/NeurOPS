@@ -44,8 +44,8 @@ const buildLeadPayload = (item, tipo) => ({
 // quedaba con la lista vieja y el seguimiento recién hecho solo desaparecía al recargar la página.
 // `onTopPending` (opcional): a quién seguir primero, con la misma prioridad que ya usa esta
 // pestaña (cobros -> hot -> fríos) — lo consume "Tu siguiente paso" en CloserWorkflowPage.
-// Desde el 28/12/2026 (ADR-W694) acá quedan solo los cobros: las llamadas tomadas y sin tomar son «Seguimientos» de Sales
-// Maximization, y a esto se llega desde Cash («Cuotas por vencer»).
+// Desde el 28/12/2026 (ADR-W694) acá quedan solo los cobros: las llamadas que no cerraron están en Sales Maximization ›
+// Calls, y a esto se llega desde Cash («Cuotas por vencer»).
 // `rielPool`: el nodo del riel derecho donde van las estadísticas (null con el riel cerrado).
 const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead, refreshKey = 0, onTopPending, rielPool = null }) => {
     // Lo último que se vio de este día (cacheDeVistas): al volver a la pestaña se ve al instante, sin

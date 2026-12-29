@@ -1,4 +1,4 @@
-// Stats de Sales Maximization, con las tarjetas de Stats de Thalamus: el cash (en Sales calls, solo lo que entró por el link propio de
+// Stats de Sales Maximization, con las tarjetas de Stats de Thalamus: el cash (en Calls, solo lo que entró por el link propio de
 // la agenda, ADR-W677), las tres tasas (contacto, respuesta y llegar al final: el grupo o aceptar pagar)
 // con el embudo y lo que se pierde en cada paso, en qué intento responden, por qué se apagan, quién marcó qué y los
 // pasos por día. Los títulos dicen qué se mide; la lectura está en la lamparita.
@@ -34,7 +34,7 @@ function Grafico({ t, idea, clase = '', aura = BRAND_AURA, children }) {
 }
 const Nada = ({ children }) => <p className="g-nada">{children}</p>;
 
-/** El cash de Sales calls: lo que pagó quien agendó con el link propio. Sin agendas todavía, el link para mandar. */
+/** El cash de Calls: lo que pagó quien agendó con el link propio. Sin agendas todavía, el link para mandar. */
 function CashDelLink({ t, l, link }) {
     const v = useContar(Math.round(l.cash));
     return (

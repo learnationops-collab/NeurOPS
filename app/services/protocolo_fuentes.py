@@ -291,6 +291,16 @@ def _con_objecion(filas):
         f.update(objecion=(objeciones.get(cual) or {}).get('texto'), objecion_tipo=tipos.get(cual), objecion_de=cual)
 
 
+def _con_fecha(filas, hoy):
+    """`seguir_el`: el día que quedaron en hablar, cargado en la ficha de alguna de sus llamadas, si es hoy o más adelante."""
+    fechas = {}
+    for aid, dia in (db.session.query(Appointment.id, Appointment.fecha_seguimiento)
+                     .filter(Appointment.fecha_seguimiento >= hoy.isoformat(), Appointment.seguimiento_realizado.isnot(True))):
+        fechas[aid] = dia[:10]
+    for f in filas:
+        f['seguir_el'] = min((fechas[a] for a in f.get('pasadas') or () if a in fechas), default=None)
+
+
 def _fuera_de_la_fuente(ids, protocolo='cash', eventos=None):
     """Los casos que ya no están en la fuente (pagó todo, se dio de baja, quedó fuera del período): lo mínimo
     para seguir contándolos en las estadísticas, y en los de cobro su plan y la lista en la que estaba."""
@@ -333,8 +343,11 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
     if ver_todas:
         filas.update(_fuera_de_la_fuente(set(eventos) - set(filas), protocolo, eventos))
 
+    activos = ()
     if protocolo == 'cash':
+        _con_fecha(filas.values(), hoy)
         _con_objecion(filas.values())
+        activos = {uid for uid, in db.session.query(User.id).filter(User.is_active.is_(True))}
     estados = {cid: pc.estado_de(eventos.get(cid, ()), hoy) for cid in filas}
     marcas = {cid: (filas[cid].get('person_uuid'), e['t_contacto']) for cid, e in estados.items() if e['t_contacto']}
     cash_de = pc.cash_desde(marcas)
@@ -346,12 +359,17 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
         futura = f.pop('futura', None) if protocolo == 'cash' else None
         pc.cerrar_estado(e, cash=generado, gano=gano, agenda_futura=futura, hoy=hoy, ahora=ahora,
                          grupo=pc.termina_en_grupo(protocolo))
+        seguir_el = f.pop('seguir_el', None)
+        if seguir_el:
+            pc.esperar_hasta(e, seguir_el, hoy)
         if f.get('fuera') and e['etapa'] not in ('ganado', 'apagado'):
             e['etapa'] = 'salio'
             e['toca'] = False
         f.pop('compro', None)
         f.update(e)
-        f['asignado_id'] = pc.asignado_a(protocolo, cid, a_mano, entre, f.get('closer_id'))
+        if protocolo == 'cash':
+            f['vieja'] = pc.es_vieja(f.get('fecha'), e, ahora)
+        f['asignado_id'] = pc.asignado_a(protocolo, cid, a_mano, entre, f.get('closer_id'), f.get('vieja'), activos)
         f['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos.get(cid, ())]
         salida.append(f)
     return salida

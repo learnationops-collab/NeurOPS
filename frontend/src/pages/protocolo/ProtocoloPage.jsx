@@ -10,7 +10,7 @@ import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { useEstadoGuardado } from '../../hooks/useEstadoGuardado';
 import useEscribirWhatsapp from '../../components/whatsapp/useEscribirWhatsapp';
 import { localToday } from '../../utils/datetime';
-import { DE_CASH, colaDe, colaDeFuente } from '../../salesMax/colas';
+import { DE_CASH, colaDe, colaDeSeccion } from '../../salesMax/colas';
 import { empezar as contar, seguirEn } from '../../salesMax/foco';
 import { Pastilla } from '../../salesMax/PastillaFoco';
 import DockSecciones from '../comercial/components/DockSecciones';
@@ -23,12 +23,10 @@ import PanelPersona from './PanelPersona';
 import Tabs from './Tabs';
 import Hoy from './Hoy';
 import OtroDia from './OtroDia';
-import SalidaSeguimiento from './SalidaSeguimiento';
 import { BarraAvance, useAvance } from './Avance';
 import { LISTAS, SECCIONES, seccionDe } from './listas';
 import { Links, VentanaPaso } from './Acciones';
 import { conTransicion, useCasos } from './useCasos';
-import { useSeguimientos } from './useSeguimientos';
 import { useHoy } from './useHoy';
 import { tramoDe } from './tramos';
 import { conFiltro, enTramo, equipoDe, etapaDe, ordenar, pasa } from './modelo';
@@ -40,25 +38,23 @@ import '../comercial/comercial.css';
 import './protocolo.css';
 
 const FichaLeadModal = lazy(() => import('../../components/ficha/FichaLeadModal'));
-// `tabs`: el último tab abierto de cada sección. `alcance`: por fuente; sin elegir, «Mías» si tenés a alguien asignado.
+// `tabs`: el último tab abierto de cada sección. `alcance`: por ámbito (listas.js); sin elegir, «Mías» si tenés a alguien ahí.
 const APP = { resumen: false, statsDe: 'cuotas', statsPeriodo: { k: 'u30' }, tabs: {}, alcance: {} };
 const PERIODO = { k: 'todo' };
 // Lo que cada lista recuerda. `filtros`: {dimensión: [las elegidas]}.
 const VISTA = { cuales: 'toca', grupo: '', filtros: {}, periodo: PERIODO };
 const NADA = [];
 const REPARTIDAS = Object.values(LISTAS);
-// Lo que resuelve un contacto en la ficha: con eso, «de a uno» pasa a la persona que sigue.
-const RESUELVEN = ['reportar_resultado', 'registrar_venta', 'reportar_triage', 'eliminar_lead', 'eliminar_agenda'];
-const CON_MAZO = ['closer', 'triage'];
+const CON_MAZO = ['closer', 'triage'], DIRIGEN = ['admin', 'director_comercial'];
 const conAsignado = (casos, equipo) => { const de = Object.fromEntries(equipo.map((p) => [p.id, p.nombre])); return casos.map((c) => ({ ...c, asignado: de[c.asignado_id] || null })); };
 
 /**
- * Sales Maximization (`/sales-maximization`; hasta el 28/12/2026, Cash Protocol; ADR-W669 a W694): una sola app para cobrar y
+ * Sales Maximization (`/sales-maximization`; hasta el 28/12/2026, Cash Protocol; ADR-W669 a W698): una sola app para cobrar y
  * recuperar ventas en los huecos sin llamadas. «Hoy» es el checklist con el Flowmodoro. Después, las listas (listas.js; las
- * de cada sección son tabs): «Cash» (cuotas, señas, adelantos y upsells), «Calls» (no shows y no cierres de los últimos 90
- * días), «Viejos» (los de antes, calificados o no) y «Sales calls» (todas las agendas sin cerrar), que se trabajan igual:
- * bandeja → contactado → propuesta → aceptó o entró al grupo; o seguimiento, o apagado. «Seguimientos» son las llamadas
- * propias tomadas y sin tomar (lo que era «Seguir» en el mazo). «Stats» mide el embudo. Usa el diseño de Thalamus.
+ * de cada sección son tabs): «Cash» (cuotas, señas, adelantos y upsells), «Calls» (no shows y no cierres de los últimos 60
+ * días, cada una de quien la tuvo), «Viejos» (los de antes, calificados o no) y «Clase Mario» (todas las agendas sin cerrar),
+ * que se trabajan igual: bandeja → contactado → propuesta → aceptó o entró al grupo; o seguimiento, o apagado. «Stats» mide el
+ * embudo. Usa el diseño de Thalamus.
  */
 export default function ProtocoloPage() {
     const navigate = useNavigate();
@@ -66,16 +62,15 @@ export default function ProtocoloPage() {
     const apariencia = useApariencia();
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const [params, setParams] = useSearchParams();
-    const [app, setApp] = useEstadoGuardado('sales5:app', APP);
-    const [vistas, setVistas] = useEstadoGuardado('sales5:vistas', {});
+    const [app, setApp] = useEstadoGuardado('sales6:app', APP);
+    const [vistas, setVistas] = useEstadoGuardado('sales6:vistas', {});
     const seccion = seccionDe(params.get('s'));
     const tab = [params.get('t'), app.tabs[seccion.id]].find((t) => seccion.listas.includes(t)) || seccion.listas[0];
-    const lista = LISTAS[tab] || null, protocolo = lista?.protocolo;
+    const lista = LISTAS[tab] || null, protocolo = lista?.protocolo, cola = colaDeSeccion(seccion.id);
     const [q, setQ] = useState('');
     const [abierto, setAbierto] = useState(null);     // { p, id }: la persona abierta al costado
-    // { id, venta, caso, seguir }: `venta` = 'pago' o true la abre para registrarla; `seguir`, en «¿Qué pasó con este contacto?»
+    // { id, venta, caso }: `venta` = 'pago' o true la abre para registrarla
     const [ficha, setFicha] = useState(null);
-    const [salida, setSalida] = useState(null);       // { caso, cerrar }: «Contestó» de un seguimiento de triage
     const [ventana, setVentana] = useState(null);  // { p, cuales, paso, nota }: marcar con nota, o el motivo de apagar
     const espera = useRef(null), tocada = useRef(false), pausa = useRef(null);
 
@@ -83,39 +78,38 @@ export default function ProtocoloPage() {
     const cash = useCasos('cash', { meses: 0 });
     const cuotas = useCasos('cuotas', { meses: 12 });
     const adelantos = useCasos('adelantos', { meses: 12 });
-    const segs = useSeguimientos();
     // Un hueco del calendario que no es de hoy abre su día (`&dia=`).
     const enHoy = seccion.id === 'hoy', dia = params.get('dia');
     const otroDia = enHoy && /^\d{4}-\d\d-\d\d$/.test(dia) && dia !== localToday() ? dia : null;
     const hoy = useHoy(enHoy, otroDia);
     const wa = useEscribirWhatsapp();  // con número propio (Dari), escribe desde ahí
-    const fuentes = { cash, cuotas, adelantos, seguimientos: segs };
+    const fuentes = { cash, cuotas, adelantos };
     const equipos = {
         cash: useMemo(() => equipoDe(cash.datos), [cash.datos]), cuotas: useMemo(() => equipoDe(cuotas.datos), [cuotas.datos]),
-        adelantos: useMemo(() => equipoDe(adelantos.datos), [adelantos.datos]), seguimientos: useMemo(() => equipoDe(segs.datos), [segs.datos]),
+        adelantos: useMemo(() => equipoDe(adelantos.datos), [adelantos.datos]),
     };
     const casosDe = {
         cash: useMemo(() => conAsignado(cash.datos?.casos || NADA, equipos.cash), [cash.datos, equipos.cash]),
         cuotas: useMemo(() => conAsignado(cuotas.datos?.casos || NADA, equipos.cuotas), [cuotas.datos, equipos.cuotas]),
         adelantos: useMemo(() => conAsignado(adelantos.datos?.casos || NADA, equipos.adelantos), [adelantos.datos, equipos.adelantos]),
-        seguimientos: useMemo(() => conAsignado(segs.datos?.casos || NADA, equipos.seguimientos), [segs.datos, equipos.seguimientos]),
     };
-    // Cada lista con su gente, y lo de quien mira: con alguien asignado en esa fuente se entra en «Mías».
+    // Cada lista con su gente, y lo de quien mira: con alguien asignado en esas listas se entra en «Mías». La dirección entra
+    // a las llamadas en «Todas», aunque haya tenido alguna.
+    const dirige = DIRIGEN.includes(user?.role);
     const { porLista, miasDe } = useMemo(() => {
-        const suyas = Object.fromEntries(Object.entries({ cash, cuotas, adelantos, seguimientos: segs }).map(([p, f]) => [p, casosDe[p].some((c) => c.asignado_id === f.datos?.yo)]));
-        return { porLista: Object.fromEntries(REPARTIDAS.map((l) => [l.id, casosDe[l.protocolo].filter(l.de)])), miasDe: suyas };
-    }, [casosDe.cash, casosDe.cuotas, casosDe.adelantos, casosDe.seguimientos]); // eslint-disable-line react-hooks/exhaustive-deps
+        const porLista = Object.fromEntries(REPARTIDAS.map((l) => [l.id, casosDe[l.protocolo].filter(l.de)])), miasDe = {};
+        REPARTIDAS.forEach((l) => { const suyo = fuentes[l.protocolo].datos?.yo; miasDe[l.ambito] ||= !(dirige && l.protocolo === 'cash') && porLista[l.id].some((c) => c.asignado_id === suyo); });
+        return { porLista, miasDe };
+    }, [casosDe.cash, casosDe.cuotas, casosDe.adelantos, dirige]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { document.title = TITULO_CASH; }, []);
 
     const fuente = lista ? fuentes[protocolo] : null, yo = fuente?.datos?.yo;
-    // En Seguimientos cada uno ve los suyos; la dirección puede ver los de todos.
-    const siguiendo = protocolo === 'seguimientos', conAlcance = !siguiendo || !!segs.datos?.todas;
-    const mias = !conAlcance || !lista ? !!lista : (app.alcance[protocolo] ?? (miasDe[protocolo] ? 'mias' : 'todas')) === 'mias';
+    const mias = !!lista && (app.alcance[lista.ambito] ?? (miasDe[lista.ambito] ? 'mias' : 'todas')) === 'mias';
     const guardada = useMemo(() => ({ ...VISTA, orden: lista?.orden, ...vistas[tab] }), [vistas, tab, lista]);
     const setGuardada = useCallback((cambio) => setVistas((v) => ({ [tab]: { ...VISTA, orden: LISTAS[tab].orden, ...v[tab], ...cambio } })), [setVistas, tab]);
     const vista = useMemo(() => ({ ...guardada, q }), [guardada, q]);
     const tramo = useMemo(() => tramoDe(guardada.periodo), [guardada.periodo]);
-    const todos = useMemo(() => { const l = porLista[tab] || NADA; return lista?.periodo ? l.filter((c) => enTramo(c, tramo, lista.estricto)) : l; }, [porLista, tab, lista, tramo]);
+    const todos = useMemo(() => { const l = porLista[tab] || NADA; return lista?.periodo ? l.filter((c) => enTramo(c, tramo)) : l; }, [porLista, tab, lista, tramo]);
     const deMi = useMemo(() => todos.filter((c) => c.asignado_id === yo), [todos, yo]);
     const casos = mias ? deMi : todos;
     // Lo que se filtra cuenta en todos lados: la lista, «Mías / Todas» y el resumen.
@@ -138,89 +132,71 @@ export default function ProtocoloPage() {
     };
 
     // Con el Flowmodoro contando, pasar de una lista a otra lleva el tiempo a esa cola.
-    useEffect(() => { if (protocolo) seguirEn(colaDeFuente(protocolo).id); }, [protocolo]);
+    useEffect(() => { if (cola) seguirEn(cola.id); }, [cola]);
 
-    // Lo que toca de una lista: lo tuyo si tenés a alguien asignado; si no, todo. Los seguimientos, siempre los tuyos.
-    const tocan = (l) => { const p = LISTAS[l].protocolo, suyo = fuentes[p].datos?.yo; return porLista[l].filter((c) => c.toca && ((p !== 'seguimientos' && !miasDe[p]) || c.asignado_id === suyo)); };
-    const listasDe = (cola) => SECCIONES.find((s) => s.id === cola.seccion).listas;
+    // Lo que toca de una lista: lo tuyo si tenés a alguien asignado; si no, todo.
+    const tocan = (l) => { const { protocolo: p, ambito } = LISTAS[l], suyo = fuentes[p].datos?.yo; return porLista[l].filter((c) => c.toca && (!miasDe[ambito] || c.asignado_id === suyo)); };
+    const listasDe = (de) => SECCIONES.find((s) => s.id === de.seccion).listas;
     const cuantosTocan = (listas) => (listas.every((l) => fuentes[LISTAS[l].protocolo].datos) ? listas.reduce((n, l) => n + tocan(l).length, 0) : null);
 
     // De a uno: «Empezar» toma los pendientes de la cola, lista por lista, abre al primero y pone a contar el tiempo.
-    const abrirDe = (cola, { id, t }) => {
-        const esSeguir = cola === 'seguimientos', abre = esSeguir ? null : { p: LISTAS[t].protocolo, id };
-        if (seccion.id !== colaDe(cola).seccion || tab !== t) irA(colaDe(cola).seccion, t, abre); else if (!esSeguir) conTransicion(() => setAbierto(abre));
-        setFicha(esSeguir ? { id, seguir: true } : null);
+    const abrirDe = (id, quien) => {
+        const { seccion: s } = colaDe(id), abre = { p: LISTAS[quien.t].protocolo, id: quien.id };
+        if (seccion.id !== s || tab !== quien.t) irA(s, quien.t, abre); else conTransicion(() => setAbierto(abre));
+        setFicha(null);
     };
-    const avance = useAvance({ abrir: abrirDe, alTerminar: (cola, hechas) => {
+    const avance = useAvance({ abrir: abrirDe, alTerminar: (id, hechas) => {
         setFicha(null); irA('hoy');
-        toast(`${colaDe(cola).label}: llegaste al final${hechas ? ` · ${hechas} ${hechas === 1 ? 'hecha' : 'hechas'}` : ''}`);
+        toast(`${colaDe(id).label}: llegaste al final${hechas ? ` · ${hechas} ${hechas === 1 ? 'hecha' : 'hechas'}` : ''}`);
     } });
-    const empezar = (cola) => {
-        const gente = listasDe(cola).flatMap((l) => ordenar(tocan(l), LISTAS[l].orden).map((c) => ({ id: c.id, nombre: c.nombre, t: l })));
+    const empezar = (cual) => {
+        const gente = listasDe(cual).flatMap((l) => ordenar(tocan(l), LISTAS[l].orden).map((c) => ({ id: c.id, nombre: c.nombre, t: l })));
         if (!gente.length) return;
-        contar(cola.id);
-        avance.empezar(cola.id, gente);
+        contar(cual.id);
+        avance.empezar(cual.id, gente);
     };
     const seguirSolo = (ms) => { clearTimeout(pausa.current); pausa.current = setTimeout(() => avance.siguiente(true), ms); };
     const salirDeAvance = () => { clearTimeout(pausa.current); avance.salir(); setAbierto(null); setFicha(null); };
     useEffect(() => () => clearTimeout(pausa.current), []);
 
     // La venta se registra en la ficha, con el mismo proceso de siempre; al volver, las listas ya la tienen en cuenta. «De a
-    // uno», lo que resuelve el contacto pasa a la persona que sigue.
+    // uno», pasa a la persona que sigue. Lo demás que se cambia ahí (el resultado, el motivo, una fecha) se ve al cerrarla.
     const alCambiarFicha = async (accion) => {
-        tocada.current = true;
-        const va = avance.va.current?.cola;
-        if (va && (va === 'seguimientos' ? RESUELVEN.includes(accion) : accion === 'registrar_venta')) seguirSolo(1300);
-        if (accion !== 'registrar_venta') return;
+        if (accion !== 'registrar_venta') { tocada.current = true; return; }
+        if (avance.va.current) seguirSolo(1300);
         if (ficha.caso) await fuentes[ficha.p].trasVenta(ficha.caso);
         recargar();
     };
-    const cerrarFicha = () => { setFicha(null); if (tocada.current) { tocada.current = false; segs.recargar(); } };
-    const resolver = async (caso, cuerpo) => {
-        const ok = await segs.accion(caso, cuerpo);
-        if (ok) { setSalida(null); if (avance.va.current && avance.id === caso.id) seguirSolo(350); }
-        return ok;
-    };
+    const cerrarFicha = () => { setFicha(null); if (tocada.current) { tocada.current = false; fuente?.recargar(); } };
     const tope = fuente?.datos?.max_seguimientos;
-    const seguir = siguiendo ? {
-        // El último contacto cierra: el triage lo confirma acá; el closer lo decide en la ficha (lead perdido, con su motivo).
-        noRespondio: (c) => (c.intentos < tope ? resolver(c, { accion: 'no_respondio' }) : c.triage ? setSalida({ caso: c, cerrar: true }) : setFicha({ id: c.id, seguir: true })),
-        noRespondieron: async (cuales) => {
-            const ultimas = cuales.filter((c) => c.intentos >= tope);
-            for (const c of cuales) if (c.intentos < tope) await segs.accion(c, { accion: 'no_respondio' }); // eslint-disable-line no-await-in-loop
-            if (ultimas.length) toast(`${ultimas.length === 1 ? 'Una está' : `${ultimas.length} están`} en su último contacto: resolvelas de a una`, 'error');
-        },
-        contesto: (c) => (c.triage ? setSalida({ caso: c }) : setFicha({ id: c.id, seguir: true })),
-        whatsapp: wa.linea ? (c) => wa.abrir(c.id, c.nombre) : null,
-    } : null;
+    const whatsapp = protocolo === 'cash' && wa.linea ? (c) => wa.abrir(c.appointment_id, c.nombre) : null;
 
     // Marcar con nota y apagar (que pide el motivo) abren una ventana. Devuelve si el paso quedó marcado.
     const marcar = fuente?.marcar;
     const onPaso = useCallback((cuales, etapa, { alHecho, nota, conNota } = {}) => {
-        const hecho = etapa !== 'apagado' && !conNota ? marcar(cuales, etapa, nota ? { nota } : {}, { alHecho })
+        const hecho = etapa !== 'apagado' && !conNota ? marcar(cuales, etapa, { ...(nota ? { nota } : {}), cola: cola.id }, { alHecho })
             : new Promise((resolve) => { espera.current = { resolve, alHecho }; setVentana({ p: protocolo, cuales, paso: etapa, nota: nota || '' }); });
         hecho.then((ok) => { const v = avance.va.current; if (ok && v && cuales.length === 1 && cuales[0].id === v.gente[v.i].id) seguirSolo(550); });
         return hecho;
-    }, [marcar, protocolo]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [marcar, protocolo, cola]); // eslint-disable-line react-hooks/exhaustive-deps
     const cerrarVentana = () => { espera.current?.resolve(false); espera.current = null; setVentana(null); };
     // Al tocar la etapa la ventana se cierra y el cambio se ve en la fila.
     const marcarDeVentana = (etapa, extra) => {
         const { resolve, alHecho } = espera.current, { p, cuales } = ventana;
         espera.current = null;
         setVentana(null);
-        fuentes[p].marcar(cuales, etapa, extra, { alHecho }).then(resolve);
+        fuentes[p].marcar(cuales, etapa, { ...extra, cola: cola?.id }, { alHecho }).then(resolve);
     };
 
     const onAsignar = useCallback((cuales, id) => { const p = equipos[protocolo]?.find((x) => x.id === id); fuente.asignar(cuales, id, p?.yo ? 'vos' : p?.corto); }, [fuente, protocolo]); // eslint-disable-line react-hooks/exhaustive-deps
-    const onObjecion = siguiendo ? segs.objetar : cash.objetar;
+    const onObjecion = cash.objetar;
     const onPeriodo = lista?.periodo ? (p) => setGuardada({ periodo: p }) : null;
     const limpiar = () => { setQ(''); setGuardada({ filtros: {}, cuales: 'toca', periodo: PERIODO }); };
     const etapasPuestas = vista.filtros.etapa || NADA;
     const conEtapa = (id) => { const n = etapaDe(id).label; setGuardada(conFiltro(vista, 'etapa', etapasPuestas.includes(n) ? etapasPuestas.filter((x) => x !== n) : [...etapasPuestas, n])); };
 
-    const persona = abierto && abierto.p === protocolo && !siguiendo ? casosDe[protocolo].find((c) => c.id === abierto.id) : null;
-    const abrir = useCallback((id) => (protocolo === 'seguimientos' ? setFicha({ id, seguir: true })
-        : conTransicion(() => setAbierto((a) => (a && a.id === id && a.p === protocolo ? null : { p: protocolo, id })))), [protocolo]);
+    const persona = abierto && abierto.p === protocolo ? casosDe[protocolo].find((c) => c.id === abierto.id) : null;
+    const abrir = useCallback((id) => conTransicion(() => setAbierto((a) => (a && a.id === id && a.p === protocolo ? null : { p: protocolo, id }))), [protocolo]);
     const cerrar = useCallback(() => conTransicion(() => setAbierto(null)), []);
     const marca = ({ listas }) => { const n = listas.length ? cuantosTocan(listas) : null; return n == null ? {} : { marca: { tipo: 'cuenta', texto: String(n), titulo: `${n} pendientes` } }; };
     const secciones = SECCIONES.map((s) => ({ id: s.id, label: s.label, Icono: s.Icono, ...marca(s) }));
@@ -243,12 +219,12 @@ export default function ProtocoloPage() {
                                         value={q} onChange={(e) => setQ(e.target.value)} />
                                 </InputGroup>
                                 {fuente.datos && <Filtro key={tab} lista={lista} casos={casos} vista={vista} setVista={setGuardada} periodo={vista.periodo} onPeriodo={onPeriodo} mias={mias} cuantos={filas.length} onLimpiar={limpiar} />}
-                                {fuente.datos && conAlcance && (
-                                    <Segmented label="De quién" value={mias ? 'mias' : 'todas'} onChange={(v) => conTransicion(() => { setApp((a) => ({ alcance: { ...a.alcance, [protocolo]: v } })); setGuardada({ filtros: { ...guardada.filtros, asignado: [] } }); })}
+                                {fuente.datos && (
+                                    <Segmented label="De quién" value={mias ? 'mias' : 'todas'} onChange={(v) => conTransicion(() => { setApp((a) => ({ alcance: { ...a.alcance, [lista.ambito]: v } })); setGuardada({ filtros: { ...guardada.filtros, asignado: [] } }); })}
                                         options={[{ value: 'mias', label: 'Mías', count: cuantasMias }, { value: 'todas', label: 'Todas', count: cuantasTodas }]} />
                                 )}
                                 <span className="pt-barra-ico">
-                                    {!avance.cola && <Pastilla foco={colaDeFuente(protocolo).id} onAbrir={() => irA('hoy')} />}
+                                    {!avance.cola && <Pastilla foco={cola.id} onAbrir={() => irA('hoy')} />}
                                     {protocolo === 'cuotas' && user?.role === 'closer' && <IconButton label="Cuotas por vencer" data-tip="Cuotas por vencer|El calendario de cobros: hoy, esta semana y lo que marcás como cobrable." icon={<CalendarClock size={16} aria-hidden="true" />} onClick={() => navigate('/closer/deck?step=seguimientos&cobros=1')} />}
                                     {protocolo === 'cash' && <span className="pt-barra-links"><Links link={cash.datos?.link} /></span>}
                                     <IconButton label="Actualizar" data-tip="Actualizar" icon={<RefreshCw size={16} aria-hidden="true" className={fuente.cargando ? 'pt-gira' : undefined} />} onClick={recargar} />
@@ -273,7 +249,7 @@ export default function ProtocoloPage() {
                                 <div className="pt-centro" id="pt-lista" role={seccion.listas.length > 1 ? 'tabpanel' : undefined} aria-label={lista.label}>
                                     <Bandeja key={tab} lista={lista} casos={casos} filas={filas} vista={vista} setVista={setGuardada} onLimpiar={limpiar} mias={mias}
                                         periodo={vista.periodo} onPeriodo={onPeriodo} equipo={equipos[protocolo]} onAsignar={onAsignar} onObjecion={onObjecion}
-                                        abierto={siguiendo ? ficha?.id || (avance.cola ? avance.id : null) : persona?.id} onAbrir={abrir} onPaso={onPaso} tope={tope} seguir={seguir} />
+                                        abierto={persona?.id} onAbrir={abrir} onPaso={onPaso} tope={tope} whatsapp={whatsapp} />
                                 </div>
                                 {persona ? (
                                     <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={tope} link={cash.datos?.link} equipo={equipos[protocolo]} onAsignar={onAsignar} onObjecion={onObjecion} onCerrar={cerrar} onPaso={onPaso} onFicha={(id) => setFicha({ id })} onVender={(id, caso, venta) => setFicha({ id, caso, venta, p: protocolo })} />
@@ -291,8 +267,6 @@ export default function ProtocoloPage() {
             {/* Fuera de `.thalamus`: el dock y la ventana de marcar con nota cuelgan de `.dc-shell`. */}
             <div className="dc-shell dc-shell--embebido">
                 {ventana && <VentanaPaso casos={ventana.cuales} protocolo={ventana.p} paso={ventana.paso} notaInicial={ventana.nota} motivos={fuentes[ventana.p].datos?.motivos} onMarcar={marcarDeVentana} onCerrar={cerrarVentana} />}
-                {salida && <SalidaSeguimiento caso={salida.caso} cerrar={salida.cerrar} tope={tope} motivos={segs.datos?.motivos} onGuardar={(cuerpo) => resolver(salida.caso, cuerpo)}
-                    onFicha={() => { setFicha({ id: salida.caso.id, seguir: false }); setSalida(null); }} onCerrar={() => setSalida(null)} />}
                 {wa.modal}
                 <DockSecciones secciones={secciones} activa={seccion.id} onElegir={(id) => irA(id)} ariaLabel="Secciones de Sales Maximization"
                     despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, TITULO_CASH)} grupos={grupos} />} />
@@ -300,7 +274,7 @@ export default function ProtocoloPage() {
             {ficha && createPortal(
                 <Suspense fallback={null}>
                     <FichaLeadModal key={`${ficha.id}|${ficha.venta || ''}`} appointmentId={ficha.id} abrirEnVenta={ficha.venta || false} onCambio={alCambiarFicha} onCerrar={cerrarFicha}
-                        {...(ficha.seguir ? { pestanaInicial: 'resultado', seguimiento: 'contacto' } : { pestanaInicial: ficha.venta || siguiendo ? 'resultado' : null })} />
+                        pestanaInicial={ficha.venta ? 'resultado' : null} />
                 </Suspense>, document.body)}
             {ficha && avance.cola && <BarraAvance encima avance={avance} onReabrir={() => {}} onSalir={salirDeAvance} />}
         </>

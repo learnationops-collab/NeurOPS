@@ -1,10 +1,12 @@
 """Lo que la dirección comercial ve de Sales Maximization (ADR-W694): cuántas horas libres tuvo cada persona, cuánto
 tiempo les dedicó y qué hizo, en el día de esa persona. Lo que hizo sale de donde ya se guarda, sin contar nada dos veces:
 
-  · Cash y Sales calls: cada paso marcado (`lead_event_logs`, `origen='protocolo_…'`).
-  · Seguimientos: el último contacto de cada agenda (`last_contact_at`), el mismo del Objetivo del día.
+  · Cash, Calls, Viejos y Clase Mario: cada paso marcado (`lead_event_logs`, `origen='protocolo_…'`), en la sección donde se
+    marcó (`payload.cola`; sin eso, Clase Mario, que es la lista completa).
+  · Los contactos reportados en la ficha (`last_contact_at` de cada agenda, el mismo del Objetivo del día): en Calls o
+    Viejos, según cuánto hacía de la llamada; un cobro, en Cash.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.models import Appointment, Client, LeadEventLog, User
 from app.services import protocolo_casos as pc
@@ -15,6 +17,7 @@ PASO = {'contactado': 'Contactado', 'contacto': 'Contactado', 'seguimiento': 'Se
         'rechazo': 'Respondió', 'acepto': 'Aceptó', 'agendo': 'Agendó', 'apago': 'Apagado'}
 CONTACTO = {'no_resp': 'No respondió', 'contesto': 'Contestó', 'agendo': 'Agendó', 'cerro': 'Cerró la venta',
             'pago': 'Pagó', 'no_paga': 'No va a pagar'}
+DE_COBRO = ('pago', 'no_paga')
 RESPONDIO = {'Respondió', 'Aceptó', 'Agendó', 'Contestó', 'Cerró la venta', 'Pagó', 'No va a pagar'}
 CERRO = {'Aceptó', 'Agendó', 'Cerró la venta', 'Pagó'}
 NO_CUENTA = {'Apagado'}  # sacar a alguien de la lista no es contactarlo
@@ -34,11 +37,14 @@ def hechos(ids, desde, hasta):
                                        LeadEventLog.created_at >= desde, LeadEventLog.created_at <= hasta):
         que = PASO.get((e.action_type or '')[len(pc.PREFIJO):])
         if que:
-            salida[e.user_id].append({'t': e.created_at, 'cola': colas[e.origen], 'client_id': e.origen_id,
+            marcada = (e.payload or {}).get('cola') if isinstance(e.payload, dict) else None
+            salida[e.user_id].append({'t': e.created_at, 'cola': marcada or colas[e.origen], 'client_id': e.origen_id,
                                       'quien': 'c%s' % e.origen_id, 'que': que, 'agenda': e.appointment_id})
     for a in Appointment.query.filter(Appointment.closer_id.in_(ids), Appointment.last_contact_at >= desde,
                                       Appointment.last_contact_at <= hasta, Appointment.last_contact_outcome.isnot(None)):
-        salida[a.closer_id].append({'t': a.last_contact_at, 'cola': 'seguimientos', 'client_id': a.client_id,
+        vieja = a.start_time and a.last_contact_at - a.start_time > timedelta(days=pc.DIAS_CALLS)
+        cola = 'cuotas' if a.last_contact_outcome in DE_COBRO else 'viejos' if vieja else 'calls'
+        salida[a.closer_id].append({'t': a.last_contact_at, 'cola': cola, 'client_id': a.client_id,
                                     'quien': 'c%s' % a.client_id if a.client_id else 'a%s' % a.id,
                                     'que': CONTACTO.get(a.last_contact_outcome, 'Contactado'), 'agenda': a.id})
     for lista in salida.values():

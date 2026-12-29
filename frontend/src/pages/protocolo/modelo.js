@@ -1,8 +1,8 @@
 // Sales Maximization (ADR-W669 y W693): las etapas, qué se puede marcar en cada una y cómo se lee cada dato. Las listas del
 // dock y sus tabs están en listas.js.
-// La etapa la decide el servidor (protocolo_casos.py y, en Seguimientos, sales_max_seguimientos.py); acá solo se dibuja.
+// La etapa la decide el servidor (protocolo_casos.py); acá solo se dibuja.
 import {
-    AlertTriangle, Archive, BadgeCheck, Ban, CalendarCheck, CalendarClock, CircleDashed, FastForward, Flag, Frown, Hourglass, Inbox, LogOut, MessagesSquare, Minus, Phone, PowerOff, Repeat,
+    AlertTriangle, Archive, BadgeCheck, Ban, CalendarCheck, CalendarClock, CircleDashed, FastForward, Flag, Frown, Inbox, LogOut, MessagesSquare, Minus, Phone, PowerOff, Repeat,
     Route, Send, Split, ThumbsUp, TrendingUp, Trophy, User, Users, UserX, X, Zap,
 } from 'lucide-react';
 import { SEGMENTOS, SIN_SEGMENTO } from '../agendas_v2/secciones/stats/clasificar';
@@ -11,12 +11,11 @@ import { SEGMENTOS, SIN_SEGMENTO } from '../agendas_v2/secciones/stats/clasifica
 export const GRUPO_WHATSAPP = 'https://chat.whatsapp.com/GMVqDPq5hcz0gj5gciyELp';
 
 // Lo que se mide en Stats. `fin`: cómo se llama llegar al final de cada proceso (la tasa, la gente y el paso del embudo).
-// `ir`: la sección y el tab donde se trabaja. Seguimientos no tiene embudo: cada contacto se reporta en la ficha.
+// `ir`: la sección y el tab donde se trabaja.
 export const PROTOCOLOS = {
     cuotas: { id: 'cuotas', ir: ['cobros', 'cuotas'], corto: 'Cuotas y señas', dinero: 'Cash recuperado', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
     adelantos: { id: 'adelantos', ir: ['cobros', 'adelantos'], corto: 'Adelantos y upsells', dinero: 'Cash generado', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
     cash: { id: 'cash', ir: ['sales'], corto: 'Calls', dinero: 'Cash generado', fin: { tasa: 'Grupo', gente: 'en el grupo', embudo: 'En el grupo' } },
-    seguimientos: { id: 'seguimientos', ir: ['seguimientos'], corto: 'Seguimientos' },
 };
 
 // El orden es el del protocolo (ADR-W677): el camino y, después, las dos salidas: Seguimiento (no contestó) y Apagado (no
@@ -30,7 +29,6 @@ export const ETAPAS = [
     { id: 'agendada', label: 'Agendada', Icono: CalendarCheck },
     { id: 'ganado', label: 'Pagó', Icono: Trophy },
     { id: 'seguimiento', label: 'Seguimiento', Icono: Repeat },
-    { id: 'espera', label: 'Espera fecha', Icono: Hourglass },
     { id: 'apagado', label: 'Apagado', Icono: PowerOff },
     { id: 'salio', label: 'Salió', Icono: LogOut },
 ].map((e) => ({ ...e, color: `var(--pt-${e.id})` }));
@@ -39,10 +37,9 @@ export const PARA_HOY = { id: 'toca', label: 'Pendientes', Icono: Zap, color: 'v
 // Las calls terminan al entrar al grupo de WhatsApp; lo que se cobra, cuando acepta pagar (y se lo sigue hasta que pague).
 const FINAL = { cash: 'grupo', cuotas: 'acepto', adelantos: 'acepto' };
 /** Las etapas que se eligen a mano («Pagó», «Agendada» y «Salió» las pone el sistema). */
-export const elegiblesDe = (protocolo) => (protocolo === 'seguimientos' ? [] : ['bandeja', 'contactado', 'propuesta', FINAL[protocolo] || 'grupo', 'seguimiento', 'apagado']);
+export const elegiblesDe = (protocolo) => ['bandeja', 'contactado', 'propuesta', FINAL[protocolo] || 'grupo', 'seguimiento', 'apagado'];
 // Etapas que un protocolo no usa: solo se muestran si alguien quedó ahí (una call agendada por otro lado, por ejemplo).
-const RARAS = { cash: ['acepto', 'agendada', 'salio', 'espera'], cuotas: ['grupo', 'agendada', 'salio', 'espera'], adelantos: ['grupo', 'agendada', 'salio', 'espera'],
-    seguimientos: ['contactado', 'propuesta', 'acepto', 'grupo', 'agendada', 'ganado', 'apagado', 'salio'] };
+const RARAS = { cash: ['acepto', 'agendada', 'salio'], cuotas: ['grupo', 'agendada', 'salio'], adelantos: ['grupo', 'agendada', 'salio'] };
 export const etapasDe = (protocolo, cuenta = {}) => ETAPAS.filter((e) => !RARAS[protocolo]?.includes(e.id) || cuenta[e.id]);
 /** Las etapas a las que puede pasar un grupo de personas. «Seguimiento» se puede repetir: cada vez es otro intento. */
 export const destinosDe = (casos, protocolo) => elegiblesDe(protocolo).filter((id) => id === 'seguimiento' || casos.some((c) => c.etapa !== id));
@@ -159,7 +156,7 @@ export const linkInstagram = (ig) => { const u = String(ig || '').trim().replace
 export function detalleDeEtapa(caso, tope) {
     if (caso.etapa === 'agendada') return caso.agenda?.fecha ? fechaHora(caso.agenda.fecha) : null;
     if (caso.etapa === 'ganado') return dinero(caso.cash);
-    if (caso.etapa === 'bandeja') return caso.vuelta ? 'volvió de una call' : null;
+    if (caso.etapa === 'bandeja') return caso.vuelta ? 'volvió de una call' : cuandoToca(caso.proxima);  // el día que quedaron en hablar
     const toca = cuandoToca(caso.proxima);
     const intento = caso.etapa === 'seguimiento' && caso.intentos ? `${Math.min(caso.intentos, tope)}/${tope}` : null;
     return [intento, caso.apagar && caso.toca ? 'apagalo' : toca].filter(Boolean).join(' · ') || null;
@@ -220,8 +217,7 @@ const DIMENSIONES = {
 };
 /** Las dimensiones de una lista (listas.js). Con `casos`, sin las que dicen lo mismo de todos: ahí no filtran nada. */
 export function dimensionesDe(lista, casos = null) {
-    // En Seguimientos «Asignado» es el closer de la llamada: no se reparte.
-    const dims = lista.dims.map((k) => ({ k, ...DIMENSIONES[k], ...(lista.protocolo === 'seguimientos' && k === 'asignado' ? { label: 'Closer' } : {}) }));
+    const dims = lista.dims.map((k) => ({ k, ...DIMENSIONES[k] }));
     return casos ? dims.filter((d) => d.k === 'etapa' || casos.some((c) => d.de(c) !== d.de(casos[0]))) : dims;
 }
 
@@ -239,11 +235,10 @@ export function agrupar(filas, k) {
 }
 
 // Quien ya está en el protocolo se ve siempre: un seguimiento no se pierde por el filtro de período.
-export const ACTIVAS = ['contactado', 'seguimiento', 'propuesta', 'acepto'];
-/** ¿La última call cae en el período? `tramo`: {desde, fin} en milisegundos (`fin` exclusivo; null = sin límite).
- *  `estricto`: también para quien ya está en el camino (Seguimientos: ahí todos lo están). */
-export function enTramo(caso, tramo, estricto = false) {
-    if (!tramo || (tramo.desde == null && tramo.fin == null) || !caso.fecha || (!estricto && ACTIVAS.includes(caso.etapa))) return true;
+const ACTIVAS = ['contactado', 'seguimiento', 'propuesta', 'acepto'];
+/** ¿La última call cae en el período? `tramo`: {desde, fin} en milisegundos (`fin` exclusivo; null = sin límite). */
+export function enTramo(caso, tramo) {
+    if (!tramo || (tramo.desde == null && tramo.fin == null) || !caso.fecha || ACTIVAS.includes(caso.etapa)) return true;
     const t = new Date(caso.fecha).getTime();
     return (tramo.desde == null || t >= tramo.desde) && (tramo.fin == null || t < tramo.fin);
 }

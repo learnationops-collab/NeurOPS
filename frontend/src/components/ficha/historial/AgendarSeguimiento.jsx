@@ -21,7 +21,7 @@ import MotivoDelFallo from './MotivoDelFallo';
  * un dato sin haberlo decidido.
  *
  * Debajo de los campos dice a quién le va a aparecer: el seguimiento lo ve el closer DUEÑO de la
- * agenda en su pestaña Seguimientos, desde el día elegido. Es lo que el formulario no puede
+ * agenda en Sales Maximization, desde el día elegido. Es lo que el formulario no puede
  * mostrar de otra forma, y lo que hace que la dirección no agende para un closer dado de baja sin
  * saberlo.
  */
@@ -193,12 +193,12 @@ const AgendarSeguimiento = ({ agendas = [], seguimientos = [], tipos = [], close
             <div style={{ display: 'grid', gap: 'var(--s1)' }}>
                 {closerInactivo ? (
                     <small className="t-cap" style={{ color: 'var(--warning)' }}>
-                        {agenda.closer || 'El closer de esa agenda'} ya no está activo: ningún closer lo va a
-                        ver en su pestaña Seguimientos hasta que le cambies el closer a la agenda.
+                        {agenda.closer || 'El closer de esa agenda'} ya no está activo: en Sales Maximization
+                        queda sin asignar hasta que le cambies el closer a la agenda.
                     </small>
                 ) : agenda.closer && (
                     <small className="t-cap mut">
-                        Le va a aparecer a {agenda.closer} en su pestaña Seguimientos
+                        Le va a aparecer a {agenda.closer} en Sales Maximization
                         {dia ? ` desde el ${diaLegible(dia)}` : ''}.
                     </small>
                 )}

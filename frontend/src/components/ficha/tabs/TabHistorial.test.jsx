@@ -746,7 +746,7 @@ describe('agendar un seguimiento desde el historial', () => {
         const deBaja = { ...OTRA_AGENDA, closer: 'Sebastián', closer_id: 99 };
         await abrirFormulario(usuario, conSeguimientos([], [RECIENTE, deBaja]));
 
-        expect(within(formulario()).getByText(/Le va a aparecer a Jean Carlo en su pestaña Seguimientos desde el/))
+        expect(within(formulario()).getByText(/Le va a aparecer a Jean Carlo en Sales Maximization desde el/))
             .toBeInTheDocument();
         await usuario.selectOptions(within(formulario()).getByLabelText('Agenda del seguimiento'), '64');
         expect(within(formulario()).getByText(/Sebastián ya no está activo/)).toBeInTheDocument();

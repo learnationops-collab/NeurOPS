@@ -189,13 +189,13 @@ const FilaSeguimiento = ({
                                 onClick={() => (editando ? cerrar() : abrir())}>
                                 <Pencil />
                             </button>
-                            {/* Eliminarlo lo saca también de la pestaña Seguimientos del closer,
+                            {/* Eliminarlo también le saca al closer la fecha en Sales Maximization,
                                 aunque la agenda sea un No Show (ver el borrado del backend). */}
                             <BorrarConConfirmacion etiqueta={`Eliminar el seguimiento ${cual}`}
                                 titulo="¿Eliminar este seguimiento?" confirmar="Eliminar seguimiento"
                                 disabled={enVuelo !== null || guardando} onBorrar={() => onBorrar?.()}>
                                 <span><strong>{fecha}</strong> · {meta}</span>
-                                <span>Deja de aparecer en la pestaña Seguimientos del closer.</span>
+                                <span>El closer deja de tener esa fecha en Sales Maximization.</span>
                             </BorrarConConfirmacion>
                         </>
                     ) : (

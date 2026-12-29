@@ -13,7 +13,7 @@ import './seguimiento.css';
  * Pedido de Kerwin (19/10/2026): las agendas que eran de un closer que ya no está (Gabriel) no
  * tuvieron resultado, y quien las tiene ahora no puede reportarlas porque no estuvo en la llamada.
  * Lo que corresponde es contactar al lead y volver a agendarlo: la llamada queda archivada sin
- * reporte y la agenda pasa a la pestaña Seguimientos, en «Llamadas no tomadas», el día elegido.
+ * reporte y la agenda aparece en Sales Maximization el día elegido.
  *
  * Mario (23/10/2026): botones compactos en vez de los dos bloques con texto, y un flujo breve que
  * pregunta por qué se deriva y cuándo. Las claves de `MOTIVOS` son las del backend
@@ -139,7 +139,7 @@ export default function PasarARecuperacion({ llamadaIso, onAccion, antes = null 
 
                         <MotivoDelFallo motivo={error} />
                         <div className="fi-deriva-pie">
-                            <small className="t-cap mut">La llamada queda sin reporte y el lead pasa a tu pestaña Seguimientos.</small>
+                            <small className="t-cap mut">La llamada queda sin reporte y el lead pasa a Sales Maximization.</small>
                             <button type="button" className="btn btn--cta" disabled={guardando || !listo} onClick={pasar}>
                                 {guardando && <span className="ln-spinner" />}
                                 Pasar a seguimiento

@@ -3,8 +3,9 @@ upsells (`adelantos`), ADR-W669 y ADR-W693.
 
   · GET  /casos?meses=12&alcance=todas   → {casos, personas, puede_todas, alcance, motivos, max_seguimientos}
   · GET  /casos/<client_id>              → {historial, notas, formulario}: lo que se ve al abrir a la persona.
-  · POST /accion                         → {client_ids, accion, motivo?, nota?, agendas?: {client_id: appt_id}}
-                                           marca un paso en una o varias personas → {casos, eventos}
+  · POST /accion                         → {client_ids, accion, motivo?, nota?, cola?, agendas?: {client_id: appt_id}}
+                                           marca un paso en una o varias personas → {casos, eventos}. `cola`: en qué
+                                           sección se marcó (`calls` o `viejos`), para medir el trabajo de cada una.
   · POST /asignar                        → {client_ids, persona_id}: pasa personas a la lista de alguien (null las
                                            suelta) → {casos: [{id, asignado_id}]}
   · POST /objecion                       → {client_ids, tipo, agendas?}: si la objeción fue logística o de miedo
@@ -128,6 +129,8 @@ def accion(protocolo):
     if cual == 'apago' and not motivo:
         return jsonify({'message': 'Elegí por qué se apaga.'}), 400
     nota = (datos.get('nota') or '').strip()[:500] or None
+    cola = datos.get('cola') if protocolo == 'cash' and datos.get('cola') in pc.COLAS_DE_CALLS else None
+    extra = {k: v for k, v in (('motivo', motivo), ('cola', cola)) if v}
     agendas = datos.get('agendas') or {}
     previos = pc.eventos_de(protocolo, ids)
     clientes = fuentes._clientes(ids)
@@ -139,7 +142,7 @@ def accion(protocolo):
         cita = fuentes.ancla_de(protocolo, cliente, agendas.get(str(cid)))
         n = pc.estado_de(previos.get(cid, ()))['contactos'] + 1
         entradas.append(pc.registrar(protocolo, cliente, cual, current_user, appointment_id=cita.id if cita else None,
-                                     nota=nota, payload={'motivo': motivo} if motivo else None, n=n))
+                                     nota=nota, payload=extra, n=n))
     db.session.commit()
     return jsonify({'casos': _estados(protocolo, [e.origen_id for e in entradas]),
                     'eventos': [e.id for e in entradas]})

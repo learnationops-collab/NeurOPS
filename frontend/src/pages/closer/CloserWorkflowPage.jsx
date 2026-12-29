@@ -60,7 +60,7 @@ const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', '
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 // Las secciones del dock que son pestañas del mazo (`?step=`); el resto son vistas de la página.
-const SEGUIMIENTOS = `${RUTA_SALES_MAX}?s=seguimientos`;
+const CALLS = `${RUTA_SALES_MAX}?s=calls`;  // donde se vuelve a buscar a quien no cerró (ADR-W698)
 const PASOS_DEL_MAZO = ['confirmations', 'calls', 'seguimientos'];
 
 // La insignia "hecho/total" de una pestaña del mazo en el dock, apagada cuando ya no queda nada.
@@ -1492,7 +1492,7 @@ const Mazo = () => {
         { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
         { id: 'calls', label: 'Reportes', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
-        // Sales Maximization (donde está lo que era «Seguir») no va acá: se entra por su tarjeta del Portal (ADR-W697).
+        // Sales Maximization no va acá: se entra por su tarjeta del Portal (ADR-W697).
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
         // su cartera: el dashboard comercial acotado a sus agendas (`alcance_de`, app/api/comercial.py).
         // Todas ocultas de fábrica, en Herramientas (ADR-W256); Abandonos se fija sola mientras haya por contactar.
@@ -1578,7 +1578,7 @@ const Mazo = () => {
     // Desde el Reporte, un número abre Mi cartera en ese día para corroborarlo (ADR-W431): el período y la
     // tabla viajan en la query string, como el drill-down de «Mis datos» (ver DashboardComercial).
     const verDesdeReporte = (tabla, fecha) => {
-        if (tabla === 'seguimientos') { navigate(SEGUIMIENTOS); return; }
+        if (tabla === 'seguimientos') { navigate(CALLS); return; }
         const sig = new URLSearchParams(searchParams);
         sig.set('p', 'custom'); sig.set('d', fecha); sig.set('h', fecha); sig.set('t', tabla);
         sig.delete('f');
@@ -1829,7 +1829,7 @@ const Mazo = () => {
                     // visibles: lo que falta es eso menos `confirmations_done`. Sin restarlas, con
                     // las tres confirmadas decía «Te falta 3 por confirmar» (23/10/2026).
                     const confirmacionesPendientes = Math.max(0, counts.confirmations - (counts.confirmations_done || 0));
-                    const pendingToday = confirmacionesPendientes + counts.calls + counts.seguimientos;
+                    const pendingToday = confirmacionesPendientes + counts.calls;
                     const totalToday = doneToday + pendingToday;
                     // En Reportar la segunda tarjeta mide esa sección, no el día entero (pedido del
                     // 23/10/2026): el porcentaje de asistencia de las llamadas reportadas del día. Asistió todo lo
@@ -1889,8 +1889,8 @@ const Mazo = () => {
                                 progreso={metrica
                                     ? { titulo: metrica.lbl, hechas: metrica.hechas, total: metrica.total, detalle: metrica.partes?.map(p => `${p.lbl} ${p.texto}`).join(' · ') }
                                     : { titulo: 'Tu día', hechas: doneToday, total: totalToday }}
-                                pendientes={{ confirmations: confirmacionesPendientes, calls: counts.calls, seguimientos: counts.seguimientos }}
-                                racha={streakDays} xp={xp} onIr={(id) => (id === 'seguimientos' ? navigate(SEGUIMIENTOS) : irASeccion(id))} />
+                                pendientes={{ confirmations: confirmacionesPendientes, calls: counts.calls }}
+                                racha={streakDays} xp={xp} onIr={irASeccion} />
 
                             {!esTriage && <ComisionMesCard />}
                             </>)}
@@ -2537,7 +2537,7 @@ const Mazo = () => {
                     onClose={() => setShowProcrastinar(false)}
                     onGo={() => {
                         setShowProcrastinar(false);
-                        navigate(SEGUIMIENTOS);
+                        navigate(CALLS);
                     }}
                 />
             )}
@@ -2592,11 +2592,11 @@ const Mazo = () => {
     );
 };
 
-// «Seguir» es «Seguimientos» de Sales Maximization (ADR-W694): los links guardados van ahí. Del mazo quedan los cobros por
-// vencer, que se abren desde Installments (`&cobros=1`).
+// Lo que era «Seguir» está en Sales Maximization (ADR-W694 y W698): los links guardados van a Calls. Del mazo quedan los cobros
+// por vencer, que se abren desde Cash (`&cobros=1`).
 export default function CloserWorkflowPage() {
     const { user } = useAuth();
     const [params] = useSearchParams();
-    if (params.get('step') === 'seguimientos' && !(params.get('cobros') === '1' && user?.role !== 'triage')) return <Navigate replace to={SEGUIMIENTOS} />;
+    if (params.get('step') === 'seguimientos' && !(params.get('cobros') === '1' && user?.role !== 'triage')) return <Navigate replace to={CALLS} />;
     return <Mazo />;
 }

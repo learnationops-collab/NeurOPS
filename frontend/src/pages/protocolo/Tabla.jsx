@@ -1,7 +1,7 @@
 // La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
 // se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, PhoneMissed, Plus, Sparkles, StickyNote, UserX } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, StickyNote, UserX } from 'lucide-react';
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
 import { useProceso } from './Acciones';
@@ -71,12 +71,6 @@ export function Asignado({ caso, equipo, onAsignar }) {
     );
 }
 
-/** En Seguimientos la llamada es de su closer: se ve, no se reparte. */
-function DeQuien({ caso, equipo }) {
-    const p = equipo.find((x) => x.id === caso.asignado_id);
-    return p ? <span className="pt-dequien" data-tip={p.nombre}><Avatar name={p.nombre} color={p.c} size="xs" /><span className="trunc">{p.yo ? 'Yo' : p.corto}</span></span> : nada;
-}
-
 /** Cuánto dijo que puede invertir, en cuatro escalones. */
 export function Nivel({ caso, solo = false }) {
     if (caso.inversion_nivel == null) return <span className="pt-sin">–</span>;
@@ -127,7 +121,7 @@ function Para({ caso }) {
     return <span className="ag-estado" style={{ '--c': p.c }} data-tip={p.tip || undefined}><i><p.Icono size={13} aria-hidden="true" /></i><span>{p.label}</span></span>;
 }
 
-const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa, adelantos: (c) => c.programa, seguimientos: (c) => c.formacion };
+const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa, adelantos: (c) => c.programa };
 const CELDAS = {
     segmento: (c) => <LetraSegmento caso={c} />,
     telefono: (c) => {
@@ -151,8 +145,8 @@ const CELDAS = {
     para: (c) => <Para caso={c} />,
 };
 
-/** `seguir` (Seguimientos): {noRespondio(caso), contesto(caso), whatsapp(caso) | null}. */
-export default function Tabla({ lista, protocolo, seguir = null, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
+/** `whatsapp(caso)`: quien tiene número propio en Work escribe desde ahí; null = el link de WhatsApp. */
+export default function Tabla({ lista, protocolo, whatsapp = null, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
     // En «Mías» todas son tuyas: la columna de quién la tiene no dice nada.
     const columnas = lista.columnas.filter(([k]) => !(mias && k === 'asignado'));
     const [cuantas, setCuantas] = useState(TANDA);
@@ -165,7 +159,7 @@ export default function Tabla({ lista, protocolo, seguir = null, grupos, orden, 
 
     return (
         <div className="pt-caja">
-            <table className={'pt-tabla' + (lista.monto ? ' pt-tabla--cobro' : '') + (seguir ? ' pt-tabla--seguir' : '')} data-lista={lista.id}>
+            <table className={'pt-tabla' + (lista.monto ? ' pt-tabla--cobro' : '')} data-lista={lista.id}>
                 <thead>
                     <tr>
                         <th scope="col" className="pt-c-tilde"><Tilde checked={todas} mixto={algunas && !todas} label="Elegir todas" onChange={(v) => onElegir(visibles, v)} /></th>
@@ -205,21 +199,15 @@ export default function Tabla({ lista, protocolo, seguir = null, grupos, orden, 
                                     </th>
                                     {columnas.slice(1).map(([k]) => (
                                         <td key={k} data-c={k}>
-                                            {k === 'asignado' && seguir ? <DeQuien caso={c} equipo={equipo} />
-                                                : k === 'telefono' && seguir?.whatsapp && c.telefono ? <button type="button" className="pt-tel num" data-tip="Escribirle por WhatsApp" onClick={(e) => { e.stopPropagation(); seguir.whatsapp(c); }}><MessageCircle size={14} aria-hidden="true" /><span>{c.telefono}</span></button>
+                                            {k === 'telefono' && whatsapp && c.telefono ? <button type="button" className="pt-tel num" data-tip="Escribirle por WhatsApp" onClick={(e) => { e.stopPropagation(); whatsapp(c); }}><MessageCircle size={14} aria-hidden="true" /><span>{c.telefono}</span></button>
                                                 : k === 'etapa' ? <Etapa caso={c} protocolo={protocolo} tope={tope} onPaso={(clave, op) => onPaso([c], clave, op)} />
                                                 : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} />
                                                     : k === 'objecion' ? <Objecion caso={c} onObjecion={onObjecion} /> : CELDAS[k](c)}
                                         </td>
                                     ))}
                                     <td className="pt-c-acc" onClick={parar}>
-                                        {seguir ? (
-                                            <span className="sm-fila-acc">
-                                                <IconButton size="sm" className="pt-con-nota" label={`${c.nombre} no respondió`} data-tip={c.intentos >= tope ? 'No respondió|Era el último contacto.' : 'No respondió|Pasa al próximo contacto.'} icon={<PhoneMissed size={15} aria-hidden="true" />} onClick={() => seguir.noRespondio(c)} />
-                                                <IconButton size="sm" className="pt-con-nota" label={`${c.nombre} contestó`} data-tip="Contestó|Contá qué pasó." icon={<MessageCircle size={15} aria-hidden="true" />} onClick={() => seguir.contesto(c)} />
-                                            </span>
-                                        ) : <IconButton size="sm" className={'pt-con-nota' + (c.nota ? ' pt-con-nota--hay' : '')} label={c.nota ? `Nota: ${c.nota}` : 'Marcar con nota'} data-tip={c.nota ? `Nota|${c.nota.replace(/\|/g, '/')}` : 'Marcar con nota|Escribí qué pasó y elegí la etapa.'}
-                                            icon={<StickyNote size={15} aria-hidden="true" />} onClick={() => onPaso([c], null, { conNota: true })} />}
+                                        <IconButton size="sm" className={'pt-con-nota' + (c.nota ? ' pt-con-nota--hay' : '')} label={c.nota ? `Nota: ${c.nota}` : 'Marcar con nota'} data-tip={c.nota ? `Nota|${c.nota.replace(/\|/g, '/')}` : 'Marcar con nota|Escribí qué pasó y elegí la etapa.'}
+                                            icon={<StickyNote size={15} aria-hidden="true" />} onClick={() => onPaso([c], null, { conNota: true })} />
                                     </td>
                                 </tr>
                             ))}

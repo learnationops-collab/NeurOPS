@@ -61,7 +61,7 @@ export default function Filtro({ lista, casos, vista, setVista, periodo, onPerio
     const puestos = dims.filter((d) => elegidasDe(vista, d.k).length).length + (conPeriodo ? 1 : 0);
     const abierta = dims.find((d) => d.k === seccion);
     const secciones = [
-        ...(onPeriodo ? [{ key: 'periodo', label: 'Última call', value: conPeriodo ? textoDe(periodo) : '' }] : []),
+        ...(onPeriodo ? [{ key: 'periodo', label: 'Última call', value: conPeriodo || lista.dias ? textoDe(periodo, lista.dias) : '' }] : []),
         ...dims.map((d) => { const v = elegidasDe(vista, d.k); return { key: d.k, label: d.label, value: v.length ? juntos(corto(d.k, v)) : '' }; }),
         { key: VISTA, label: 'Orden y grupos', value: vista.grupo ? 'Por ' + dimensionesDe(lista).find((d) => d.k === vista.grupo)?.label.toLowerCase() : '' },
     ];
@@ -69,7 +69,7 @@ export default function Filtro({ lista, casos, vista, setVista, periodo, onPerio
         <FilterMenu className="pt-filtro" active={puestos} sections={secciones} section={seccion === 'periodo' && !onPeriodo ? 'etapa' : seccion} onSection={setSeccion} onClear={onLimpiar}
             footer={<><b className="num">{cuantos}</b> {cuantos === 1 ? 'persona' : 'personas'}</>}>
             {seccion === 'periodo' && onPeriodo ? (
-                <div className="est-cal pt-cal" key={JSON.stringify(periodo)}><Calendario valor={periodo} onElegir={onPeriodo} /></div>
+                <div className="est-cal pt-cal" key={JSON.stringify(periodo)}><Calendario valor={periodo} onElegir={onPeriodo} dias={lista.dias} /></div>
             ) : seccion === VISTA ? (
                 <>
                     <FilterGroup title="Agrupar por">
@@ -89,7 +89,7 @@ export function Puestos({ lista, casos, vista, setVista, periodo, onPeriodo, mia
     const pendientes = useMemo(() => casos.filter((c) => pasa(c, { ...vista, cuales: 'toca' })).length, [casos, vista]);
     const soloToca = vista.cuales === 'toca';
     const chips = [
-        ...(onPeriodo && periodo.k !== 'todo' ? [{ k: 'periodo', n: 'Última call', t: textoDe(periodo), sacar: () => onPeriodo(TODO) }] : []),
+        ...(onPeriodo && periodo.k !== 'todo' ? [{ k: 'periodo', n: 'Última call', t: textoDe(periodo, lista.dias), sacar: () => onPeriodo(TODO) }] : []),
         ...dimsDe(lista, mias).filter((d) => elegidasDe(vista, d.k).length).map((d) => ({ k: d.k, n: d.label, t: juntos(corto(d.k, elegidasDe(vista, d.k))), sacar: () => setVista(conFiltro(vista, d.k, [])) })),
     ];
     return (

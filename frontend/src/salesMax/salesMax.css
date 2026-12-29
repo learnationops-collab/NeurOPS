@@ -124,23 +124,9 @@
 body:has(.sm-av-sobre) .dc-shell.scrim{padding-top:80px}
 body:has(.sm-av-sobre) .dc-shell.scrim > .fi-modal{max-height:calc(100dvh - 92px)}
 
-/* ---------- La tabla de Seguimientos y sus salidas ---------- */
-.cprot .pt-tabla.pt-tabla--seguir .pt-c-acc{width:98px}
-.cprot .pt-tabla.pt-tabla--seguir thead [data-c="etapa"]{width:142px}
-.cprot .pt-tabla.pt-tabla--seguir thead [data-c="asignado"]{width:112px}
-.cprot .sm-fila-acc{display:inline-flex;gap:6px}
-.cprot .pt-dequien{display:inline-flex;align-items:center;gap:7px;max-width:100%;font-size:13px;font-weight:600}
+/* El teléfono que abre WhatsApp desde el número propio. */
 .cprot button.pt-tel{font-size:inherit;font-weight:inherit}
-.dc-shell .sm-campos{display:grid;gap:12px;margin-top:var(--s4);animation:pt-sube .25s cubic-bezier(.22,.7,.2,1) backwards}
-.dc-shell .sm-campos label{display:grid;gap:7px;font-size:14px;font-weight:600}
-.dc-shell .sm-campos label small{font-size:12.5px;font-weight:500;color:var(--text-muted)}
-.dc-shell .sm-campos .pt-pasos{margin-top:0}
-.dc-shell .sm-pie{display:flex;justify-content:flex-end;gap:8px;margin-top:var(--s3)}
 
-@container (max-width:1140px){
-  .cprot .pt-tabla.pt-tabla--seguir thead [data-c="asignado"]{width:58px}
-  .cprot .pt-fila .pt-dequien .trunc{display:none}
-}
 @media (max-width:1179px){
   .cprot .sm-hoy{grid-template-columns:minmax(0,1fr) 316px}
   .cprot .sm-meta .pp-pista{width:84px}
@@ -171,7 +157,6 @@ body:has(.sm-av-sobre) .dc-shell.scrim > .fi-modal{max-height:calc(100dvh - 92px
   .cprot .sm-av > .sm-ico,.cprot .sm-av-p{display:none}
   .cprot .sm-av-q{flex:1}
   .sm-flota{right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .cprot .pt-tabla--seguir .pt-fila .pt-dequien{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .sm-flota,.cprot :is(.sm-paso,.sm-cola,.sm-tarea,.sm-flow,.sm-av),.sm-dia-tramo--va{animation:none}

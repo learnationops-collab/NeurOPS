@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEnPantalla } from '../../components/ui/useEnPantalla';
 import { aIso, deIso, medianoche } from '../agendas_v2/secciones/stats/periodo';
-import { ATAJOS, textoDe } from './tramos';
+import { atajosDe, primerDia, textoDe } from './tramos';
 
 const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-export function Calendario({ valor, onElegir }) {
+/** `dias`: la lista llega hasta ahí para atrás; lo de antes no se puede elegir. */
+export function Calendario({ valor, onElegir, dias: tope = null }) {
+    const minimo = primerDia(tope);
     const [hoy] = useState(() => medianoche(Date.now()));
     const rango = valor?.k === 'rango';
     const [mes, setMes] = useState(() => { const f = new Date(rango ? deIso(valor.hasta) : hoy); return new Date(f.getFullYear(), f.getMonth(), 1).getTime(); });
@@ -25,11 +27,11 @@ export function Calendario({ valor, onElegir }) {
     return (
         <>
             <div className="est-cal-otros">
-                {ATAJOS.map(([k, n]) => <button key={k} type="button" className="est-atajo" aria-pressed={valor?.k === k} onClick={() => onElegir({ k })}>{n}</button>)}
+                {atajosDe(tope).map(([k, n]) => <button key={k} type="button" className="est-atajo" aria-pressed={valor?.k === k} onClick={() => onElegir({ k })}>{n}</button>)}
             </div>
             <div className="est-cal-mes">
                 <div className="est-cal-cab">
-                    <button type="button" className="est-cal-flecha" aria-label="Mes anterior" onClick={() => setMes(new Date(y, m - 1, 1).getTime())}><ChevronLeft size={16} aria-hidden="true" /></button>
+                    <button type="button" className="est-cal-flecha" aria-label="Mes anterior" disabled={minimo != null && mes <= minimo} onClick={() => setMes(new Date(y, m - 1, 1).getTime())}><ChevronLeft size={16} aria-hidden="true" /></button>
                     <b aria-live="polite">{nombre[0].toUpperCase() + nombre.slice(1)} {y}</b>
                     <button type="button" className="est-cal-flecha" aria-label="Mes siguiente" disabled={new Date(y, m + 1, 1).getTime() > hoy} onClick={() => setMes(new Date(y, m + 1, 1).getTime())}><ChevronRight size={16} aria-hidden="true" /></button>
                 </div>
@@ -39,7 +41,7 @@ export function Calendario({ valor, onElegir }) {
                         const en = a != null && t >= a && t <= b, punta = t === a || t === b;
                         const cls = ['est-dia', new Date(t).getMonth() !== m && 'fuera', t === hoy && 'hoy', en && 'en', punta && 'punta', t === a && 'ini', t === b && 'fin'].filter(Boolean).join(' ');
                         return (
-                            <button key={t} type="button" className={cls} disabled={t > hoy} aria-pressed={punta}
+                            <button key={t} type="button" className={cls} disabled={t > hoy || (minimo != null && t < minimo)} aria-pressed={punta}
                                 aria-label={new Date(t).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
                                 onMouseEnter={() => setSobre(t)} onClick={() => elegir(t)}>
                                 <span>{new Date(t).getDate()}</span>

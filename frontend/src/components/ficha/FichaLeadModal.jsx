@@ -122,7 +122,7 @@ const MENSAJES = {
     cancelar: 'Cancelación registrada.',
     no_show: 'No show registrado.',
     descalificar: 'Lead descalificado: la llamada se canceló.',
-    pasar_a_recuperacion: 'Llamada pasada a seguimiento de recuperación: está en tu pestaña Seguimientos.',
+    pasar_a_recuperacion: 'Llamada pasada a seguimiento de recuperación: está en Sales Maximization.',
     eliminar: 'Lead eliminado.',
     eliminar_agenda: 'Agenda eliminada.',
     borrar_seguimiento: 'Seguimiento eliminado.',

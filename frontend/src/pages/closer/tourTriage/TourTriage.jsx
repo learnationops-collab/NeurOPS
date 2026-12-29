@@ -1,5 +1,5 @@
 // El recorrido de lo nuevo para el triage del 25 y 26/11 (ADR-W258): las reprogramadas sin fecha y el dock (W242, W256,
-// W257). Los pasos de «Seguir» salieron con la sección, que ahora es Sales Maximization › Seguimientos (28/12/2026). Sale solo al triage, después de las Novedades del Workspace. Link: /triage/deck?tour=triage.
+// W257). Los pasos de «Seguir» salieron con la sección, que ahora es Sales Maximization › Calls (29/12/2026). Sale solo al triage, después de las Novedades del Workspace. Link: /triage/deck?tour=triage.
 import { CalendarClock, CircleSlash, Inbox, Pin, Repeat, Wrench } from 'lucide-react';
 import Novedades, { abrirNovedades, novedadesVistas } from '../novedades/Novedades';
 import EscenaGenerica from '../../../components/recorrido/EscenaGenerica';
@@ -13,7 +13,7 @@ const PASOS = [
     {
         id: 'sinfecha',
         mock: { Icono: CalendarClock, chips: ['Reprogramó sin fecha', 'Te aviso', 'Fin de mes', 'La semana que viene'], on: 0,
-            nota: 'Va a Seguimientos, sin fecha: no vence ni traba el reporte.' },
+            nota: 'Va a Sales Maximization › Calls, sin fecha: no traba el reporte.' },
         titulo: 'Reprogramó, pero sin fecha',
         texto: 'Desde la tarjeta de una llamada que ya pasó o desde el resultado del triage. Si dijo un momento, ese día vuelve a tus pendientes.',
     },

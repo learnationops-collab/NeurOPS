@@ -6206,3 +6206,19 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Modo liviano y sin efectos:** no hay desenfoque, así que las ventanas y el dock pasan a ser opacos (`--ln-window-bg`) y el velo tapa más. Simular a alguien siempre usa el modo liviano.
 - **Qué se pierde (nombrado):** desde Cierres ya no se llega a Sales Maximization con un toque del dock, ni se ve ahí la cuenta de seguimientos hechos; la de pendientes queda en «Por seguir».
 - **Consecuencias:** sin migración y sin escribir datos. Las llamadas archivadas sin reporte y las tomadas sin motivo cargado siguen solo en Sales calls: no se sabe si se tomaron o por qué no cerraron. El rol triage puede trabajar las cuotas, pero no registrar pagos (`permisos_de`).
+
+## ADR-W698: en Calls cada quien ve las llamadas que tuvo (60 días), Viejos son las de antes y Seguimientos se elimina
+
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Sales Maximization (`pages/protocolo/`, `salesMax/`, `protocolo_casos`, `protocolo_fuentes`, `sales_max_*`), mazo de Cierres y textos de la ficha. **Enmienda:** ADR-W675, W693, W694 y W697. Pedido de Mario.
+- **Contexto:** Andrés Aguilar veía 178 personas en «Mías» de Calls y había tenido 58 llamadas. Las llamadas se repartían por mitades entre Dari y Andrés sin mirar quién las había tenido, y Calls no tenía límite de tiempo. «Seguimientos» repetía a la misma gente que ya estaba en las otras listas.
+- **Decisión:**
+  - **Calls:** los no shows (con canceladas y reprogramadas) y los no cierres por logística o miedo cuya última llamada fue en los últimos 60 días (`DIAS_CALLS`). «Mías» son las que tuvo esa persona. Las de closers que ya no están quedan sin asignar y se ven en «Todas».
+  - **Viejos:** las de más de 60 días, de cualquier closer, repartidas entre Dari y Andrés como hasta ahora. Nadie está en Calls y en Viejos a la vez. A quien se está trabajando se le cuenta hasta el día que se lo contactó: no cambia de lista ni de dueño a mitad del proceso.
+  - La edad y el dueño los decide el servidor (`es_vieja`, `asignado_a`); la pantalla solo lee `vieja`. Lo que se asigna a mano sigue mandando. Cash no cambia.
+  - **«Sales calls» pasa a «Clase Mario»**, con la misma lista: todas las agendas sin cerrar.
+  - **Seguimientos se elimina** (sección, API y tabla). Hoy, el Flowmodoro y el tablero de la dirección miden Cash, Calls, Viejos y Clase Mario; cada paso guarda en qué sección se marcó (`payload.cola`). Los contactos que se reportan en la ficha cuentan en Calls, en Viejos o, si son un cobro, en Cash.
+  - La fecha que se acuerda en la ficha se respeta: hasta ese día la persona no toca y ese día aparece primera.
+  - El filtro de fecha de Calls no ofrece más de 60 días. «Mías / Todas» se recuerda por sección, y la dirección entra a las llamadas en «Todas».
+- **Descartado:** pasarle a Dari las recientes de los closers que ya no están, como en Cash: «Mías» volvería a mostrar llamadas que no tuvo.
+- **Qué se pierde (nombrado):** «No respondió» y «Contestó» en un toque desde la tabla (se marca la etapa, o se reporta en la ficha), la etapa «Espera fecha» y la fila «Por seguir» del mazo. Las llamadas recientes sin motivo cargado o sin reportar están solo en Clase Mario. Quien trabajaba una llamada reciente de otro closer deja de verla en «Mías».
+- **Consecuencias:** sin migración y sin escribir datos. Los links de Seguimientos y de «Seguir» abren Calls. El Diario y el aviso de reportes pendientes siguen contando los seguimientos con fecha de la ficha.

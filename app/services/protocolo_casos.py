@@ -24,6 +24,7 @@ PREFIJO = 'protocolo_'
 ACCIONES = ('contactado', 'contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
 ETAPAS = ('bandeja', 'contactado', 'propuesta', 'acepto', 'grupo', 'agendada', 'seguimiento', 'apagado', 'ganado')
 CERRADAS = ('grupo', 'agendada', 'apagado', 'ganado')
+EN_PROCESO = ('contactado', 'seguimiento', 'propuesta', 'acepto')
 
 # Días hasta que vuelve a tocar: después de contactarlo, y después del seguimiento 1, 2, 3… Con `MAX_SEGUIMIENTOS`
 # seguimientos sin respuesta la pantalla propone apagarlo.
@@ -42,7 +43,11 @@ TEXTO = {
 }
 TANDA = 500
 
-# Entre quiénes se reparte Cash Protocol mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
+# «Calls» son las llamadas de los últimos 60 días, cada una de quien la tuvo; «Viejos», las de antes (Mario, 29/12/2026,
+# ADR-W698).
+DIAS_CALLS = 60
+COLAS_DE_CALLS = ('calls', 'viejos')  # las secciones que salen de `cash` además de la lista completa (Clase Mario)
+# Entre quiénes se reparten las viejas mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
 # González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de baja deja de recibir.
 REPARTO = {'cash': (1143, 1147)}
 # Lo de la sección «Cash» (cuotas, señas, adelantos y upsells) no se reparte: Marlon Garcia y Andrés Aguilar siguen con
@@ -233,6 +238,22 @@ def asignaciones(protocolo):
     return {cid: (payload or {}).get('asignado_id') for cid, payload in q}
 
 
+def es_vieja(fecha, estado, ahora=None):
+    """¿Hace más de `DIAS_CALLS` días de su última llamada? None si no tiene. A quien se está trabajando se le cuenta hasta el
+    día que se lo contactó: no cambia de lista ni de dueño a mitad del proceso. `estado`: el de `cerrar_estado`."""
+    if not fecha:
+        return None
+    hasta = estado['t_contacto'] if estado['etapa'] in EN_PROCESO else None
+    hasta = datetime.fromisoformat(hasta.rstrip('Z')) if hasta else ahora or datetime.utcnow()
+    return hasta - datetime.fromisoformat(fecha.rstrip('Z')) > timedelta(days=DIAS_CALLS)
+
+
+def esperar_hasta(e, dia, hoy=None):
+    """En la ficha quedaron en hablar ese día (`dia`, ISO): hasta entonces no toca."""
+    if e['etapa'] not in CERRADAS and dia > (e['proxima'] or ''):
+        e.update(proxima=dia, toca=dia <= (hoy or date.today()).isoformat())
+
+
 def reparto(protocolo):
     """Las personas activas entre las que se reparte la lista."""
     ids = (HEREDERO, *CONSERVAN) if protocolo in HEREDAN else REPARTO.get(protocolo, ())
@@ -240,12 +261,15 @@ def reparto(protocolo):
     return [activas[i] for i in ids if i in activas]
 
 
-def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None):
+def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None, vieja=None, activos=()):
     """De quién es: lo que se eligió a mano o, si nadie tocó nada, el de siempre. En cuotas y adelantos, su closer si
-    conserva lo suyo y si no quien hereda; en el resto, el reparto por partes iguales, que sale del id: no cambia de un
-    día para el otro ni al entrar gente nueva."""
+    conserva lo suyo y si no quien hereda. Una llamada de los últimos `DIAS_CALLS` días (`vieja` = False) es de quien la
+    tuvo, y de nadie si ya no está (`activos`: los ids con cuenta). Las viejas, el reparto por partes iguales, que sale del
+    id: no cambia de un día para el otro ni al entrar gente nueva."""
     if client_id in a_mano:
         return a_mano[client_id]
+    if vieja is False:
+        return closer_id if closer_id in activos else None
     if protocolo in HEREDAN:
         dueno = closer_id if closer_id in CONSERVAN else HEREDERO
         activos = {u.id for u in entre}

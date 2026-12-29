@@ -1,6 +1,6 @@
 // El riel derecho del Workspace (25/11/2026): cómo va la sección y lo que
 // queda hoy en cada sección, que lleva a su pestaña.
-import { CalendarCheck, ChevronRight, ClipboardCheck, Flame, MessageCircle, Zap } from 'lucide-react';
+import { CalendarCheck, ChevronRight, ClipboardCheck, Flame, Zap } from 'lucide-react';
 import '../confirmar/confirmar.css';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -42,13 +42,12 @@ function Hoy({ filas, racha, xp, onIr }) {
 
 /**
  * paso: 'confirmations' | 'calls' | 'seguimientos' | otro.
- * progreso: { titulo, hechas, total, detalle }. pendientes: { confirmations, calls, seguimientos }.
+ * progreso: { titulo, hechas, total, detalle }. pendientes: { confirmations, calls }.
  */
 export default function RailResumen({ paso, progreso, pendientes, racha, xp, onIr }) {
     const filas = [
         { k: 'confirmations', titulo: 'Por confirmar', Icono: CalendarCheck, n: pendientes.confirmations },
         { k: 'calls', titulo: 'Por reportar', Icono: ClipboardCheck, n: pendientes.calls },
-        { k: 'seguimientos', titulo: 'Por seguir', Icono: MessageCircle, n: pendientes.seguimientos },
     ].map(f => ({ ...f, activa: f.k === paso }));
     return (
         <>

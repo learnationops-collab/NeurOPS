@@ -2091,3 +2091,9 @@
 - En Cash, lo que cerraron Marlon Garcia y Andrés Aguilar queda asignado a cada quien y todo lo demás, a Dari González ([protocolo_casos.py](../../app/services/protocolo_casos.py), [protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)). Lo que se asigna a mano manda.
 - En Calls, «No shows» pasa a «Sin tomar»: suma canceladas y reprogramadas, y ningún tab corta en 90 días ([listas.js](../../frontend/src/pages/protocolo/listas.js)).
 - La ficha ya no deja ver lo de atrás al simular a alguien o sin efectos ([temas-unicos.css](../../frontend/src/temas/temas-unicos.css)). El avatar del closer no se sale de su botón, el teléfono se lee entero y las notas se ajustan al alto para que «Reprogramar», «Canceló» y «No show» se vean sin bajar ([ficha.css](../../frontend/src/components/ficha/ficha.css), [confirmacion.css](../../frontend/src/components/ficha/tabs/confirmacion/confirmacion.css)).
+
+### 29/12/2026 · Calls muestra las llamadas de cada closer y Seguimientos se elimina (ADR-W698)
+- En Calls entran las llamadas de los últimos 60 días y «Mías» son las que tuvo esa persona; las de closers que ya no están se ven en «Todas», sin asignar. Viejos son las de más de 60 días ([protocolo_casos.py](../../app/services/protocolo_casos.py), [listas.js](../../frontend/src/pages/protocolo/listas.js)).
+- «Sales calls» se llama «Clase Mario».
+- Sale la sección Seguimientos, con su API. Los links guardados abren Calls, y Hoy, el Flowmodoro y el tablero de la dirección miden Cash, Calls, Viejos y Clase Mario ([colas.js](../../frontend/src/salesMax/colas.js), [sales_max_equipo.py](../../app/services/sales_max_equipo.py)).
+- La fecha que se acuerda con el lead en la ficha se respeta en estas listas ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).

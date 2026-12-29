@@ -1,5 +1,5 @@
 // El checklist de los huecos sin llamadas (ADR-W694), lo que se abre al tocar «Sales Maximization» en el calendario:
-// 1. Cash collected (calls, cobro y seguimientos: «Empezar» abre a la primera persona y pone a contar el tiempo),
+// 1. Cash collected (cobros, calls, viejos y Clase Mario: «Empezar» abre a la primera persona y pone a contar el tiempo),
 // 2. las tareas (propias o las que sumó la dirección) y 3. el reporte. Al costado, el Flowmodoro.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -57,7 +57,7 @@ export default function Hoy({ hoy, pendientes, conMazo, onEmpezar, onVer }) {
     const { tareas, checks, hechos, meta } = datos;
     const faltan = tareas.filter((t) => !t.hecha).length, total = DE_CASH.reduce((n, c) => n + (hechos[c.id] || 0), 0);
     const listas = [checks.cash, tareas.length > 0 && !faltan, checks.reporte];
-    const sugerida = abierto?.foco || DE_CASH.find((c) => pendientes[c.id])?.id || 'cash';
+    const sugerida = abierto?.foco || DE_CASH.find((c) => pendientes[c.id])?.id || 'cuotas';
     return (
         <div className="sm-hoy">
             <div className="sm-pasos">
