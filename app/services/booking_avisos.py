@@ -1,4 +1,4 @@
-"""Avisos de una agenda: el webhook (Discord / 2Chat) y el registro de eventos del lead.
+"""Avisos de una agenda: el webhook (Discord) y el registro de eventos del lead.
 Mixin de `BookingService` (app/services/booking_service.py)."""
 from app.models import Appointment, db
 from datetime import datetime, time
@@ -118,32 +118,6 @@ class BookingAvisosMixin:
                 requests.post(url, json=payload, timeout=5)
             print(f"[Agenda Webhook] Sent to {url}")
             
-            # 4. WhatsApp Automation via 2Chat (Forcing Jean Carlo's Number)
-            try:
-                from app.services.two_chat_service import TwoChatService
-                
-                # Forced Sender (Jean Carlo)
-                JEAN_CARLO_NUMBER = "+525620873819"
-                
-                # Refined Professional Message
-                wa_message = (
-                    f"¡Hola {payload['primer_nombre']}! 👋\n\n"
-                    f"Te confirmo que hemos recibido tu agendamiento para tu sesión de consultoría "
-                    f"con **{payload['closer']}**.\n\n"
-                    f"📅 **Fecha:** {payload['fecha_agenda']}\n"
-                    f"⏰ **Hora:** {payload['hora_agenda']}\n\n"
-                    f"¡Nos vemos pronto! 🚀"
-                )
-                
-                TwoChatService.send_message(
-                    to_number=client.phone,
-                    text=wa_message,
-                    from_number=JEAN_CARLO_NUMBER
-                )
-                print(f"[2Chat Auto] Message sent from {JEAN_CARLO_NUMBER} to {client.phone}")
-            except Exception as wa_err:
-                print(f"[2Chat Auto Error] {wa_err}")
-                
         except Exception as e:
             print(f"[Agenda Webhook Error] {e}")
 

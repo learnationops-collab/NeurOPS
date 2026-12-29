@@ -9,7 +9,7 @@ import '../agendas_v2/thalamus.css';
 import '../comercial/comercial.css';
 import './catalogo.css';
 import {
-    Accordion, Avatar, Bars, FilterMenu, FilterGroup, FilterOptions, BRAND_AURA, CifraConCuenta, Button, Calendar, CalendarEvent, calendarY, Card, Chip, Status, ModalHeader, TextArea, toast, Toaster, Tooltip, ConfirmDelete, EmptyState, FieldError, Grid, IconButton, Input, InputGroup, Kpi, LinkButton, Modal, PageHeader, Panel, Segmented, Select,
+    Accordion, Avatar, confirmDialog, Bars, FilterMenu, FilterGroup, FilterOptions, BRAND_AURA, CifraConCuenta, Button, Calendar, CalendarEvent, calendarY, Card, Chip, Status, ModalHeader, TextArea, toast, Toaster, Tooltip, ConfirmDelete, EmptyState, FieldError, Grid, IconButton, Input, InputGroup, Kpi, LinkButton, Modal, PageHeader, Panel, Segmented, Select,
     useVerRegistros, Stepper, Switch, Reveal, Skeleton, SkeletonBlock, SkeletonChart, SkeletonCircle, SkeletonKpi, SkeletonPanel, SkeletonRow, SkeletonText,
 } from '../../components/standard';
 
@@ -420,6 +420,14 @@ const SECCIONES = [
         para: 'Ventana sobre la página. Cierra con Escape o clic en el fondo, bloquea el scroll y enfoca el primer campo.',
         props: 'Modal: onClose · className · labelledBy · id — ModalHeader: title · subtitle · icon · titleId · size: md · lg · actions · children (fila de abajo) · flush · onClose · closeProps',
         demo: () => <DemoModal />,
+    },
+    {
+        nombre: 'confirmDialog',
+        para: 'Confirmar una acción sin el cartel del navegador. El foco arranca en Cancelar y Escape cancela.',
+        props: 'await confirmDialog({title, detail, confirmLabel, danger}) → true o false. <ConfirmHost /> ya está montado en la app',
+        demo: () => (
+            <Button variant="danger" onClick={() => confirmDialog({ title: '¿Eliminar este evento?', detail: 'No se puede deshacer.', confirmLabel: 'Eliminar', danger: true })}>Eliminar</Button>
+        ),
     },
     {
         nombre: 'TextArea · Toaster · Tooltip',

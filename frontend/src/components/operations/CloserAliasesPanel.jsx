@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { confirmDialog } from '../../components/standard';
 
 const CloserAliasesPanel = () => {
     const [users, setUsers] = useState([]);
@@ -77,7 +78,7 @@ const CloserAliasesPanel = () => {
 
     // Eliminar alias
     const handleDeleteAlias = async (aliasId) => {
-        if (!window.confirm("¿Seguro que deseas eliminar esta vinculación?")) return;
+        if (!await confirmDialog({ title: '¿Eliminar esta vinculación?', confirmLabel: 'Eliminar', danger: true })) return;
         
         try {
             await api.delete(`/admin/closer-aliases/${aliasId}`);

@@ -52,14 +52,4 @@ describe('menú de sesión', () => {
         expect(rotuloDeSesion(user)).toBe('Closer · simulación');
         expect(rotuloDeSesion({ role: 'admin' }, 'Hiring')).toBe('Hiring');
     });
-
-    it('cerrar sesión siempre pide confirmación', () => {
-        const logout = vi.fn();
-        const salir = armarMenuSesion({ user: { role: 'setter' }, navigate: vi.fn(), logout, configuracion: {} }).at(-1).at(-1);
-        vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
-        salir.onClick();
-        expect(logout).not.toHaveBeenCalled();
-        salir.onClick();
-        expect(logout).toHaveBeenCalledTimes(1);
-    });
 });

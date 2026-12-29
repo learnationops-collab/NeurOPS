@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, Check, CheckCircle2, Clock, CopyX, Inbox, Mail, Pencil, Phone, Target, X } from 'lucide-react';
 import InlineConfirm from '../../../components/ui/InlineConfirm';
-import { Button, FieldError, TextArea } from '../../../components/standard';
+import { Button, confirmDialog, FieldError, TextArea } from '../../../components/standard';
 import { faltaDeMotivo, pideMotivo, preguntaDeMotivo } from '../../../utils/motivoEstado';
 import { ChipTono } from './Revisar';
 import { cuandoDe, fmt } from './Shared';
@@ -107,9 +107,11 @@ const LeadModal = ({ fila, estados, puedeCorregir, duplicadaDe, onCorregir, onMa
         // Cancela una agenda: se confirma antes, con la hora de la que se conserva, para que
         // quede claro cuál de las dos sobrevive.
         const cuando = duplicadaDe ? `${cuandoDe(duplicadaDe).dia} ${cuandoDe(duplicadaDe).hora}` : '';
-        if (!window.confirm(
-            `¿Marcar esta agenda de ${fila.cliente} como duplicada y cancelarla?\n\n`
-            + `Se conserva la otra cita de este cliente${cuando ? ` (${cuando})` : ''}.`)) return;
+        if (!await confirmDialog({
+            title: `¿Marcar esta agenda de ${fila.cliente} como duplicada y cancelarla?`,
+            detail: `Se conserva la otra cita de este cliente${cuando ? ` (${cuando})` : ''}.`,
+            confirmLabel: 'Marcar y cancelarla', danger: true,
+        })) return;
         setResolviendo(true);
         try {
             await onMarcarDuplicada(fila);

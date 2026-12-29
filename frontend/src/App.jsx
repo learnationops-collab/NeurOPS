@@ -47,6 +47,7 @@ import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 import DashboardComercial from './pages/comercial/DashboardComercial';
 import { ThemeProvider } from './context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
+import { ConfirmHost } from './components/standard';
 import './index.css';
 
 const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
@@ -111,6 +112,7 @@ function App() {
         <LearnitoProvider>
           <PixelTracker />
           <Toaster position="top-right" />
+          <ConfirmHost />
           <SoloInterno>
             <BugReportWidget />
             <HostVentanas />

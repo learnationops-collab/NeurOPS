@@ -238,6 +238,10 @@
 .ui-modal.ui-modal{position:relative;isolation:isolate;width:min(620px,100%);max-height:min(88vh,920px);overflow:auto;overscroll-behavior:contain;background:var(--ui-surface);
   border:1px solid var(--ui-border-main);border-top-color:var(--ui-sheen);border-radius:var(--ui-radius-panel);box-shadow:var(--ui-shadow);padding:var(--ui-s6);
   animation:ui-modal-in .3s var(--ui-spring) backwards}
+/* La confirmación va encima de todo, también de las ventanas y del menú de la sesión. */
+.ui-confirm-host .ui-scrim.ui-scrim{z-index:1400}
+.ui-modal.ui-modal--confirm{width:min(440px,100%)}
+.ui-modal__foot{display:flex;justify-content:flex-end;gap:var(--ui-s2);margin-top:var(--ui-s6)}
 @keyframes ui-modal-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @media (max-width:640px){
   .ui-scrim.ui-scrim{padding:0}

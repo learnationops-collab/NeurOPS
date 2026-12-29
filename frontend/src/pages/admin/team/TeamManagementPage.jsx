@@ -10,6 +10,8 @@ import '../../../components/learnation-ds/learnation-ds.css';
 import './equipo.css';
 import { saveSession } from '../../../utils/sessionStore';
 import { roleLandingPath } from '../../../utils/roleLanding';
+import { toast } from 'react-hot-toast';
+import { confirmDialog } from '../../../components/standard';
 
 /**
  * Gestión de equipo. Una persona puede tener varios roles (`roles`): entra con el principal (`role`)
@@ -205,7 +207,7 @@ const TeamManagementPage = ({ embebido = false }) => {
             const { user: impersonatedUser, token } = res.data;
             const params = new URLSearchParams({ token, u: JSON.stringify(impersonatedUser), next: destino || roleLandingPath(impersonatedUser.role) });
             if (newTab) newTab.location.href = `/session-entry#${params.toString()}`;
-            else alert('El navegador bloqueó la pestaña nueva. Habilita las ventanas emergentes para este sitio e intenta de nuevo.');
+            else toast.error('El navegador bloqueó la pestaña nueva. Habilita las ventanas emergentes para este sitio e intenta de nuevo.');
         } catch (err) {
             if (newTab) newTab.close();
             throw err;
@@ -214,13 +216,13 @@ const TeamManagementPage = ({ embebido = false }) => {
 
     const handleImpersonate = (targetUser) => {
         const r = iniciarSimulacion(targetUser, false);
-        r?.catch((err) => alert(err.response?.data?.message || 'Error al iniciar simulación'));
+        r?.catch((err) => toast.error(err.response?.data?.message || 'Error al iniciar simulación'));
     };
 
     const handleImpersonateNewTab = (e, targetUser) => {
         e.preventDefault();
         const r = iniciarSimulacion(targetUser, true);
-        r?.catch((err) => alert(err.response?.data?.message || 'Error al iniciar simulación'));
+        r?.catch((err) => toast.error(err.response?.data?.message || 'Error al iniciar simulación'));
     };
 
     // Ya eligió el rol: aquí no se captura el error, ElegirRolAlSimular lo muestra en su pantalla.
@@ -239,23 +241,23 @@ const TeamManagementPage = ({ embebido = false }) => {
     const [reseteada, setReseteada] = useState(null); // {username, password}
     const [copiada, setCopiada] = useState(false);
     const handleReset = async (user) => {
-        if (!window.confirm(`¿Resetear la contraseña de ${user.username}? La actual deja de servir.`)) return;
+        if (!await confirmDialog({ title: `¿Resetear la contraseña de ${user.username}?`, detail: 'La actual deja de servir.', confirmLabel: 'Resetear' })) return;
         try {
             const r = await api.post(`/admin/users/${user.id}/reset-password`);
             setCopiada(false);
             setReseteada(r.data);
         } catch (err) {
-            alert(err.response?.data?.message || 'No se pudo resetear la contraseña');
+            toast.error(err.response?.data?.message || 'No se pudo resetear la contraseña');
         }
     };
 
     const handleDelete = async (user) => {
-        if (!window.confirm(`¿Eliminar a ${user.username}? Si solo deja de trabajar, mejor desactivalo.`)) return;
+        if (!await confirmDialog({ title: `¿Eliminar a ${user.username}?`, detail: 'Si solo deja de trabajar, mejor desactivalo.', confirmLabel: 'Eliminar', danger: true })) return;
         try {
             await api.delete(`/admin/users/${user.id}`);
             fetchUsers();
         } catch (err) {
-            alert(err.response?.data?.message || 'Error al eliminar usuario');
+            toast.error(err.response?.data?.message || 'Error al eliminar usuario');
         }
     };
 

@@ -84,6 +84,7 @@ Import: `import { Button, … } from '<ruta>/components/standard';`
 | `Modal` | Ventana sobre la página (Escape, clic afuera, foco, bloquea el scroll). Su entrada no deja un `transform` en efecto, así un `Select` de adentro abre contra la pantalla; no le pongas `transform`/`filter` propios | `onClose`, `className` (ancho propio), `labelledBy`, `id` |
 | `ModalHeader` | Cabecera de un modal: ícono, título, subtítulo y cerrar | `title`, `subtitle`, `icon`, `titleId` (para `labelledBy` del Modal), `size`: `md` · `lg`, `actions` (antes de cerrar: vistas, menús), `children` (fila de abajo a todo el ancho: pestañas), `flush` (modal sin padding: la cabecera trae su margen y una línea abajo), `onClose`, `closeProps` |
 | `TextArea` | Texto largo que crece solo | `value`, `invalid`, `bare` (sin el estilo de campo, para pantallas con estilo propio) |
+| `confirmDialog()` | Confirmar una acción sin `window.confirm` | `if (!await confirmDialog({ title, detail, confirmLabel, danger })) return;`; el foco arranca en Cancelar; `<ConfirmHost />` ya está montado en `App.jsx` |
 | `toast()` + `Toaster` | Aviso corto abajo de la pantalla | `toast(texto, tone: success · error, action: {label, onClick})`; `<Toaster />` una vez en la app; `--ui-toast-bottom` si no hay dock |
 | `Tooltip` | Ayuda al pasar el mouse | `<Tooltip />` una vez en la app; cualquier elemento con `data-tip="Título|detalle"` |
 | `Avatar` | Foto o iniciales sobre un color | `name`, `photo`, `color`, `size`: `md` · `lg` · `sm` · `xs` |

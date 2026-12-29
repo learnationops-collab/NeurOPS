@@ -2130,3 +2130,9 @@
 ### 29/12/2026 · Inbox: el link de agenda de noche corre en ensayo, con el texto de Eli (ADR-W638)
 - Eli y Pau dieron el OK. Cada setter puede tener su texto: Eli usa el suyo y Pau el que ya estaba ([link_nocturno.py](../../app/automatizaciones/link_nocturno.py)).
 - `IG_LINK_NOCTURNO=ensayo`: decide y anota a quién le mandaría el link, sin escribirle a nadie.
+
+### 29/12/2026 · Operaciones: fuera las herramientas técnicas sin uso (ADR-W704)
+- Datos queda con Programas y cobros, Ventas para revisar y Respaldo. Ya no se puede vaciar una tabla desde la pantalla ([SeccionTecnica.jsx](../../frontend/src/pages/operations/settings/SeccionTecnica.jsx), [ProgramasYCobros.jsx](../../frontend/src/pages/operations/settings/ProgramasYCobros.jsx)).
+- Se retiran 2Chat, la importación por CSV, la Auditoría de Leads y el Bloqueo del Reporte, con sus rutas ([admin.py](../../app/api/admin.py)).
+- Las confirmaciones las dibuja Work y no el navegador: cerrar sesión, eliminar un miembro, un taller o un alias, y marcar una agenda duplicada ([Confirm.jsx](../../frontend/src/components/standard/Confirm.jsx)).
+- Cinco librerías menos.

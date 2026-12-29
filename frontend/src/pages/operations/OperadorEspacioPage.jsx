@@ -37,15 +37,15 @@ import PanelMarketing from './marketing/PanelMarketing';
  * de Tailwind de los paneles); solo el header, las pestañas y el dock son islas del dashboard.
  */
 
-/** Las doce secciones del panel técnico, repartidas en dos grupos para que cada pestaña sea corta. */
+/** Las secciones del panel técnico, repartidas en dos grupos para que cada pestaña sea corta. */
 const pestanasTecnicas = (ids) => ids.map(key => ({ key, label: ETIQUETAS_TECNICAS[key] }));
 
 const SECCIONES = [
     { id: 'equipo', label: 'Equipo', Icono: Users },
     { id: 'soporte', label: 'Soporte', Icono: LifeBuoy,
-        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases', 'leads_audit', 'report_backlog', 'bitacora']) },
+        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases', 'bitacora']) },
     { id: 'datos', label: 'Datos', Icono: Database,
-        tabs: pestanasTecnicas(['database', 'operations', 'ventas_revisar', 'respaldo']) },
+        tabs: pestanasTecnicas(['cobros', 'ventas_revisar', 'respaldo']) },
     // Las agendas, las ventas y los clientes, en el Revisar de la dirección (10/10/2026): antes eran
     // dos tablas viejas propias, «Agendas» y «Ventas». Lo que solo hacía Operaciones (edición masiva,
     // duplicados, acciones por venta) son acciones de esa vista (ver `comercial/components/operar`).

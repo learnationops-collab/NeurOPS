@@ -31,7 +31,6 @@ MarkupSafe==3.0.3
 numpy==2.4.1
 oauthlib==3.3.1
 packaging==25.0
-pandas==2.3.3
 proto-plus==1.27.0
 protobuf==6.33.4
 psycopg2-binary==2.9.11

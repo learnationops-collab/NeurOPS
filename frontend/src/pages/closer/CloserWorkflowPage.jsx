@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
     Check, X, ChevronRight, Loader2, Calendar, Instagram, ArrowLeft, ArrowRight, DollarSign, UserPlus,
-    CalendarCheck, PhoneCall, ClipboardList, BarChart3, Briefcase, FileSearch,
+    CalendarCheck, PhoneCall, ClipboardList, BarChart3, Briefcase,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Inbox
 } from 'lucide-react';
 import { IconButton } from '../../components/standard';
@@ -17,7 +17,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useGuias } from '../../guias/GuiasContext';
 import TriageFollowUpModal from '../triage/components/TriageFollowUpModal';
 import { abrirSimulacion } from '../../sesion/simulacion';
-import CloserLeadsAudit from './audit/CloserLeadsAudit';
 import { RUTA as RUTA_SALES_MAX } from '../../salesMax/colas';
 import SeguimientosPane from './components/SeguimientosPane';
 import SinFechaRapido from './components/seguirTriage/SinFechaRapido';
@@ -256,15 +255,6 @@ const Mazo = () => {
         return () => { vivo = false; };
     }, [activeView, configAbierta]);
     const faltaConfigurar = [calendarConectado === false && 'Google Calendar sin conectar', whatsappConfirmado === false && 'WhatsApp sin confirmar'].filter(Boolean);
-    // Pestaña temporal "Auditoría" — solo visible mientras Operaciones la tenga activada
-    // (ver LeadsAuditTogglePanel.jsx y GET /closer/leads-audit/status).
-    const [auditEnabled, setAuditEnabled] = useState(false);
-    useEffect(() => {
-        if (esTriage) return;
-        api.get('/closer/leads-audit/status')
-            .then(res => setAuditEnabled(!!res.data?.enabled))
-            .catch(() => setAuditEnabled(false));
-    }, [esTriage]);
     // La marca de «Reporte» en el dock (ámbar si hoy o ayer quedan incompletos, ✓ con hoy completo):
     // sale de GET /reporte/dia y la sección la actualiza en vivo (ver pages/reporte/).
     const { marcas: marcasDelReporte, actualizar: actualizarMarcaDelReporte } = useMarcaReporte();
@@ -1512,8 +1502,6 @@ const Mazo = () => {
     if (!esTriage) seccionesDelDock.push(
         { id: 'dashboard', label: 'Dashboard', Icono: BarChart3 },
         { id: 'cartera', label: 'Mi cartera', Icono: Briefcase },
-        // Temporal: solo mientras Operaciones la tenga activada (GET /closer/leads-audit/status).
-        ...(auditEnabled ? [{ id: 'auditoria', label: 'Auditoría', Icono: FileSearch }] : []),
     );
     const seccionDelDock = activeView === 'inbox' ? activeStep : activeView;
 
@@ -2052,8 +2040,6 @@ const Mazo = () => {
                     /* Las métricas de la triage son el tablero Triage de la dirección con lo suyo y el
                        equipo para compararse (pedido de Marlon, 09/11/2026): mismos períodos y paneles. */
                     <DashboardComercial embebido seccionFija="analizar" triage />
-                ) : activeView === 'auditoria' ? (
-                    <CloserLeadsAudit embedded />
                 ) : activeView === 'cartera' ? (
                     /* "Mi cartera" es la seccion Revisar del director comercial, acotada a este
                        closer POR EL BACKEND (ver `alcance_de` en app/api/comercial.py): sus

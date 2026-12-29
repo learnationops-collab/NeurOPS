@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import { Button } from '../../../components/standard';
+import { Button, confirmDialog } from '../../../components/standard';
 
 /**
  * Las secciones del dock mientras se edita la navegación (Dock 2.0, como «Editar navegación» de
@@ -81,8 +81,8 @@ const DockEdicion = ({ nav }) => {
                 <div className="dc-shell dock-editar-capa">
                     <div className="dock-editar" role="status">
                         <span><b>Editando la navegación</b> · arrastrá · el ojo oculta · doble clic renombra</span>
-                        <Button size="sm" variant="ghost" onClick={() => {
-                            if (window.confirm('¿Volver al orden de siempre? Se muestran todas las secciones con su nombre original.')) restablecer();
+                        <Button size="sm" variant="ghost" onClick={async () => {
+                            if (await confirmDialog({ title: '¿Volver al orden de siempre?', detail: 'Se muestran todas las secciones con su nombre original.', confirmLabel: 'Restablecer' })) restablecer();
                         }}>Restablecer</Button>
                         <Button size="sm" variant="primary" onClick={() => editar(false)}>Listo</Button>
                     </div>

@@ -15,6 +15,7 @@ import { abrirLearnito, puedeUsarLearnito } from './learnito';
 import { rotuloDeRol } from '../utils/cuentasVinculadas';
 import { revertImpersonation } from '../utils/impersonation';
 import { opcionPortal } from '../utils/portal';
+import { confirmDialog } from '../components/standard';
 
 export const volverAMiSesion = async () => {
     try {
@@ -60,7 +61,7 @@ export function armarMenuSesion({
         [
             ...(user?.is_impersonating ? [{ id: 'volver', label: 'Volver a mi sesión', Icono: Ghost, onClick: volverAMiSesion }] : []),
             { id: 'salir', label: 'Cerrar sesión', Icono: LogOut, peligro: true,
-                onClick: () => { if (window.confirm('¿Cerrar sesión?')) logout(); } },
+                onClick: () => { confirmDialog({ title: '¿Cerrar sesión?', confirmLabel: 'Cerrar sesión' }).then(ok => ok && logout()); } },
         ],
     ];
 }

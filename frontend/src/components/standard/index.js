@@ -12,6 +12,7 @@ export { Bars } from './Charts';
 export { default as CifraConCuenta } from './CifraConCuenta';
 export { VerRegistros, useVerRegistros, useModoRegistros, MODOS_REGISTROS } from './VerRegistros';
 export { Calendar, CalendarEvent, calendarY } from './Calendar';
+export { confirmDialog, ConfirmHost } from './Confirm';
 export { toast, closeToast, Toaster, Tooltip } from './Notify';
 export { subirACapa, volverArriba } from './capa';
 export {

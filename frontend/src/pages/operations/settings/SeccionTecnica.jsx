@@ -1,12 +1,9 @@
-import DatabasePage from '../../admin/database/DatabasePage';
-import OperationsPage from '../../admin/database/OperationsPage';
 import TeamManagementPage from '../../admin/team/TeamManagementPage';
 import CloserAliasesPanel from '../../../components/operations/CloserAliasesPanel';
 import BitacoraPanel from '../../../components/operations/BitacoraPanel';
-import LeadsAuditTogglePanel from '../../../components/operations/LeadsAuditTogglePanel';
-import ReportBacklogTogglePanel from '../../../components/operations/ReportBacklogTogglePanel';
 import BugReportsPanel from '../../../components/operations/BugReportsPanel';
 import BackupPage from '../../admin/backup/BackupPage';
+import ProgramasYCobros from './ProgramasYCobros';
 import VentasParaRevisar from './VentasParaRevisar';
 
 /**
@@ -17,12 +14,9 @@ import VentasParaRevisar from './VentasParaRevisar';
 export const ETIQUETAS_TECNICAS = {
     team: 'Gestión de Equipo',
     closer_aliases: 'Alias de Closers',
-    leads_audit: 'Auditoría de Leads',
-    report_backlog: 'Bloqueo del Reporte',
     bug_reports: 'Reportes de Bugs',
     bitacora: 'Bitácora de Cambios',
-    database: 'Base de Datos',
-    operations: 'Operaciones Críticas',
+    cobros: 'Programas y cobros',
     // El respaldo completo de la base (todas las tablas, con la clave de BACKUP_SECRET_KEY): era del panel
     // de «Administración» y solo se abría por URL hasta el 10/10/2026.
     // La pestaña «Restaurar» se fue el 26/10/2026: se restaura a mano con pg_restore.
@@ -35,15 +29,9 @@ const SeccionTecnica = ({ id, embebido = false }) => {
     switch (id) {
         case 'team': return <TeamManagementPage embebido={embebido} />;
         case 'closer_aliases': return <CloserAliasesPanel />;
-        case 'leads_audit': return <LeadsAuditTogglePanel />;
-        case 'report_backlog': return <ReportBacklogTogglePanel />;
         case 'bug_reports': return <BugReportsPanel />;
         case 'bitacora': return <BitacoraPanel />;
-        case 'database': return <DatabasePage />;
-        // Antes también estaba como «Zona de peligro» (la misma pantalla dos veces) y había una pestaña
-        // «Infraestructura» que solo decía «en construcción»: se fueron el 10/10/2026, junto con los UTMs, que
-        // son de Marketing (el mismo generador es una herramienta de Marketing).
-        case 'operations': return <OperationsPage />;
+        case 'cobros': return <ProgramasYCobros />;
         case 'respaldo': return <BackupPage embebido />;
         case 'ventas_revisar': return <VentasParaRevisar />;
         default: return null;

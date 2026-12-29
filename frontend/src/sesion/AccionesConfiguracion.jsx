@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { abrirAvisos, useAvisosSinLeer } from '../utils/avisosBus';
 import { hayPortal } from '../utils/portal';
 import { abrirPortal } from './portalBus';
+import { confirmDialog } from '../components/standard';
 
 const Boton = ({ label, onClick, children, peligro = false }) => (
     <button type="button" onClick={onClick} aria-label={label} title={label}
@@ -26,7 +27,7 @@ export default function AccionesConfiguracion({ onCerrar }) {
             {hayPortal(user) && (
                 <Boton label="Portal: otra área o rol" onClick={ir(() => abrirPortal())}><LayoutGrid size={14} aria-hidden="true" /></Boton>
             )}
-            <Boton label="Cerrar sesión" peligro onClick={() => { if (window.confirm('¿Cerrar sesión?')) logout(); }}>
+            <Boton label="Cerrar sesión" peligro onClick={() => { confirmDialog({ title: '¿Cerrar sesión?', confirmLabel: 'Cerrar sesión' }).then(ok => ok && logout()); }}>
                 <LogOut size={14} aria-hidden="true" />
             </Boton>
         </>

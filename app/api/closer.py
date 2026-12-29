@@ -4,7 +4,7 @@ from app.api.errores import error_interno
 from app.agendas_v2 import sin_horario
 from app.services import segunda_llamada_opciones
 from app.services.closer_service import CloserService
-from app.models import db, Appointment, Client, FeatureToggle
+from app.models import db, Appointment, Client
 from datetime import date, timedelta, datetime
 from sqlalchemy import func, or_
 
@@ -19,20 +19,6 @@ bp = Blueprint('closer_api', __name__)
 _LAST_BACKLOG_SWEEP_TS = [0.0]
 _BACKLOG_SWEEP_INTERVAL_SECONDS = 6 * 3600
 _BACKLOG_SWEEP_DAYS = 30
-
-# Toggle del bloqueo de envío del reporte diario cuando el closer arrastra trabajo de días
-# anteriores (confirmaciones sin gestionar, llamadas sin registrar, seguimientos sin hacer).
-# Se maneja como FeatureToggle en vez de constante en código para poder suspenderlo y
-# reactivarlo desde Operaciones → Configuración sin un deploy — que es justo el caso de uso:
-# se suspende mientras el equipo se pone al día y se vuelve a activar después.
-# SIN FILA EN LA TABLA = SUSPENDIDO (mismo criterio que el resto de los toggles del proyecto:
-# `bool(toggle and toggle.is_active)`), así que el bloqueo arranca apagado.
-REPORT_BACKLOG_BLOCK_TOGGLE_KEY = 'bloqueo_reporte_backlog'
-
-
-def _backlog_block_enabled():
-    toggle = FeatureToggle.query.filter_by(key=REPORT_BACKLOG_BLOCK_TOGGLE_KEY).first()
-    return bool(toggle and toggle.is_active)
 
 def _maybe_auto_archive_backlog():
     import time
@@ -441,7 +427,7 @@ def _recover_form_data_by_contact(client):
         return None
 
     from app.models import Client
-    from sqlalchemy import func, or_
+    from sqlalchemy import or_
 
     # Otro cliente de la misma persona (un duplicado sin fusionar) también tiene su formulario.
     filters = [Client.person_uuid == client.person_uuid] if client.person_uuid else []
@@ -992,9 +978,6 @@ def get_daily_report_status():
         "slots_last_value": last_report_with_slots.slots if last_report_with_slots else None,
         "activity": activity,
         "pending_previous_days": pending_previous_days,
-        # Si el atraso de días anteriores traba el envío o solo se avisa. El frontend lo necesita
-        # para saber si deshabilitar el botón: el atraso se sigue mostrando en los dos casos.
-        "backlog_blocks_report": _backlog_block_enabled()
     }), 200
 
 
@@ -1018,21 +1001,6 @@ def send_daily_report():
     day_local, hoy, error = _dia_reportable(current_user, data.get('date'))
     if error:
         return error
-
-    # Bloqueo de envío si queda trabajo atrasado de días ANTERIORES sin resolver (pedido del
-    # usuario) — el admin queda exento (puede reportar en nombre de un closer para destrabar una
-    # situación puntual). El bloqueo solo aplica si el toggle está encendido: mientras está
-    # apagado el atraso se sigue calculando y mostrando, pero como aviso, no como traba.
-    if _backlog_block_enabled() and current_user.role != 'admin':
-        try:
-            pending = CloserService.get_previous_days_pending(current_user.id, day_local)
-        except Exception as e:
-            return error_interno(e, 'Error al validar pendientes de días anteriores')
-        if pending['total'] > 0:
-            return jsonify({
-                "error": "Tenés tareas pendientes de días anteriores — resolvelas antes de enviar el reporte.",
-                "pending_previous_days": pending
-            }), 409
 
     try:
         computed = CloserService.compute_daily_report_fields(current_user.id, day_local)
@@ -1355,91 +1323,6 @@ def get_unread_no_agenda_closer():
             })
 
     return jsonify(results), 200
-
-@bp.route('/leads-audit/status', methods=['GET'])
-@login_required
-def get_leads_audit_status():
-    toggle = FeatureToggle.query.filter_by(key='closer_leads_audit').first()
-    return jsonify({"enabled": bool(toggle and toggle.is_active)}), 200
-
-@bp.route('/leads-audit', methods=['GET'])
-@login_required
-def get_leads_audit():
-    if current_user.role not in ['closer', 'admin', 'operator']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    toggle = FeatureToggle.query.filter_by(key='closer_leads_audit').first()
-    if not (toggle and toggle.is_active) and current_user.role == 'closer':
-        return jsonify({"error": "La auditoría de leads no está activa en este momento"}), 403
-
-    closer_id = current_user.id
-    if current_user.role in ('admin', 'operator'):
-        requested = request.args.get('closer_id')
-        if requested:
-            closer_id = int(requested)
-
-    month_param = request.args.get('month')
-    try:
-        if month_param:
-            year, mon = [int(x) for x in month_param.split('-')]
-        else:
-            today = date.today()
-            year, mon = today.year, today.month
-        start = datetime(year, mon, 1)
-        end = datetime(year + 1, 1, 1) if mon == 12 else datetime(year, mon + 1, 1)
-    except (ValueError, TypeError):
-        return jsonify({"error": "Parámetro month inválido, use YYYY-MM"}), 400
-
-    appts_in_month = Appointment.query.filter(
-        Appointment.closer_id == closer_id,
-        Appointment.start_time >= start,
-        Appointment.start_time < end
-    ).all()
-    client_ids = sorted({a.client_id for a in appts_in_month})
-    from app.models import FinancialSale, User
-    from app.services.comercial_vocabulario import venta_completada
-    from app.services.sales_consistency_service import filtro_de_pagos
-    identificadores = {e.lower() for e in CloserService._resolve_sale_identifiers(User.query.get(closer_id)) if e}
-
-    leads = []
-    for client_id in client_ids:
-        client = Client.query.get(client_id)
-        if not client:
-            continue
-
-        appts = Appointment.query.filter_by(closer_id=closer_id, client_id=client_id).order_by(Appointment.start_time.asc()).all()
-
-        # Sus pagos (`FinancialSale`, los de su persona) que vendió este closer; antes, los `Payment` de
-        # sus inscripciones. Se editan con PUT /closer/sales/<id>.
-        payments = [{
-            "id": p.id,
-            "enrollment_id": p.sale_id,
-            "amount": float(p.monto or 0),
-            "date": p.date.isoformat() if p.date else None,
-            "payment_type": p.tipo_pago,
-            "status": 'completed' if venta_completada(p) else ((p.estado or '').strip().lower() or 'pending'),
-        } for p in FinancialSale.query.filter(filtro_de_pagos(client),
-                                               func.lower(func.trim(FinancialSale.email_vendedor)).in_(identificadores or {''}))
-            .order_by(FinancialSale.date.asc()).all()]
-
-        leads.append({
-            "client_id": client.id,
-            "person_uuid": client.person_uuid,
-            "full_name": client.full_name or "Sin Nombre",
-            "email": client.email,
-            "phone": client.phone,
-            "appointments": [{
-                "id": a.id,
-                "closer_result": a.closer_result,
-                "created_at": a.created_at.isoformat() if a.created_at else None,
-                "start_time": a.start_time.isoformat() if a.start_time else None
-            } for a in appts],
-            "payments": payments
-        })
-
-    leads.sort(key=lambda r: r['full_name'])
-    return jsonify({"month": f"{year}-{mon:02d}", "leads": leads}), 200
-
 
 # Rutas que viven en su propio archivo y se cuelgan de este blueprint (ADR-W191).
 from app.api import closer_canceladas  # noqa: E402,F401

@@ -3,7 +3,7 @@ import { useParamsGuardados } from '../../../hooks/useParamsGuardados';
 import { Plus } from 'lucide-react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
-import { Button, EmptyState, Tooltip } from '../../../components/standard';
+import { Button, confirmDialog, EmptyState, Tooltip } from '../../../components/standard';
 import AgendasTab from './agendasTab/AgendasTab';
 import useAgendasTab from './agendasTab/useAgendasTab';
 import CabeceraWorkshop, { EnCabecera } from './components/CabeceraWorkshop';
@@ -228,7 +228,7 @@ const WorkshopDashboardPage = () => {
     };
 
     const handleDeleteEvent = async (id) => {
-        if (!window.confirm("¿Estás seguro de que deseas eliminar este registro de clase/workshop?")) return;
+        if (!await confirmDialog({ title: '¿Eliminar este taller?', confirmLabel: 'Eliminar', danger: true })) return;
         try {
             await api.delete(`workshop/events/${id}`);
             toast.success("Registro eliminado con éxito");
