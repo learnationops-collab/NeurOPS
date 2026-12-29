@@ -2123,3 +2123,6 @@
 - Se borraron 26 scripts que se corrieron una sola vez, con sus pruebas y las funciones que solo usaban ellos; quedan 13 ([scripts](../../scripts), [auditoría §14](../auditoria_roles_vistas.md)).
 - Salen 709 clases de estilo que ningún archivo usa, en 38 hojas (unas 2.800 líneas). Ninguna pantalla cambia ([index.css](../../frontend/src/index.css), [workshop-intel.css](../../frontend/src/pages/admin/workshop/workshop-intel.css)).
 - El README ya no manda a correr un script que no existía ni a copiar producción a una base local ([README.md](../../README.md)).
+
+### 29/12/2026 · Skill para explorar diseños antes de construir
+- `explorar-ui`: investiga cómo resuelven un caso parecido otros productos, arma un mockup con tres alternativas y recomienda una. Trae un revisor que toca los botones del mockup y avisa si falla o queda en blanco ([SKILL.md](../../.agents/skills/explorar-ui/SKILL.md)). La misma está en la Academia.

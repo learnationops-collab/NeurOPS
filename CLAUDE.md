@@ -11,6 +11,7 @@ Las reglas de los agentes viven en `.agents/` (una sola fuente para todas las he
 
 Skills del proyecto: `.agents/skills/<nombre>/SKILL.md`. Leé la que corresponda antes de empezar:
 
+- `explorar-ui`: antes de una vista nueva o un rediseño. Investiga casos parecidos y arma un mockup con tres alternativas.
 - `ui-builder`: crear o cambiar una pantalla.
 - `armar-guia`: crear, cambiar o activar una guía de Work.
 - `consultar-agora`: saber qué dijo o pidió alguien en Ágora, el chat del equipo.
