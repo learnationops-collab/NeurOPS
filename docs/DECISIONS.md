@@ -6259,3 +6259,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** en una reunión interna, si la cuenta que leyó la nota no puede ver los permisos de un archivo, se prueba con las otras cuentas conectadas. A quién se comparte no cambia (`lectores`).
 - **Qué se pierde:** nada para quien ya la abría.
 - **Consecuencias:** sin migración. Se corrió una vez sobre las que ya estaban. Solo las internas: en ventas y sesiones con alumnos el mismo caso queda como lo dejó Meet, porque abrirlas a todo el equipo no se pidió.
+
+## ADR-W703: una venta paga cierra su plan de cuotas
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Ventas y cuotas (`cierre_plan_service.py`). Pedido de Dari por Ágora.
+- **Contexto:** un pago solo marcaba una cuota si quien lo cargaba la elegía. Con un pago completo, uno que cubría varias cuotas o un total corregido, el saldo daba 0 y las cuotas seguían pendientes. El estado de pago mira primero las cuotas vencidas, así que la Academia le reclamaba la deuda a alguien que ya había pagado.
+- **Decisión:** cuando la venta activa no debe nada (`deuda_service.saldo`, con 1 USD de tolerancia), la próxima cuota queda pagada con el monto del último pago, si ese pago no marcó ya otra, y las demás pendientes se borran. Corre al declarar una venta, al cargar o corregir un pago, con la hoja y al cambiar el total. El vencimiento del acceso sigue la regla del plan pagado (`ajustar_por_plan`).
+- **Qué se pierde:** las cuotas que sobraban. Sus números, montos y fechas quedan en la bitácora del lead. Si después se borra el pago, el plan no vuelve solo: se arma de nuevo desde la ficha.
+- **Consecuencias:** sin migración. No toca ventas canceladas ni las que no tienen total conocido y no tienen un pago completo.

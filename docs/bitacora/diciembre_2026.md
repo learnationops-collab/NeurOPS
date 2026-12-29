@@ -2114,3 +2114,7 @@
 
 ### 29/12/2026 · Las grabaciones internas que graba team@ también llegan a quienes estuvieron (ADR-W702)
 - Work las comparte con la cuenta que las tiene; antes solo las abrían Santi y Mario ([compartir.py](../../app/services/notas_meet/compartir.py)).
+
+### 29/12/2026 · Una venta paga cierra su plan de cuotas (ADR-W703)
+- Cuando la venta no debe nada, las cuotas que quedaban pendientes se cierran solas: al declarar una venta, cargar o corregir un pago, o cambiar el total acordado ([cierre_plan_service.py](../../app/services/cierre_plan_service.py)). Queda anotado en la bitácora del lead.
+- Antes seguían pendientes: el alumno figuraba con deuda y la Academia le mandaba avisos de cobro. Corregidas las ventas 557 y 1051.

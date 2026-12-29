@@ -195,6 +195,10 @@ def receive_financial_sales():
         except Exception as conv_err:
             current_app.logger.error(f"[Down Payment Conversion API Hook Error] {conv_err}")
 
+        from app.services.cierre_plan_service import cerrar_si_esta_paga
+        for sale_id in {s.sale_id for s in successful_sales if s.sale_id}:
+            cerrar_si_esta_paga(sale_id)
+
         # Cada pago le extiende el acceso en la Academia y avisa al gestor del alumno (en un hilo).
         from app.services.academy_payment_sync import notify_academy_of_payments
         notify_academy_of_payments(successful_sales)

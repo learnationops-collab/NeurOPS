@@ -34,6 +34,7 @@ from datetime import date, datetime, time, timedelta
 from app import db
 from app.models import FinancialSale, User
 from app.services import transferencias_service as transferencias
+from app.services.cierre_plan_service import cerrar_si_esta_paga
 from app.services.closer_followup_service import PROGRAM_CODE_NAMES, CloserFollowUpService
 from app.services.ficha_acciones_service import ErrorDeAccion
 from app.services.ficha_agendas_service import PRIMER_ANIO
@@ -235,6 +236,8 @@ def crear(appt, datos, usuario):
     db.session.add(venta)
     db.session.commit()
 
+    cerrar_si_esta_paga(venta.sale_id)
+
     # La Academia extiende el acceso solo si este pago lo alarga: cargar un pago viejo no lo acorta.
     from app.services.academy_payment_sync import notify_academy_of_payments
     notify_academy_of_payments([venta])
@@ -321,6 +324,7 @@ def corregir(appt, datos, usuario, pago_id=None, origen=DESDE_LA_FICHA):
         return _respuesta(appt, venta, cambios=[])
     _reevaluar(venta)
     db.session.commit()
+    cerrar_si_esta_paga(venta.sale_id)
     _anotar(appt, usuario, 'pago_corregido', f'corrigió el pago #{venta.id}', '; '.join(bitacora), origen)
     return _respuesta(appt, venta, cambios=sorted(cambios))
 

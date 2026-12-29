@@ -669,6 +669,18 @@ def _declarar(appt, datos, usuario):
     return {'id': appt.id, 'liquidacion': liquidacion, **resultado_sheets}
 
 
+def _cerrar_planes_pagos(resultado):
+    """Si con esta venta (o con el saldo que liquidó) quedó algo pago entero, se cierra su plan. Va después de
+    marcar la cuota cobrada, que necesita el plan como estaba."""
+    from app.models import FinancialSale
+    from app.services.cierre_plan_service import cerrar_si_esta_paga
+
+    for r in (resultado.get('liquidacion'), resultado):
+        pago = db.session.get(FinancialSale, r['pago_id']) if r and r.get('pago_id') else None
+        if pago is not None:
+            cerrar_si_esta_paga(pago.sale_id)
+
+
 def venta(appt, datos, usuario):
     """Declara una venta o cobra una cuota.
 
@@ -880,6 +892,7 @@ def _venta_del_arbol(appt, datos, usuario):
     elif isinstance(datos.get('plan_cuotas'), dict):
         plan = _despues_de_la_venta(avisos, 'La venta se guardó, pero el plan de cuotas no',
                                     lambda: plan_cuotas(appt, datos['plan_cuotas'], usuario))
+    _cerrar_planes_pagos(resultado)
 
     academia = None
     if isinstance(datos.get('acceso_academia'), dict):
@@ -1175,9 +1188,12 @@ def total_a_pagar(appt, datos, usuario):
     from app.services.deuda_service import total_acordado
     from app.services.sale_service import fijar_total
     anterior = total_acordado(appt.client, declarado=True)
-    if fijar_total(appt.client, nuevo) is None:
+    venta_ = fijar_total(appt.client, nuevo)
+    if venta_ is None:
         raise ErrorDeAccion('Este cliente todavía no tiene una venta: el total se carga al declararla.')
     db.session.commit()
+    from app.services.cierre_plan_service import cerrar_si_esta_paga
+    cerrar_si_esta_paga(venta_.id)
 
     # Un registro financiero no se cambia en silencio: queda quien lo toco y desde que valor.
     BookingService.log_lead_event(
