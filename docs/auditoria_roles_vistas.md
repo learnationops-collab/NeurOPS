@@ -183,6 +183,6 @@ Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las
 ## 15. Etapa 6: el panel técnico de Operaciones (29/12/2026, ADR-W704)
 
 - **Se fue:** Operaciones Críticas (vaciar tablas, archivar citas a mano, 2Chat, importar CSV), Auditoría de Leads con su pantalla del mazo, Bloqueo del Reporte y las tablas crudas de leads, pagos, agendas y preguntas.
-- **Queda:** Soporte con Bugs, Alias y Bitácora; Datos con «Programas y cobros», Ventas para revisar y Respaldo.
+- **Queda:** Soporte con Bugs y Alias (la Bitácora, que solo leía junio, se retiró después); Datos con «Programas y cobros», Ventas para revisar y Respaldo.
 - **Los carteles del navegador** (sección 7) ya no existen: confirmar es `confirmDialog`, del catálogo.
-- **Encontrado, sin tocar:** Soporte › Bitácora lee solo `junio_2026.md`; el precio de los programas y las comisiones de los métodos de pago no los usa ningún cálculo; hay 193 ventas para revisar.
+- **Encontrado, sin tocar:** el precio de los programas y las comisiones de los métodos de pago no los usa ningún cálculo; hay 193 ventas para revisar.

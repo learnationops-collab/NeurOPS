@@ -25,7 +25,7 @@ vi.mock('./settings/SeccionTecnica', () => ({
     ETIQUETAS_TECNICAS: {
         team: 'Gestión de Equipo', closer_aliases: 'Alias de Closers', leads_audit: 'Auditoría de Leads',
         report_backlog: 'Bloqueo del Reporte', bug_reports: 'Reportes de Bugs', playbook: 'Playbook',
-        bitacora: 'Bitácora de Cambios', database: 'Base de Datos', operations: 'Operaciones Críticas',
+        database: 'Base de Datos', operations: 'Operaciones Críticas',
         respaldo: 'Respaldo',
     },
 }));
@@ -66,20 +66,6 @@ describe('Espacio del operador', () => {
         ['Equipo', 'Soporte', 'Datos', 'Registros', 'Formularios', 'Curso'].forEach(etiqueta => {
             expect(dock).toHaveTextContent(etiqueta);
         });
-    });
-
-    it('Soporte reparte sus secciones en pestañas, no en un menú vertical', () => {
-        montar('/ops/dashboard?step=soporte');
-
-        const pestanas = screen.getByRole('tablist', { name: 'Vistas de Soporte' });
-        expect(pestanas).toHaveTextContent('Reportes de Bugs');
-        expect(pestanas).toHaveTextContent('Alias de Closers');
-        expect(screen.getByTestId('seccion')).toHaveTextContent('bug_reports');
-
-        fireEvent.click(screen.getByRole('tab', { name: 'Bitácora de Cambios' }));
-
-        expect(screen.getByTestId('seccion')).toHaveTextContent('bitacora');
-        expect(screen.getByTestId('url')).toHaveTextContent('step=soporte&tab=bitacora');
     });
 
     it('elegir una sección en el dock cambia el paso en la URL', () => {

@@ -2137,3 +2137,6 @@
 - Las confirmaciones las dibuja Work y no el navegador: cerrar sesión, eliminar un miembro, un taller o un alias, y marcar una agenda duplicada ([Confirm.jsx](../../frontend/src/components/standard/Confirm.jsx)).
 - Cinco librerías menos.
 - Programas y cobros y Ventas para revisar recuperan los espacios entre filas y tarjetas ([operadorEspacio.css](../../frontend/src/pages/operations/operadorEspacio.css)).
+
+### 29/12/2026 · Operaciones: Soporte queda con Bugs y Alias
+- Se retira la pestaña «Bitácora de Cambios», que solo leía junio, con su ruta `/api/admin/bitacora` ([SeccionTecnica.jsx](../../frontend/src/pages/operations/settings/SeccionTecnica.jsx), [admin.py](../../app/api/admin.py)). Los archivos de `docs/bitacora/` siguen igual.

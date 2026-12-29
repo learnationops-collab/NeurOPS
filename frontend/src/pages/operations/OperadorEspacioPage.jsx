@@ -43,7 +43,7 @@ const pestanasTecnicas = (ids) => ids.map(key => ({ key, label: ETIQUETAS_TECNIC
 const SECCIONES = [
     { id: 'equipo', label: 'Equipo', Icono: Users },
     { id: 'soporte', label: 'Soporte', Icono: LifeBuoy,
-        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases', 'bitacora']) },
+        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases']) },
     { id: 'datos', label: 'Datos', Icono: Database,
         tabs: pestanasTecnicas(['cobros', 'ventas_revisar', 'respaldo']) },
     // Las agendas, las ventas y los clientes, en el Revisar de la dirección (10/10/2026): antes eran

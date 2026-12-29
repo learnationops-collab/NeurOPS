@@ -1,6 +1,5 @@
 import TeamManagementPage from '../../admin/team/TeamManagementPage';
 import CloserAliasesPanel from '../../../components/operations/CloserAliasesPanel';
-import BitacoraPanel from '../../../components/operations/BitacoraPanel';
 import BugReportsPanel from '../../../components/operations/BugReportsPanel';
 import BackupPage from '../../admin/backup/BackupPage';
 import ProgramasYCobros from './ProgramasYCobros';
@@ -15,7 +14,6 @@ export const ETIQUETAS_TECNICAS = {
     team: 'Gestión de Equipo',
     closer_aliases: 'Alias de Closers',
     bug_reports: 'Reportes de Bugs',
-    bitacora: 'Bitácora de Cambios',
     cobros: 'Programas y cobros',
     // El respaldo completo de la base (todas las tablas, con la clave de BACKUP_SECRET_KEY): era del panel
     // de «Administración» y solo se abría por URL hasta el 10/10/2026.
@@ -30,7 +28,6 @@ const SeccionTecnica = ({ id, embebido = false }) => {
         case 'team': return <TeamManagementPage embebido={embebido} />;
         case 'closer_aliases': return <CloserAliasesPanel />;
         case 'bug_reports': return <BugReportsPanel />;
-        case 'bitacora': return <BitacoraPanel />;
         case 'cobros': return <ProgramasYCobros />;
         case 'respaldo': return <BackupPage embebido />;
         case 'ventas_revisar': return <VentasParaRevisar />;

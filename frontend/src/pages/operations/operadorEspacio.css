@@ -42,7 +42,7 @@
   overflow:hidden;
 }
 
-/* Las pestañas del panel técnico son largas («Bitácora de Cambios», «Ventas para revisar»): en un
+/* Las pestañas del panel técnico son largas («Programas y cobros», «Ventas para revisar»): en un
    teléfono se desplazan de lado en vez de partir la página. */
 .operador-espacio .dc-shell .barra{overflow-x:auto}
 @media (max-width:440px){
