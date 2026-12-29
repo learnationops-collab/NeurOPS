@@ -134,8 +134,6 @@
 .prd-mx__nom > span:not(.ui-select) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .prd-mx__nom > .ui-select { margin-left: auto; }
 .prd-mx__hueco { flex: none; width: 24px; }
-.prd-mx__n0 { font-weight: 800; }
-.prd-mx__n1 { font-weight: 600; }
 .prd-mx :is(.prd-mx__n1, .prd-mx__n2, .prd-mx__n3) th { font-weight: inherit; }
 .prd-mx :is(.prd-mx__n2, .prd-mx__n3) { font-weight: 500; color: var(--prd-t2); }
 .prd-mx__punto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }

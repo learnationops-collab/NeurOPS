@@ -3,7 +3,8 @@
 Arma formulario → compra (venta nueva en `sales` o `financial_sales` dentro de VENTANA días de su primera
 agenda), ajusta una logística penalizada (L2, λ por validación cruzada) y propone los puntos enteros: el
 efecto de cada respuesta centrado en el lead promedio, a escala -3..+3. Después compara la segmentación
-cargada en el formulario con la propuesta. Los puntos se cargan a mano en scripts/segmentos_formulario.py.
+cargada en el formulario con la propuesta. Los puntos son el `puntosSeg` de cada
+opción del formulario: se guardan con `guardar_doc(..., parcial=True)`, sin tocar las reglas.
 
 Uso (en el servidor):
   python scripts/ajuste_segmentos.py                       # leads desde el 01/06/2026

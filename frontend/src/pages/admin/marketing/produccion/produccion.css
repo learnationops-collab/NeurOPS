@@ -70,7 +70,7 @@ button.prd-total.prd-total:hover { background: color-mix(in srgb, var(--c) 16%, 
 .prd-casilla.prd-casilla { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; padding: 0; border-radius: 6px; border: 1.5px solid var(--prd-borde); background: none; color: transparent; cursor: pointer; }
 .prd-casilla.prd-casilla[aria-checked="mixed"] { border-color: var(--prd-acento); color: var(--prd-acento); background: color-mix(in srgb, var(--prd-acento) 22%, transparent); }
 .prd-casilla.prd-casilla[aria-checked="true"] { background: var(--prd-acento); border-color: var(--prd-acento); color: var(--prd-sobre); }
-.prd-casilla:disabled, .prd-casilla.is-hueca { visibility: hidden; }
+.prd-casilla:disabled { visibility: hidden; }
 
 /* La tabla. La manija y la casilla viven en un margen por fuera, así el título, el nombre y el pie arrancan en la misma x. */
 .prd-tabla { border: 1px solid var(--prd-suave); border-radius: 16px; background: var(--prd-m1); }

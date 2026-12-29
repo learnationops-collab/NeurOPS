@@ -7,8 +7,7 @@ producción, ver `client_dedup_service` y `BookingService.find_or_create_client`
 Un dato nuevo entra siempre como secundario: el principal es el primero que se registró y solo lo
 cambia alguien del equipo (`hacer_principal`). `uso` se llena solo por excepción; sin él vale el
 principal (`dato`).
-Mientras `person_identities` no esté cargada (scripts/backfill_person_identities.py) busca también en
-las columnas de `people`, así no se crean duplicados en el medio.
+Busca también en las columnas de `people`, por si un dato no está en `person_identities`: así no se crean duplicados en el medio.
 """
 import logging
 from datetime import datetime

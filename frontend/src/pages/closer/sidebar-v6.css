@@ -32,18 +32,7 @@
   --cv-text:var(--cl-texto,#fff);--cv-muted:var(--cl-gris,rgba(255,255,255,.62));--cv-faint:var(--cl-tenue,rgba(255,255,255,.42))}
 
 /* Ahora: el siguiente lead, con su aura (la única pieza con fondo propio del riel). */
-.ws-area .ws-side .tsp-v6{padding:16px;border-radius:16px;gap:10px;margin-bottom:8px}
-.ws-area .ws-side .tsp-top-v6{gap:8px;min-height:20px}
-.ws-area .ws-side .tsp-lbl-v6{display:none}
-.ws-area .ws-side .tsp-top-v6 .flex-1{display:none}
-.ws-area .ws-side .tsp-badge-v6{font-size:10px;padding:3px 8px;letter-spacing:.06em}
-.ws-area .ws-side .tsp-name-v6{font-size:19px;line-height:1.15;letter-spacing:-.015em;white-space:normal;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
-.ws-area .ws-side .tsp-sub-v6{display:none}
-.ws-area .ws-side .tsp-cta-v6{height:38px;min-height:0;padding:0 14px;font-size:11px;letter-spacing:.12em;border-radius:99px;margin-top:2px}
-.ws-area .ws-side .tsp-done-v6 .tsp-name-v6{font-size:16px}
 .ws-area > .ws-side > *{flex-shrink:0}
-.rail-chips{display:flex;flex-wrap:wrap;gap:4px;position:relative}
 
 /* Secciones: separadas por aire y una línea, no por cajas. Más aire arriba del título que abajo. */
 .rail-sec{padding:16px 4px 14px;border-top:1px solid rgba(var(--cl-tinta,255,255,255),.07)}
@@ -65,7 +54,7 @@
   border-radius:10px;font-size:13px;color:rgba(var(--cl-tinta,255,255,255),.86);transition:background .2s,color .2s}
 .rail-hoy button:hover{background:rgba(var(--cl-tinta,255,255,255),.06)}
 .rail-hoy button[aria-current]{background:color-mix(in srgb,var(--cl-magenta,#FF3FA4) 12%,transparent);color:var(--cl-texto,#fff)}
-.rail-hoy button:focus-visible,.rail-prox button:focus-visible{outline:2px solid var(--cl-magenta,#FF3FA4);outline-offset:-2px}
+.rail-hoy button:focus-visible{outline:2px solid var(--cl-magenta,#FF3FA4);outline-offset:-2px}
 .rail-hoy svg{width:16px;height:16px;flex:none;color:var(--cv-muted)}
 .rail-hoy button[aria-current] svg{color:var(--cl-magenta-light,#FF6AD5)}
 .rail-hoy span{flex:1}
@@ -79,18 +68,6 @@
   color:var(--cl-warning,#D9A441);background:color-mix(in srgb,var(--cl-warning,#D9A441) 12%,transparent)}
 .rail-logros span + span{color:var(--cl-lila,#7D8BFF);background:color-mix(in srgb,var(--cl-lila,#7D8BFF) 12%,transparent)}
 .rail-logros svg{width:13px;height:13px}
-
-/* Próximas llamadas: una línea de tiempo; el punto lleva el color de la etapa. */
-.rail-prox{list-style:none;margin:0;padding:0 0 0 6px;position:relative}
-.rail-prox::before{content:"";position:absolute;left:9px;top:12px;bottom:12px;width:1px;background:rgba(var(--cl-tinta,255,255,255),.1)}
-.rail-prox li{position:relative}
-.rail-prox li::before{content:"";position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:99px;background:var(--c);box-shadow:0 0 0 3px var(--cl-fondo,#0a0e2a)}
-.rail-prox button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:8px;
-  padding:7px 8px 7px 18px;border-radius:10px;transition:background .2s}
-.rail-prox button:hover{background:rgba(var(--cl-tinta,255,255,255),.05)}
-.rail-prox time{grid-row:span 2;font-size:12.5px;font-weight:700;color:var(--cl-texto,#fff);font-variant-numeric:tabular-nums;padding-top:1px}
-.rail-prox__n{font-size:13px;color:rgba(var(--cl-tinta,255,255,255),.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rail-prox small{font-size:11px;color:var(--cv-faint)}
 
 /* Cerrar el riel (Mario, 07/12/2026): arriba a la derecha; cerrado, un botón fijo lo vuelve a abrir. */
 .ws-side-cab{display:flex;justify-content:flex-end;margin:-6px -6px 2px}

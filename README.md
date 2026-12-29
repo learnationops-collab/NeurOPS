@@ -106,27 +106,17 @@ flask db migrate -m "Initial migration"
 flask db upgrade
 ```
 
-### 7. Sincronización de Datos (Producción -> Local / Staging)
+### 7. Sincronización de Datos (Producción -> Staging)
 
-Para importar los datos actualizados desde Producción hacia tu base de datos local o de pruebas (asegúrate de tener el entorno virtual activo):
+Copia los datos de Producción a la base de pruebas de Railway. Requiere `DATABASE_STAGING`:
 
 ```bash
-# 1. Sincronizar a base de datos local (SQLite):
-python scripts/actualizar_db.py
-
-# 2. Sincronizar a base de datos de Testing/Staging en Railway:
-# Requiere configurar DATABASE_STAGING en tu archivo .env
 python scripts/actualizar_db.py --target staging
 ```
 
-### 8. Crear Usuario Administrador
+### 8. Crear usuarios
 
-Hemos incluido un script para facilitar esto. Ejecuta en la raíz:
-
-```bash
-python scripts/create_admin.py
-```
-Sigue las instrucciones en pantalla.
+Las cuentas se crean desde la aplicación, en Equipo, con una cuenta de operador.
 
 ### 9. Ejecutar el Entorno de Desarrollo
 
@@ -196,7 +186,7 @@ python -m pytest --cov=app/services --cov-report=term-missing:skip-covered
     *   `package.json`: Dependencias de Node
 *   `migrations/`: Archivos de control de versiones de BD (Alembic)
 *   `instance/`: Base de datos local (SQLite `local.db`)
-*   `scripts/`: Scripts de utilidad.
+*   `scripts/`: Scripts que se vuelven a correr, siempre en el servidor (validar datos, segmentos, talleres, copia a staging). Los de una sola vez se borran después de usarlos: quedan en el historial de git.
 
 ## Arquitectura y Despliegue
 

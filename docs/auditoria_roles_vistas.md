@@ -170,3 +170,12 @@ Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las
 | `/unattributed-leads` | Conflictos, tipo «Sin anuncio». Con la regla actual de Marketing quedaba 1 venta por resolver, no 12 |
 
 `/admin/workshops` se mantiene. Las menciones a estas cuatro en las secciones anteriores cuentan cómo estaba antes.
+
+## 14. Etapa 5: scripts y estilos sin uso (29/12/2026)
+
+- **Scripts:** de 39 quedan 13. Se borraron los que se corrieron una sola vez (cargas iniciales, fusiones de personas, vínculos con la Academia, reglas de reparto ya aplicadas). Varios eran un riesgo: volver a correr `segmentacion_alfa.py` o `segmentos_formulario.py` pisaba las reglas de reparto vigentes. Todos siguen en el historial de git.
+- **Quedan:** validar datos (3), segmentos (`ajuste_segmentos`, `backfill_segmentos`), origen de ventas (`backfill_origenes`), talleres (`resync_workshop_events`), flujos de inactividad, personas repetidas (`fusionar_personas` y su índice), copia a staging (`actualizar_db`, `normalizar_closers`) y la auditoría de contraseñas.
+- **Backend:** salen las funciones que solo usaban esos scripts (agrupar pagos viejos en ventas y marcar asistencias por venta).
+- **Estilos:** 709 clases que ningún archivo nombra, en 38 hojas (unas 2.800 líneas). Las más cargadas eran `index.css` (1.000), `workshop-intel.css` (500) y `thalamus.css` (240).
+- **Cómo se comprobó:** una clase se borra solo si no aparece en el frontend ni en el backend y no se puede armar juntando pedazos (`base--${estado}`). Las 260 dudosas quedaron.
+- **No se tocó:** `temas/tailwind.css`, `standard.css` y `learnation-ds.css`: son catálogos, tienen variantes listas para usar aunque hoy nadie las pida.

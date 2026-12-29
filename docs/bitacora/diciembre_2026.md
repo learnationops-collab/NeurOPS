@@ -2118,3 +2118,8 @@
 ### 29/12/2026 · Una venta paga cierra su plan de cuotas (ADR-W703)
 - Cuando la venta no debe nada, las cuotas que quedaban pendientes se cierran solas: al declarar una venta, cargar o corregir un pago, o cambiar el total acordado ([cierre_plan_service.py](../../app/services/cierre_plan_service.py)). Queda anotado en la bitácora del lead.
 - Antes seguían pendientes: el alumno figuraba con deuda y la Academia le mandaba avisos de cobro. Corregidas las ventas 557 y 1051.
+
+### 29/12/2026 · Scripts y estilos sin uso
+- Se borraron 26 scripts que se corrieron una sola vez, con sus pruebas y las funciones que solo usaban ellos; quedan 13 ([scripts](../../scripts), [auditoría §14](../auditoria_roles_vistas.md)).
+- Salen 709 clases de estilo que ningún archivo usa, en 38 hojas (unas 2.800 líneas). Ninguna pantalla cambia ([index.css](../../frontend/src/index.css), [workshop-intel.css](../../frontend/src/pages/admin/workshop/workshop-intel.css)).
+- El README ya no manda a correr un script que no existía ni a copiar producción a una base local ([README.md](../../README.md)).

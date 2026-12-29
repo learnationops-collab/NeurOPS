@@ -9,7 +9,6 @@ import { fmt } from '../Shared';
 import { MODOS_CUMPLE, criteriosDe, modoCumple } from '../filtroFacetas';
 import { DEF_AGENDAS } from './useFiltroAnalizar';
 import { armarPrompt, motivosDe } from './motivosPrompt';
-import './filtroAnalizar.css';
 
 /**
  * Copia texto al portapapeles. Si el navegador niega la API moderna (un navegador embebido, una página sin

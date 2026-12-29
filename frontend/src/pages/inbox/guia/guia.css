@@ -1,24 +1,9 @@
 /* La Guía del setting (ADR-W197): lista de etapas, editor de pasos con opciones A/B y la vista previa del «/». */
 .thalamus.inbox .gu{display:grid;gap:var(--s3)}
-.thalamus.inbox .gu-barra{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-.thalamus.inbox .gu-pend{margin-left:auto;display:flex;align-items:center;gap:var(--s2);padding:6px 6px 6px 14px;border-radius:999px;
-  background:var(--warning-surface);border:1px solid var(--warning-border);font-size:12px}
-.thalamus.inbox .gu-ayuda{margin:0;font-size:12px;color:var(--text-muted);background:var(--bg-item);border-radius:12px;padding:8px 12px}
-.thalamus.inbox .gu-ayuda b{color:var(--text-on-surface)}
-.thalamus.inbox .gu-cuerpo{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:var(--s3);align-items:start}
 .thalamus.inbox .gu-esqueleto{min-height:420px}
 
 /* Lista de etapas */
 .thalamus.inbox .gu-lista{display:grid;gap:var(--s3);position:sticky;top:var(--s3)}
-.thalamus.inbox .gu-grupo{display:grid;gap:2px}
-.thalamus.inbox .gu-grupo .t-rotulo{padding:0 8px 2px}
-.thalamus.inbox .gu-et{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:10px;
-  border:0;background:transparent;color:var(--text-on-surface);text-align:left;font-size:13px;font-weight:600;cursor:pointer}
-.thalamus.inbox .gu-et:hover{background:var(--bg-item)}
-.thalamus.inbox .gu-et--on{background:color-mix(in srgb,var(--c) 13%,transparent)}
-.thalamus.inbox .gu-et-n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;
-  background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
-.thalamus.inbox .gu-sucio{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warning);margin-left:6px;vertical-align:middle}
 
 /* Editor */
 .thalamus.inbox .gu-editor{display:grid;gap:var(--s3)}
@@ -54,7 +39,6 @@
 .thalamus.inbox .gu-item > :first-child{flex:1}
 
 /* Vista previa */
-.thalamus.inbox .gu-previa{display:grid;gap:var(--s2);position:sticky;top:var(--s3)}
 .thalamus.inbox .gu-menu{border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
 .thalamus.inbox .gu-menu-fila{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:12px;border-top:1px solid var(--border-subtle)}
 .thalamus.inbox .gu-menu-fila:first-child{border-top:0}
@@ -79,6 +63,4 @@
 .gu-prop{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle)}
 .gu-prop p{margin:0}
 .gu-prop-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-
-@media (max-width:1180px){.thalamus.inbox .gu-cuerpo{grid-template-columns:200px minmax(0,1fr)}.thalamus.inbox .gu-previa{grid-column:1/-1;position:static}}
-@media (max-width:760px){.thalamus.inbox .gu-cuerpo{grid-template-columns:1fr}.thalamus.inbox .gu-lista{position:static}}
+@media (max-width:760px){.thalamus.inbox .gu-lista{position:static}}

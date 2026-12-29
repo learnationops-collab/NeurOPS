@@ -1,7 +1,6 @@
 """Backfill del segmento A/B/C/D en clientes y agendas (docs/plan_segmentos_triage.md §8.3).
 
-Usa los puntos y cortes vigentes del formulario «Sesión de Aceleración» (correr antes
-scripts/segmentos_formulario.py --apply). Fuentes, en orden:
+Usa los puntos y cortes vigentes del formulario «Sesión de Aceleración». Fuentes, en orden:
   1. Agendas de Thalamus: su propio `agenda_payload` (opción por opción).
   2. Clientes: su último formulario de Thalamus (`formulario_payload`) o, si no tiene, el formulario
      viejo de Calendly/n8n (`form_data`, por texto: ver EQUIVALENCIAS).
@@ -78,7 +77,7 @@ def main(apply=False, force=False, desde=None):
         fila = db.session.get(SchedFormulario, FORM_ID)
         form = normal_form(FORM_ID, fila.datos if fila else {})
         if not form.get('segmento'):
-            raise SystemExit('El formulario no tiene la segmentación activa: correr antes scripts/segmentos_formulario.py --apply')
+            raise SystemExit('El formulario no tiene la segmentación activa')
 
         conteo = Counter()
         for c in Client.query.filter((Client.formulario_payload.isnot(None)) | (Client.form_data.isnot(None))).all():

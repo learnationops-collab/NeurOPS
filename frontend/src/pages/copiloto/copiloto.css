@@ -31,8 +31,6 @@
 .thalamus .learnito .cp-md th{font-weight:700;color:var(--text-muted)}
 .thalamus .learnito .cp-siguientes-fila{list-style:none;align-self:flex-start;max-width:85%}
 .thalamus .learnito .cp-siguientes{display:flex;flex-wrap:wrap;gap:6px}
-.thalamus .learnito .cp-calificar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--text-muted)}
-.thalamus .learnito .cp-calificar>span{margin-right:4px}
 
 .thalamus .learnito .cp-redactor{display:grid;gap:8px}
 .thalamus .learnito .cp-redactor .ui-textarea{max-height:30dvh;overflow-y:auto}
@@ -129,9 +127,6 @@
 .thalamus .lt-item.is-actual .lt-titulo{font-weight:600}
 .thalamus .lt-fecha{flex:none;font-size:10.5px;color:var(--text-muted)}
 .thalamus .lt-pin{position:absolute;left:-2px;top:-2px;color:var(--brand-secondary);transform:rotate(30deg)}
-.thalamus .lt-acciones{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:none;gap:2px;padding-left:12px;
-  background:linear-gradient(90deg,transparent,var(--ui-panel-bg, #12153a) 12px)}
-.thalamus .lt-item:hover .lt-acciones,.thalamus .lt-item:focus-within .lt-acciones{display:flex}
 .thalamus .lt-ico{width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--text-muted);cursor:pointer}
 .thalamus .lt-ico:hover{color:var(--text-main);background:color-mix(in srgb,var(--text-main) 10%,transparent)}
 .thalamus .lt-item--edita{gap:4px;padding:3px 4px;background:color-mix(in srgb,var(--text-main) 6%,transparent)}

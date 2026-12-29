@@ -24,13 +24,8 @@
 /* En la tabla de un grupo las celdas llenan su columna y su fila, así el color forma un mapa parejo. */
 .dc-shell .sg-celda--llena{justify-self:stretch;align-self:stretch;margin:-5px -3px;padding:6px 10px;justify-content:center}
 .dc-shell .sg-ocultos{margin:var(--s2) 0 0}
-.dc-shell .sg-celda > .td-cc-cifra{width:auto;flex:none;text-align:left}
 .dc-shell .sg-pct{color:var(--text-muted)}
-.dc-shell .sg-pct .td-cc{color:inherit;font-weight:700}
-.dc-shell .sg-pct--bien .td-cc{color:var(--success)}
-.dc-shell .sg-pct--mal .td-cc{color:var(--error)}
 /* El panel del dashboard comercial (SegmentosPanel): cuatro cifras en vez de ocho. */
-.dc-shell .sp-fila{grid-template-columns:minmax(130px,1.2fr) repeat(4,minmax(96px,1fr));min-width:560px}
 .dc-shell .sg-filtro{margin-bottom:var(--s3)}
 /* La fuente y el filtro de segmento en UNA fila (compacto; en angosto el filtro baja). */
 /* Filtro arriba, lo filtrado debajo: la barra deja aire (--s5, el mismo de `.mk-vista`) antes de las tarjetas. Dentro de un
@@ -62,7 +57,6 @@
 .dc-shell .sg-quitar:hover{background:var(--bg-element-hover);color:var(--text-on-surface)}
 /* Encabezado de columna que ordena el cruce. */
 .dc-shell .sg-plano{display:flex;flex-direction:column;gap:var(--s4)}
-.dc-shell .sg-grupo{display:flex;flex-direction:column;gap:var(--s2)}
 .dc-shell .sg-orden{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .dc-shell .sg-orden:hover{color:var(--text-primary)}
 /* Los bloques en desplegables (`bloquesSegmentos.jsx`): lo que se lee con el bloque cerrado, y las tablas y ajustes de adentro, más bajos. */

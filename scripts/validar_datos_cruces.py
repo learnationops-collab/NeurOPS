@@ -318,7 +318,7 @@ def cruce_f(inf, d, h):
                 dup.append((k, x, y))
                 break
     inf.cuenta(g, 'Personas con dos agendas vigentes a menos de 12 h (cuentan doble en Revisar)', len(dup), periodo=per,
-               nota='Misma ventana que `scripts/reporte_agendas_duplicadas.py`; son candidatas a duplicadas que `vigentes()` no descarta (distinto horario o closer).',
+               nota='Son candidatas a duplicadas que `vigentes()` no descarta (distinto horario o closer).',
                ejemplos=[f"{x['cliente']}: #{x['id']} {x['fecha']} / #{y['id']} {y['fecha']}" for _, x, y in dup[:8]])
     mismo_dia = defaultdict(list)
     for a in Appointment.query.filter(Appointment.start_time >= datetime.combine(d, time.min), Appointment.start_time <= datetime.combine(h, time.max)):

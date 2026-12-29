@@ -30,7 +30,6 @@
 }
 
 /* ---------- Las tres tarjetas de arriba ---------- */
-.clarity-v6 .tsp-v6,
 .clarity-v6 .tud-v6 {
   border-radius: 28px;
   border: 1px solid var(--cl-border);
@@ -41,82 +40,11 @@
 
 /* «Tu siguiente paso» es la tarjeta foco: el velo azul arriba a la izquierda, magenta abajo a
    la derecha, y encima el aura (manchas de color difusas que se mueven despacio). */
-.clarity-v6 .tsp-v6,
-.clarity-v6 .tsp-v6.tsp-done-v6 {
-  isolation: isolate;
-  background:
-    radial-gradient(120% 130% at 8% 0%, color-mix(in srgb, var(--cl-primary) 42%, transparent), transparent 62%),
-    radial-gradient(80% 110% at 96% 100%, color-mix(in srgb, var(--cl-magenta) 16%, transparent), transparent 64%),
-    var(--cl-element);
-  border-color: var(--cl-border);
-  border-top-color: var(--cl-sheen);
-}
-.clarity-v6 .tsp-v6::before,
-.clarity-v6 .tsp-v6::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 46%;
-  aspect-ratio: 1;
-  height: auto;
-  border-radius: 50%;
-  filter: blur(42px);
-  mix-blend-mode: screen;
-  opacity: .45;
-  pointer-events: none;
-}
-.clarity-v6 .tsp-v6::before {
-  background: var(--cl-magenta);
-  left: -8%;
-  top: -30%;
-  right: auto;
-  animation: clv6-aura-1 17s ease-in-out infinite;
-}
-.clarity-v6 .tsp-v6::after {
-  background: var(--cl-success);
-  left: 58%;
-  top: 30%;
-  right: auto;
-  animation: clv6-aura-2 21s ease-in-out infinite;
-}
-.clarity-v6 .tsp-v6:hover {
-  border-color: color-mix(in srgb, var(--cl-magenta) 45%, transparent);
-}
-.clarity-v6 .tsp-v6.tsp-done-v6:hover {
-  border-color: var(--cl-border);
-}
 
-.clarity-v6 .tsp-lbl-v6,
 .clarity-v6 .tud-lbl-v6 {
   font-size: 10px;
   letter-spacing: .2em;
   color: var(--cl-muted-40);
-}
-.clarity-v6 .tsp-dot-v6 {
-  background: var(--cl-magenta);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cl-magenta) 18%, transparent);
-}
-.clarity-v6 .tsp-dot-v6.ok {
-  background: var(--cl-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cl-success) 18%, transparent);
-}
-.clarity-v6 .tsp-name-v6 {
-  font-size: clamp(22px, 2.2vw, 28px);
-  letter-spacing: -.025em;
-  text-wrap: balance;
-}
-.clarity-v6 .tsp-sub-v6 { color: var(--cl-muted); }
-
-/* El botón grande es el CTA magenta de Clarity (el «Flow» de Momentum), no el gradiente azul. */
-.clarity-v6 .tsp-cta-v6 {
-  background: var(--cl-magenta);
-  color: var(--cl-ink);
-  box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--cl-magenta) 35%, transparent);
-  letter-spacing: .16em;
-}
-.clarity-v6 .tsp-cta-v6:hover {
-  background: var(--cl-magenta-light);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--cl-magenta) 16%, transparent), 0 12px 22px -4px color-mix(in srgb, var(--cl-magenta) 45%, transparent);
 }
 
 /* Cifras blancas, como el 128 de Clarity; el color queda en la barra. */
@@ -126,39 +54,11 @@
   font-size: 38px;
   letter-spacing: -.035em;
 }
-.clarity-v6 .tud-sub-v6 { color: var(--cl-muted-40); }
 .clarity-v6 .tud-foot-v6 { color: var(--cl-muted); }
 /* La métrica por tipo de llamada (1ª, 2ª, Momentum), debajo del pie. */
-.clarity-v6 .tud-partes-v6 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--cl-border-subtle);
-  font-size: 11px;
-  color: var(--cl-muted);
-}
-.clarity-v6 .tud-parte-v6 b { font-weight: 700; color: var(--cl-texto, #fff); }
-.clarity-v6 .tud-parte-v6[data-tipo="segunda"] b { color: var(--cl-info); }
-.clarity-v6 .tud-parte-v6[data-tipo="momentum"] b { color: var(--cl-lila); }
-.clarity-v6 .tud-xp-v6 {
-  color: var(--cl-warning);
-  background: color-mix(in srgb, var(--cl-warning) 12%, transparent);
-  border-color: color-mix(in srgb, var(--cl-warning) 30%, transparent);
-}
 .clarity-v6 .com-ic-v6 {
   background: color-mix(in srgb, var(--cl-success) 14%, transparent);
   color: var(--cl-success);
-}
-.clarity-v6 .pbarw-v6 {
-  height: 8px;
-  background: var(--cl-hundido);
-  border-color: var(--cl-border-subtle);
-}
-.clarity-v6 .pbarw-v6 i {
-  background: linear-gradient(90deg, var(--cl-magenta), var(--cl-magenta-light));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--cl-magenta) 50%, transparent);
 }
 
 /* ---------- Tablero ---------- */
@@ -273,12 +173,9 @@
   background: color-mix(in srgb, var(--u) 12%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--u) 22%, transparent);
 }
-.clarity-v6 .kcard-v6 .when-v6 .wd-v6 { background: var(--u); }
 .clarity-v6 .kcard-v6 .when-v6.soon-v6 { --u: var(--cl-magenta); }
 .clarity-v6 .kcard-v6 .when-v6.now-v6 { --u: var(--cl-warning); }
 .clarity-v6 .kcard-v6 .when-v6.late-v6 { --u: #E85C4A; }
-.clarity-v6 .kcard-v6 .when-v6.soon-v6 .wd-v6,
-.clarity-v6 .kcard-v6 .when-v6.now-v6 .wd-v6 { animation: clv6-latido 1.6s ease-out infinite; }
 
 /* Teléfono bajo el nombre, con un botón chico para copiarlo (en vez del @ de Instagram). */
 .clarity-v6 .kc-tel { display: flex; align-items: center; gap: 4px; margin-top: 2px; min-width: 0; }
@@ -456,19 +353,12 @@
   40% { transform: translate(-70%, 24%) scale(.82); opacity: .65; }
   75% { transform: translate(52%, -18%) scale(1.28); opacity: .5; }
 }
-@keyframes clv6-latido {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u) 70%, transparent); }
-  100% { box-shadow: 0 0 0 7px transparent; }
-}
 @keyframes clv6-trazo { to { stroke-dashoffset: 0; } }
 @keyframes clv6-riel { from { transform: scaleX(0); } }
 @keyframes clv6-cifra { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) {
-  .clarity-v6 .tsp-v6::before,
-  .clarity-v6 .tsp-v6::after,
   .clarity-v6 .kc-dato,
-  .clarity-v6 .kc-riel i,
-  .clarity-v6 .kcard-v6 .when-v6 .wd-v6 { animation: none; }
+  .clarity-v6 .kc-riel i { animation: none; }
   .clarity-v6 .kc-check circle,
   .clarity-v6 .kc-check path { animation: none; stroke-dashoffset: 0; }
   .clarity-v6 .kcard-v6:hover::before,

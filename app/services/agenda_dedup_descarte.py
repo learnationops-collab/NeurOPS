@@ -123,7 +123,7 @@ def _heredar_persona(conservada, duplicada, snapshot):
     """La persona de las dos agendas (Etapa 2c). Si solo la repetida la tiene, la conservada se queda
     con ella (se deshace con `restaurar`). Si tienen dos personas distintas, esas personas son la misma
     y hay que fusionarlas: no se hace acá, porque fusionar no se deshace y descartar sí. Queda anotado
-    en el descarte (`personas_a_fusionar`) y en el log, para `fusionar_lista`."""
+    en el descarte (`personas_a_fusionar`) y en el log, para `scripts/fusionar_personas.py`."""
     if duplicada.person_uuid and not conservada.person_uuid:
         conservada.person_uuid = duplicada.person_uuid
         snapshot['persona_heredada'] = duplicada.person_uuid

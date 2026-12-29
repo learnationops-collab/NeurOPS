@@ -11,8 +11,7 @@ Los mensajes al grupo los avisa la campanita a su hora y el broadcast sale solo 
 Las tareas viven en un solo proyecto («Workshops · rituales»). Cada una lleva en la primera línea
 de su descripción una marca `[work-ws:<id del taller>:<clave>]`: así se reconocen sin guardar nada
 en la base de Work. Las horas de Leadership son de reloj (sin zona); se calculan en `LEADERSHIP_TZ`
-(por defecto America/Caracas, donde trabaja Kerwin). Los avisos de 30 y 5 minutos los lanza
-`scripts/avisos_leadership.ps1` en la PC de Kerwin, leyendo estas mismas tareas.
+(por defecto America/Caracas).
 
 Conexión y variables: ver `leadership_client`. Sin configurar, todo es un no-op.
 """

@@ -106,11 +106,10 @@
 .dc-shell .wp-select:focus { border-color: var(--border-control); }
 .dc-shell .wp-select option { background: var(--bg-flotante); color: var(--text-on-surface); }
 .dc-shell .wp-select--sm { width: auto; max-width: 150px; height: 30px; padding: 0 8px; font-size: 12px; flex-shrink: 0; }
-.dc-shell .wp-campos-2, .dc-shell .wp-campos-3 { display: grid; gap: var(--s3); }
+.dc-shell .wp-campos-2 { display: grid; gap: var(--s3); }
 .dc-shell .wp-campos-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dc-shell .wp-campos-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 560px) {
-    .dc-shell .wp-campos-2, .dc-shell .wp-campos-3 { grid-template-columns: minmax(0, 1fr); }
+    .dc-shell .wp-campos-2 { grid-template-columns: minmax(0, 1fr); }
 }
 .dc-shell .wp-puntajes { display: grid; gap: var(--s3); grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0; padding: 0; border: 0; min-width: 0; }

@@ -71,8 +71,6 @@
 /* ---- Mi cartera sin recuadro: las pestañas arriba con el alcance, y una sola barra de controles. ---- */
 .dc-shell .panel.panel--plano{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none}
 .dc-shell .panel.panel--plano::before,.dc-shell .panel.panel--plano::after{content:none}
-.dc-shell .rev-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
-.dc-shell .rev-cab .barra-der{margin-left:auto}
 .dc-shell .rev-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
 .dc-shell .rev-barra .rev-fin{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .dc-shell .menu-rot{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;

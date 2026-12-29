@@ -29,39 +29,11 @@
 .dc-shell #p-cash .pc-dias i:hover { filter: brightness(1.35); }
 .dc-shell #p-cash .pc-prom { padding: 18px; gap: 8px; align-content: start; }
 
-/* ---------- Embudo: el nombre y su número en una línea, las filas reparten el alto ---------- */
-.dc-shell .dc-funnel--barras { display: flex; flex-direction: column; }
-.dc-shell .dc-funnel--barras .dc-funnel-paso { flex: 1 1 0; display: grid; align-content: center; max-height: 92px; }
-.dc-shell .dc-funnel--barras .dc-funnel-row { grid-template-columns: 168px 1fr 64px; gap: 14px; padding: 5px 0; }
-.dc-shell .dc-funnel--barras .dc-funnel-cab { row-gap: 5px; }
-.dc-shell .dc-funnel--barras .dc-funnel-label { white-space: nowrap; letter-spacing: .1em; }
-.dc-shell .dc-funnel--barras .dc-funnel-cab { flex-wrap: nowrap; }
-.dc-shell .dc-funnel--barras .dc-funnel-cab:has(.dc-funnel-chip) { flex-wrap: wrap; }
-.dc-shell .dc-funnel--barras .dc-funnel-bar { height: 46px; border-radius: 14px; }
-.dc-shell .dc-funnel--barras .dc-funnel-parte { border-radius: 11px; transition: filter .2s, transform .2s; }
-.dc-shell .dc-funnel--barras button.dc-funnel-parte:hover { transform: translateY(-1px); }
-.dc-shell .dc-funnel--barras .dc-mix { margin-bottom: var(--s4, 18px); }
-@media (max-width: 560px) {
-    .dc-shell .dc-funnel--barras .dc-funnel-row { grid-template-columns: 104px 1fr 56px; gap: 8px; }
-    .dc-shell .dc-funnel--barras .dc-funnel-label { white-space: normal; }
-    .dc-shell .dc-funnel--barras .dc-funnel-cab { flex-wrap: wrap; }
-    .dc-shell .dc-funnel--barras .dc-funnel-bar { height: 40px; }
-}
-
 /* ---------- Cierre: títulos en una línea, anillos a la misma altura, filas de una línea ---------- */
-.dc-shell .cc-lectura { align-content: start; }
 .dc-shell .cc-titulo { white-space: nowrap; letter-spacing: .12em; }
-.dc-shell .cc-lectura-cab { min-height: 20px; }
-.dc-shell .cc-tasa { grid-template-columns: minmax(0, 1fr) auto minmax(52px, auto); column-gap: 10px; min-height: 26px; }
-.dc-shell .cc-tasa > span[role="cell"]:last-child { grid-column: auto; justify-self: end; padding-left: 0; }
-.dc-shell .cc-tabla { gap: 4px; }
-.dc-shell .cc-canales { gap: 12px; padding-top: 16px; }
-.dc-shell .cc-canal-riel { height: 12px; }
-.dc-shell .cc-celda { gap: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
     .dc-shell .vista > .grid > *, .dc-shell .vista > .grid-2 > *, .dc-shell .vista > .panel { animation: none; }
-    .dc-shell .dc-funnel--barras .dc-funnel-parte { transition: none; }
 }
 
 /* ================= Segunda ronda (06/12/2026): más aire, aura más viva, gráficos que se explican ================= */
@@ -74,10 +46,6 @@
 .dc-shell .vista .kpi { padding: 26px; gap: 16px; }
 .dc-shell .vista .kpi-cifra { gap: 10px; }
 .dc-shell .cc { gap: 28px; }
-.dc-shell .cc-conteos { gap: 16px; }
-.dc-shell .cc-conteo { padding: 18px 20px; }
-.dc-shell .cc-lecturas { gap: 16px; }
-.dc-shell .cc-lectura { padding: 22px 20px; gap: 18px; }
 .dc-shell #p-cash .pc-hero { padding: 26px; gap: 22px; }
 .dc-shell #p-cash .pc-prom { padding: 24px; gap: 10px; }
 .dc-shell #p-cash .pc-proms { gap: 16px; margin-top: 16px; }
@@ -106,45 +74,11 @@
 .dc-shell .kpi-cuenta-riel i { display: block; height: 100%; width: var(--w); border-radius: 999px; transform-origin: left; animation: dpCrece 1s .35s both cubic-bezier(.2, .8, .2, 1); }
 @keyframes dpCrece { from { transform: scaleX(0); } to { transform: none; } }
 
-/* ---------- Camino: cuatro pasos unidos por su tasa ---------- */
-.dc-shell .cc-camino { border: 0; border-radius: 0; background: none; gap: 12px; overflow: visible; }
-.dc-shell .cc-camino .cc-paso { position: relative; padding: 18px 18px 16px; gap: 10px; border: 1px solid var(--border-subtle); border-radius: 18px;
-    background: color-mix(in srgb, var(--text-on-surface) 4%, transparent); }
-.dc-shell .cc-camino .cc-paso + .cc-paso { border-left: 1px solid var(--border-subtle); }
-.dc-shell .cc-camino .cc-paso-n { font-size: 30px; letter-spacing: -.03em; }
-.dc-shell .cc-paso-salto { position: absolute; top: 14px; right: 12px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 9px 2px 5px;
-    border-radius: 999px; font-size: 12px; font-weight: 900; color: var(--text-on-surface);
-    background: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
-.dc-shell .cc-paso--venta .cc-paso-salto { color: var(--cc-v); background: color-mix(in srgb, var(--cc-v) 18%, transparent); }
-.dc-shell .cc-camino .cc-paso .vsp-d { justify-self: start; }
-
 /* ---------- Canales: una tarjeta por canal ---------- */
-.dc-shell .cc-canales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; padding-top: 28px; }
-.dc-shell .cc-canales .cc-canal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; padding: 22px 20px; border-radius: 18px;
-    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
-    background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%); }
-.dc-shell .cc-canal-cifra { display: flex; align-items: center; gap: 10px; }
-.dc-shell .cc-canales .cc-canal-pct { font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -.03em; text-align: left; color: var(--c); }
-.dc-shell .cc-canales .cc-canal-riel { display: flex; height: 12px; }
-.dc-shell .cc-canal-cuenta { font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--text-on-surface) 72%, transparent); }
-.dc-shell .cc-canal-cuenta b { font-weight: 900; color: var(--text-on-surface); }
-.dc-shell .cc-canal-extras { display: flex; flex-wrap: wrap; gap: 6px; }
-.dc-shell .cc-canal-extra { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--text-muted);
-    background: color-mix(in srgb, var(--text-on-surface) 7%, transparent); }
-.dc-shell .cc-canal-extra b { font-weight: 900; color: var(--text-on-surface); }
-.dc-shell .cc-canal-extra.cc-canal-con b { color: var(--cc-s); }
 
 @media (prefers-reduced-motion: reduce) { .dc-shell .kpi-cuenta-riel i { animation: none; } }
 
 /* Ajustes de la segunda ronda: el salto al lado del número, filas de tasa con aire y los días apoyados abajo. */
-.dc-shell .cc-camino .cc-paso { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
-.dc-shell .cc-camino .cc-paso > * { grid-column: 1 / -1; }
-.dc-shell .cc-camino .cc-paso > .cc-paso-n { grid-column: 1; }
-.dc-shell .cc-camino .cc-paso > .cc-paso-salto { grid-column: 2; position: static; justify-self: start; }
-.dc-shell .cc-lectura { padding: 22px 16px; }
-.dc-shell .cc-tasa { column-gap: 8px; }
-.dc-shell .cc-tasa-rot { gap: 6px; font-size: 11px; }
-.dc-shell .cc-tasa-n { font-size: 14px; }
 .dc-shell #p-cash .pc-dias { max-height: 340px; align-self: end; height: 100%; }
 
 /* ================= Tercera ronda (06/12/2026): márgenes a los lados, todo un punto más chico y menos recuadros ================= */
@@ -165,39 +99,17 @@
 .dc-shell .vista .kpi-cuenta { font-size: 11px; gap: 7px; }
 .dc-shell .vista .kpi-cuenta-riel { height: 4px; max-width: 180px; }
 .dc-shell .vista .kpi-sub { font-size: 11px; }
-.dc-shell .dc-funnel--barras .dc-funnel-bar { height: 34px; border-radius: 10px; font-size: 14px; }
-.dc-shell .dc-funnel--barras .dc-funnel-parte { border-radius: 8px; }
-.dc-shell .dc-funnel--barras .dc-funnel-pct { font-size: 14px; }
-.dc-shell .dc-funnel--barras .dc-funnel-paso { max-height: 72px; }
-.dc-shell .dc-mix-total b { font-size: 28px; }
-.dc-shell .dc-mix-barra { height: 8px; }
 .dc-shell #p-cash .pc-hero-n { font-size: clamp(30px, 3vw, 40px); }
 .dc-shell #p-cash .pc-prom-n { font-size: 22px; }
 .dc-shell #p-cash .pc-dias { max-height: 220px; }
-.dc-shell .cc-n { font-size: 28px; }
-.dc-shell .cc-camino .cc-paso-n { font-size: 22px; }
-.dc-shell .cc-anillo { width: min(100%, 128px); }
-.dc-shell .cc-pct { font-size: 22px; }
-.dc-shell .cc-canales .cc-canal-pct { font-size: 24px; }
 
 /* ---------- Menos recuadros: adentro de un panel, las piezas se separan con aire y una línea, no con cajas ---------- */
-.dc-shell .cc-conteo, .dc-shell .cc-camino .cc-paso, .dc-shell .cc-lectura, .dc-shell .cc-canales .cc-canal,
-.dc-shell #p-cash .pc-hero, .dc-shell #p-cash .pc-prom, .dc-shell .est-caja {
+.dc-shell #p-cash .pc-hero, .dc-shell #p-cash .pc-prom {
     border: 0; background: none; box-shadow: none; padding: 0; border-radius: 0;
 }
-.dc-shell .cc-camino .cc-paso + .cc-paso { border-left: 0; }
-.dc-shell .est-caja .est-aura { display: none; }
-.dc-shell .cc-conteos { gap: 28px; }
-.dc-shell .cc-conteo--clic { border-radius: 12px; }
-.dc-shell .cc-conteo .cc-flecha { top: 4px; right: 0; }
-.dc-shell .cc-camino { gap: 28px; padding-top: 24px; border-top: 1px solid var(--border-subtle); border-radius: 0; }
-.dc-shell .cc-lecturas { gap: 28px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
-.dc-shell .cc-tabla { border-top: 0; padding-top: 4px; }
-.dc-shell .cc-canales { gap: 28px; padding-top: 24px; }
 .dc-shell #p-cash .pc-hero { gap: 18px; }
 .dc-shell #p-cash .pc-proms { gap: 28px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
 .dc-shell #p-cash .tocable:hover { transform: none; box-shadow: none; }
-.dc-shell #p-cash .tocable-flecha { top: 0; right: 0; }
 
 /* El dock no tapa el final (06/12/2026): el tablero embebido deja abajo el alto del dock más aire. */
 .ws-area > .dc-shell:has(> .wrap) { padding-bottom: calc(var(--ws-dock, 112px) + 48px + env(safe-area-inset-bottom, 0px)); }

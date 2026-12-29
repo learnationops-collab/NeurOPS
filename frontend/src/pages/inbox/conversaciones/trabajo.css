@@ -8,32 +8,10 @@
 .thalamus.inbox .cv-item--nuevo .cv-item-hora{color:var(--brand-secondary);font-weight:800}
 .thalamus.inbox .cv-sin-leer{flex-shrink:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;font-style:normal;
   background:var(--brand-secondary);color:var(--on-brand);font-size:10px;font-weight:900}
-.thalamus.inbox .cv-lista-nuevos{color:var(--brand-secondary);font-weight:800}
 .thalamus.inbox .cv-vence{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--warning);white-space:nowrap}
 .thalamus.inbox .cv-vence--tarde,.thalamus.inbox .cv-tareas .cv-vence--tarde{color:var(--error)}
 
-/* Los tres puntos: automática · manual · agendamiento */
-.thalamus.inbox .cv-puntos{display:inline-flex;align-items:center;height:20px}
-.thalamus.inbox .cv-punto{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--c);
-  background:color-mix(in srgb,var(--c) 16%,transparent);border:1.5px solid var(--c)}
-.thalamus.inbox .cv-punto--pendiente{border-style:dashed;background:none}
-.thalamus.inbox .cv-puntos-l{width:6px;height:2px;background:var(--border-control)}
-
 /* Arriba del chat: las tres etapas grandes; la automática despliega las acciones del bot */
-.thalamus.inbox .cv-chat-linea{display:flex;align-items:center;gap:6px}
-.thalamus.inbox .cv-chat-linea .ui-chip.ui-chip{height:20px;padding:0 7px;font-size:10.5px}
-.thalamus.inbox .cv-tramos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.thalamus.inbox .cv-tramos .cv-tramo{display:flex;align-items:center;gap:8px;min-width:0;width:100%;padding:7px 10px;border-radius:14px;text-align:left;
-  font:inherit;color:inherit;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent)}
-.thalamus.inbox .cv-tramos .cv-tramo--pendiente{border-style:dashed;background:none}
-.thalamus.inbox .cv-tramos button.cv-tramo{cursor:pointer}
-.thalamus.inbox .cv-tramos button.cv-tramo:hover,.thalamus.inbox .cv-tramos button.cv-tramo[aria-expanded="true"]{border-color:var(--c)}
-.thalamus.inbox .cv-tramo-p{width:24px;height:24px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;color:var(--c);border:1.5px solid var(--c)}
-.thalamus.inbox .cv-tramo-txt{display:grid;min-width:0;line-height:1.25}
-.thalamus.inbox .cv-tramo-txt b{font-size:12px;display:flex;gap:5px;align-items:baseline;white-space:nowrap}
-.thalamus.inbox .cv-tramo-txt em{font-style:normal;font-weight:700;color:var(--c)}
-.thalamus.inbox .cv-tramo-txt small{font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thalamus.inbox .cv-tramo-caret{margin-left:auto;flex-shrink:0;color:var(--text-muted)}
 .thalamus.inbox .cv-menu-bot{position:relative;min-width:0;display:flex}
 .thalamus.inbox .cv-menu-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;padding:6px;display:grid;gap:2px;border-radius:14px;
   background:var(--bg-flotante);border:1px solid var(--border-main);box-shadow:var(--shadow-main)}
@@ -59,8 +37,6 @@
 .thalamus.inbox .cv-composer{position:relative;display:grid;gap:8px;padding-top:var(--s3);border-top:1px solid var(--border-subtle)}
 .thalamus.inbox .cv-composer--nota .ui-textarea.ui-textarea{background:var(--warning-surface);border-color:var(--warning-border)}
 .thalamus.inbox .cv-comp-cab{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-.thalamus.inbox .cv-comp-check{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text-muted)}
-.thalamus.inbox .cv-comp-check input{accent-color:var(--brand-secondary);margin:0}
 .thalamus.inbox .cv-comp-fila{display:flex;align-items:flex-end;gap:6px}
 .thalamus.inbox .cv-comp-fila .ui-textarea.ui-textarea{flex:1;min-width:0;min-height:42px;max-height:220px;overflow-y:auto} /* pasado el tope, se desplaza (antes quedaba cortado) */
 .thalamus.inbox .cv-comp-tarea{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -117,7 +93,6 @@
 /* Cabecera: fechas del filtro y Mis tareas */
 .thalamus.inbox .cv-macro-fechas{display:flex;align-items:center;gap:6px}
 .thalamus.inbox .cv-macro-fechas .ui-input.ui-input{height:30px;font-size:12px}
-.thalamus.inbox .cv-macro .cv-macro-n--alerta{background:var(--error);color:#fff}
 .thalamus.inbox .cv-tareas-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:min(340px,calc(100vw - 32px));max-height:420px;overflow:auto;
   display:grid;gap:4px;padding:var(--s3);border-radius:18px;background:var(--bg-flotante);border:1px solid var(--border-main);box-shadow:var(--shadow-main)}
 .thalamus.inbox .cv-tareas-op{display:flex;align-items:center;gap:8px;padding:8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
@@ -141,13 +116,8 @@
 .thalamus.inbox .cv-kcard-pie{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .thalamus.inbox .cv-kcard-pie .ui-chip.ui-chip{height:20px;padding:0 7px;font-size:10.5px}
 .thalamus.inbox .cv-kcard-pie > :last-child{margin-left:auto}
-
-@media (max-width:1300px){
-  .thalamus.inbox .cv-tramos{grid-template-columns:minmax(0,1fr)}
-}
 @media (max-width:760px){
   .thalamus.inbox .cv-nota,.thalamus.inbox .cv-tarea-card{margin:2px 0}
-  .thalamus.inbox .cv-comp-check{margin-left:0}
 }
 
 /* Seguimientos condicionales: lo programado arriba de la caja y el modal para programar. */
@@ -166,14 +136,9 @@
 .thalamus.inbox .cv-lista-pie{margin:0;padding:8px;text-align:center}
 .thalamus.inbox kbd{font:inherit;font-size:10.5px;padding:0 5px;border-radius:5px;border:1px solid var(--border-main);background:var(--bg-element)}
 .thalamus.inbox .cv-derecha{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
-.thalamus.inbox .cv-derecha > .cv-ficha,.thalamus.inbox .cv-derecha > .cv-learnito{flex:1;min-height:0}
-.thalamus.inbox .cv-learnito{display:flex;flex-direction:column;overflow:hidden}
-.thalamus.inbox .cv-learnito .learnito{flex:1;min-height:0}
+.thalamus.inbox .cv-derecha > .cv-ficha{flex:1;min-height:0}
 .thalamus.inbox .cv-var-ok{background:var(--warning-surface);color:inherit;border-radius:4px;padding:0 2px}
 .thalamus.inbox .cv-var-falta{color:var(--error)}
-@media (max-width: 1300px){
-  .thalamus.inbox .cv-learnito{min-height:420px}
-}
 
 /* El día en el chat («Hoy», «Ayer», «Miércoles 25 nov») y, al pie, hace cuánto no responde (Mario, 27/11/2026). */
 .thalamus.inbox .cv-dia{position:sticky;top:0;z-index:2;align-self:center;margin:6px 0 2px;pointer-events:none}

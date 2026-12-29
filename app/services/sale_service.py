@@ -4,7 +4,7 @@ Un pago (`FinancialSale`) nace o se corrige desde muchos lados: la venta declara
 (`SheetsService.post_to_sheets`), el pago cargado a mano en la ficha, el webhook, la edición y la
 edición en lote de Operaciones, la corrección desde Diferencias. En vez de acordarse de cada uno,
 un `before_flush` (como `workshop_live_sync`) le busca la venta a todo pago completado que no la
-tenga, con la misma regla del agrupado retroactivo (`sales_grouping.decidir`):
+tenga, con la regla de `sales_grouping.decidir`:
   · un pago nuevo se suma a la venta vigente de su cliente y programa, o abre una nueva;
   · si a un pago le cambian el tipo, el programa o el cliente, se lo vuelve a ubicar;
   · si quien lo guarda ya eligió la venta (`sale_id`), se respeta;

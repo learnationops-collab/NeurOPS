@@ -197,8 +197,7 @@ def crear(appt, datos, usuario):
     """Carga a mano un pago que nunca se registro: la venta, y nada mas. `sale_service` la ubica en su
     venta (o en la elegida, `sale_id`), y la deuda la cuenta.
 
-    Es lo que hace `scripts/registrar_pago_historico.py` desde la consola (09/08/2026, el caso de
-    Andres Simon), con una puerta en la ficha. Lo que el camino de una venta declarada hace ademas
+    Lo que el camino de una venta declarada hace ademas
     (Sheets, n8n, avisos, Show up, total acordado) queda afuera: ver el encabezado.
 
     El vendedor es el closer DUEÑO de la agenda y no quien carga el pago, igual que en la venta

@@ -27,7 +27,7 @@ else:
 # `create_app()` arranca el scheduler de recordatorios de seguimiento, que manda WhatsApp
 # apenas arranca el proceso (ver reminder_scheduler.start_scheduler). Este script solo lee y
 # reescribe snapshots —y se corre a mano contra la base de producción— así que ese envío tiene
-# que quedar apagado siempre. Mismo criterio que scripts/backfill_show_up_por_venta.py.
+# que quedar apagado siempre.
 os.environ['DISABLE_REMINDER_SCHEDULER'] = 'true'
 
 from app import create_app, db

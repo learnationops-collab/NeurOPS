@@ -254,8 +254,6 @@
   font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .dc-shell .fi-objecion-cita blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
   line-height:1.5;color:var(--text-on-surface);font-size:13px}
-.dc-shell .fi-objecion-pie{display:flex;flex-wrap:wrap;align-items:center;
-  justify-content:space-between;gap:var(--s2) var(--s3)}
 .dc-shell .fi-objecion-falta{display:flex;flex-wrap:wrap;align-items:center;
   justify-content:space-between;gap:var(--s2) var(--s3);padding:var(--s2) var(--s3);
   border-radius:var(--radius-control);border:1px dashed var(--warning-border)}
@@ -500,8 +498,6 @@
    se mudaron con el. */
 
 /* ---------- Hilo de notas ---------- */
-.dc-shell .fi-hilo{display:grid;gap:var(--s4);max-height:420px;overflow-y:auto;
-  padding:var(--s6);overscroll-behavior:contain}
 .dc-shell .fi-nota{display:flex;gap:var(--s3);align-items:flex-start}
 .dc-shell .fi-avatar{width:36px;height:36px;flex-shrink:0;border-radius:50%;display:flex;
   align-items:center;justify-content:center;background:var(--c,var(--idle));
@@ -509,14 +505,6 @@
 .dc-shell .fi-globo{padding:var(--s3) var(--s4);
   border-radius:0 var(--radius-control) var(--radius-control) var(--radius-control);
   background:var(--bg-surface);border:1px solid var(--border-subtle);line-height:1.55}
-.dc-shell .fi-pildora{height:32px;display:inline-flex;align-items:center;gap:var(--s2);
-  padding:0 var(--s3);border-radius:var(--radius-pill);border:1px solid var(--border-main);
-  background:transparent;color:var(--text-on-surface);font-size:13px;font-weight:600;
-  cursor:pointer;white-space:nowrap}
-.dc-shell .fi-pildora[aria-pressed="true"]{border-color:var(--c,var(--brand-secondary));
-  background:var(--bg-element-hover)}
-.dc-shell .fi-punto{width:8px;height:8px;border-radius:50%;background:var(--c,var(--idle));
-  flex-shrink:0}
 
 /* ---------- Barra de acciones al pie ----------
    El widget de bugs flota abajo a la derecha (bottom-8 right-24): la barra
@@ -622,14 +610,6 @@
    se veía igual que uno que se puede tocar. */
 .dc-shell .fi-modal .ibtn:disabled{opacity:.4;cursor:not-allowed}
 
-/* ---------- Venta directa ----------
-   La entrada a una venta que no sale de reportar la llamada, debajo de las cuatro tarjetas de
-   «Resultado». Texto a la izquierda y botón a la derecha; en un teléfono el botón baja. */
-.dc-shell .fi-venta-directa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
-  gap:var(--space-4);margin-top:var(--space-6)}
-/* «¿No tomaste esta llamada?»: la misma franja, con el formulario de recuperación abajo. */
-.dc-shell .fi-recuperacion{margin-top:var(--space-4)}
-
 /* ---------- Link de Fathom (Resultado) ----------
    Una franja baja y no un bloque: la pregunta de la llamada, debajo, es lo que se viene a hacer.
    El rótulo a la izquierda y el campo con su botón a la derecha; cuando no entran, el campo baja
@@ -643,9 +623,7 @@
 .dc-shell .fi-fathom-fila{flex:1 1 340px;min-width:0;display:flex;align-items:center;gap:var(--s2)}
 .dc-shell .fi-fathom-fila .ln-field{flex:1 1 auto;min-width:0;height:40px;padding:0 var(--s3)}
 .dc-shell .fi-fathom-fila .btn{flex-shrink:0}
-.dc-shell .fi-fathom > .fi-fathom-aviso,
 .dc-shell .fi-fathom > .fi-motivo{flex-basis:100%}
-.dc-shell .fi-fathom-aviso{color:var(--warning);line-height:1.4}
 
 /* Segmento del lead junto al nombre (`piezas/SegmentoLead.jsx`): un círculo del color del segmento con su letra. */
 .dc-shell .fi-cab-nombre-seg{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);min-width:0}

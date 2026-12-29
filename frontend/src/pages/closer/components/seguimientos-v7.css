@@ -8,29 +8,13 @@
 .sg-sec__cab p{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--cl-gris,#94a3b8)}
 .sg-sec__ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;
   color:var(--ln-brand-2-text,#BFD3FF);background:color-mix(in srgb,var(--ln-brand-2-accent,#4e8bd8) 16%,transparent)}
-.sg-sec__n{font-size:26px;font-weight:900;color:var(--cl-texto,#fff);font-variant-numeric:tabular-nums}
-.sg-sec--atrasados{border-color:color-mix(in srgb,#e85c4a 32%,transparent);
-  background:linear-gradient(160deg,color-mix(in srgb,#e85c4a 8%,transparent),var(--cl-caja,rgba(17,18,25,.95)) 40%)}
-.sg-sec--atrasados .sg-sec__ico{color:var(--cl-mal,#F5A99C);background:color-mix(in srgb,#e85c4a 18%,transparent);animation:sg-late 2.4s ease-in-out infinite}
-.sg-sec--atrasados .sg-sec__n{color:var(--cl-mal,#F5A99C)}
-.sg-sec--pool{border-color:color-mix(in srgb,var(--cl-magenta,#FF3FA4) 28%,transparent)}
 
 .sg-vacio{padding:28px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--cl-tenue,#64748b)}
-.sg-vacio--ok{border-radius:2rem;border:1px solid var(--cl-borde,#0f172a);background:var(--cl-caja,rgba(17,18,25,.95));color:var(--cl-ok,#34d399)}
 
 @keyframes sg-entra{from{opacity:0;transform:translateY(8px)}}
-@keyframes sg-late{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e85c4a 12%,transparent)}}
-@media (prefers-reduced-motion:reduce){.sg-sec--atrasados .sg-sec__ico{animation:none}}
 
 /* Mario, 08/12/2026: las tarjetas van agrupadas por tipo (no tomadas, tomadas, cobros) y se filtran por mes de la llamada. */
 .sg-tipo + .sg-tipo{margin-top:18px}
-.sg-tipo__cab{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--cl-gris,#94a3b8)}
-.sg-tipo__cab b{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;color:var(--cl-texto,#fff);
-  background:color-mix(in srgb,var(--c,#94a3b8) 28%,transparent)}
-.sg-tipo__cab--rose{--c:#e85c4a}
-.sg-tipo__cab--amber{--c:#d9a441}
-.sg-tipo__cab--emerald{--c:#2fbf8f}
 .sg-filtro{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sg-filtro > span{font-size:12px;font-weight:700;color:var(--cl-gris,#94a3b8)}
 

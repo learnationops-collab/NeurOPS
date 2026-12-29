@@ -39,7 +39,6 @@
     text-transform: uppercase; color: var(--text-muted); }
 .dc-shell .sgp-seg-cab i { width: 8px; height: 8px; border-radius: 3px; background: var(--c); }
 .dc-shell .sgp-seg-pct { font-size: 24px; line-height: 1; font-weight: 900; letter-spacing: -.02em; color: var(--c); }
-.dc-shell .sgp-seg-tasas { display: flex; gap: 8px; font-size: 11px; font-weight: 700; color: color-mix(in srgb, var(--text-on-surface) 70%, transparent); }
 
 .dc-shell .sgp-leyenda { display: flex; align-items: center; gap: 6px; margin: 14px 0 4px; font-size: 11px; color: var(--text-muted); }
 .dc-shell .sgp-ley-actual, .dc-shell .sgp-ley-antes { display: inline-block; width: 18px; border-radius: 999px; background: var(--text-muted); }

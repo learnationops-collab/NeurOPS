@@ -52,8 +52,6 @@
   .dc-shell .mku-filtro-sec-t small{display:none}
 }
 
-.dc-shell .mku-lm{max-width:520px;display:grid;gap:10px;justify-items:start}
-
 /* El período del Filtro (ADR-W498): las fechas elegidas arriba; «Últimos N días» con atajos y contador; atajos de calendario. */
 .dc-shell .mku-per{display:grid;gap:14px;min-width:0}
 .dc-shell .mku-per-rango{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;color:var(--brand-secondary);

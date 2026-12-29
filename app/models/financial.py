@@ -177,7 +177,7 @@ class FinancialAgenda(ConPersona, db.Model):
     descartada_motivo = db.Column(db.String(255), nullable=True)
 
     # La relación no es decorativa: sin ella SQLAlchemy no sabe que la tabla se apunta a
-    # sí misma y no ordena los INSERT, así que el sync prod -> local
+    # sí misma y no ordena los INSERT, así que la copia a staging
     # (scripts/actualizar_db.py) copia las agendas en un solo flush de orden arbitrario y
     # revienta si una fila descartada entra antes que la conservada a la que apunta.
     duplicadas = db.relationship(

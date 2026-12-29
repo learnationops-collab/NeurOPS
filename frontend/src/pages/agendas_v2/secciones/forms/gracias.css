@@ -20,7 +20,6 @@
 .thalamus .gx-vista{position:sticky;top:var(--s4);display:grid;gap:var(--s3);min-width:0}
 .thalamus .gx-marco{position:relative;height:min(78vh,760px);border-radius:var(--radius-main);overflow:hidden;border:1px solid var(--border-main);background:#030720;box-shadow:var(--shadow-main)}
 .thalamus .gx-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.thalamus .forms-recurso{margin-bottom:var(--s4)}
 @media (max-width:960px){
   .thalamus .gx-editor{grid-template-columns:minmax(0,1fr)}
   .thalamus .gx-vista{position:relative;top:0}

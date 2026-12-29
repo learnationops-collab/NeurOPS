@@ -13,21 +13,12 @@
 .dc-shell .fz-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dc-shell .fz-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dc-shell .fz-grid--4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.dc-shell .fz-grid--5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:1000px){.dc-shell .fz-grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:900px){.dc-shell .fz-grid--5{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.dc-shell .fz-grid--3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){
   .dc-shell .fz-grid--2,
   .dc-shell .fz-grid--4{grid-template-columns:minmax(0,1fr)}
 }
-/* Cinco tiles por fila son angostos: la cifra baja un escalón para no cortarse, y el rótulo de los
-   KPIs de Payroll aprieta el espaciado (una palabra sola como «Comisiones» no se parte y, entre 900
-   y 950 px, empujaba la «i» fuera del tile). */
-.dc-shell .fz-grid--5 .kpi-n{font-size:clamp(22px,2.1vw,30px)}
-.dc-shell .fz-grid--5 > section.kpi .t-eyebrow{letter-spacing:.16em}
-
-.dc-shell .fz-bloque{display:grid;gap:var(--s3);min-width:0}
 
 /* Tablas: grilla por fila, columnas en `--cols`. Con `--min` scrollean de costado en vez de
    apretarse hasta encimar los campos. */
@@ -58,9 +49,6 @@
   font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
 .dc-shell .fz-grupo i{width:7px;height:7px;border-radius:var(--radius-pill);background:var(--c)}
 .dc-shell .fz-vacio{padding:var(--s8) var(--s4);text-align:center;color:var(--text-muted-40);font-size:13px}
-/* Lo que alguien recibió de un cliente por transferencia (09/10/2026), en el tile de Payroll: un
-   renglón más de su lectura, en rojo como la columna «Descuentos» de la Nómina. */
-.dc-shell .fz-persona-descuento{color:var(--error)}
 
 /* Monto editable: «$» adelante, número alineado a la derecha, guarda al salir. */
 .dc-shell .fz-monto{display:inline-flex;align-items:center;gap:6px;height:36px;width:100%;max-width:150px;
@@ -115,72 +103,11 @@
   font-variant-numeric:tabular-nums}
 .dc-shell .fz-dato .fz-monto{max-width:none;justify-self:stretch;height:42px}
 
-/* Payroll: cada persona es un tile que abre sus ventas en Revisar. Sin ventas en el período no
-   hay a dónde ir: el tile queda quieto. */
-.dc-shell .fz-persona{text-align:left;cursor:pointer;width:100%;
-  transition:border-color .18s ease,box-shadow .18s ease,transform .18s var(--spring)}
-.dc-shell .fz-persona:disabled{cursor:default}
-.dc-shell .fz-persona:not(:disabled):hover{border-color:var(--brand-secondary-border);
-  box-shadow:0 0 0 1px var(--brand-secondary-border)}
-.dc-shell .fz-persona:not(:disabled):hover .kpi-acc{color:var(--text-on-surface);border-color:var(--border-control)}
-.dc-shell .fz-persona:not(:disabled):active{transform:scale(.985)}
-.dc-shell .fz-persona-nom{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.15;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-shell .fz-persona .kpi-cab{justify-content:space-between}
-
-/* Una venta sacada de la nómina («Excluir ventas» de Payroll): apagada y con el cliente y la
-   comisión tachados, para que se vea qué deja de sumar. */
-.dc-shell .fz-excluida{opacity:.42}
-.dc-shell .fz-excluida .fz-tachable{text-decoration:line-through;text-decoration-color:var(--error)}
-
-/* Las ventas de una persona (`VentasDePersona`, 08/10/2026): el tile abre esto en lugar de los
-   tiles. Arriba la vuelta, quién es y el período, en una línea que se parte (nunca se monta). La
-   entrada es la de `.vista > *`, como la de cualquier sección. */
-.dc-shell .fz-ventas{display:grid;gap:var(--s4);min-width:0}
-.dc-shell .fz-ventas-cab{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);min-width:0}
-.dc-shell .fz-ventas-cab .t-h2{min-width:0}
-.dc-shell .fz-ventas-periodo{margin-left:auto}
-.dc-shell .fz-ventas-busca{flex:0 1 260px}
-/* La fila con su cambio de atribución abierto debajo: las dos se leen como una sola pieza. */
-.dc-shell .fz-fila--abierta,
-.dc-shell .fz-fila--abierta:hover{background:var(--mat-0);border-bottom-color:transparent}
-.dc-shell .fz-atribucion{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3);
-  padding:var(--s2) 10px var(--s4);background:var(--mat-0);border-bottom:1px solid var(--border-subtle)}
-.dc-shell .fz-atr-campo{display:grid;gap:4px;flex:0 1 190px;min-width:150px}
-.dc-shell .fz-atr-campo small{font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--text-muted-40)}
-.dc-shell .fz-atr-campo .fz-select{width:100%}
-.dc-shell .fz-atr-aviso{flex:1 1 240px;align-self:center;color:var(--warning)}
-.dc-shell .fz-atribucion .fz-acciones{margin-left:auto}
-
 /* El detalle de ventas por persona del PDF de Payroll (`DetalleNomina`): solo existe en el papel. */
 .dc-shell .fz-detalle{display:none}
-.dc-shell .fz-detalle-persona{margin-top:var(--s6)}
-.dc-shell .fz-detalle-nom{display:flex;align-items:baseline;gap:var(--s2);margin:0 0 var(--s2);
-  font-size:15px;font-weight:900;letter-spacing:-.01em;break-after:avoid}
-.dc-shell .fz-detalle-nom span{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--text-muted)}
-.dc-shell .fz-detalle-vacio{font-size:11px;color:var(--text-muted)}
-.dc-shell .fz-detalle-tabla{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;line-height:1.35}
-/* Anchos fijos: con los automáticos cada persona tenía sus columnas en otro lugar. */
-.dc-shell .fz-detalle-tabla .c-fecha{width:86px}
-.dc-shell .fz-detalle-tabla .c-tipo{width:118px}
-.dc-shell .fz-detalle-tabla .c-metodo{width:64px}
-.dc-shell .fz-detalle-tabla .c-fuente{width:78px}
-.dc-shell .fz-detalle-tabla .c-pct{width:40px}
-.dc-shell .fz-detalle-tabla .c-monto{width:78px}
-.dc-shell .fz-detalle-tabla td{overflow:hidden;text-overflow:ellipsis}
-.dc-shell .fz-detalle-tabla th{padding:5px 6px;text-align:left;font-size:9px;font-weight:900;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border-main)}
-.dc-shell .fz-detalle-tabla td{padding:5px 6px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
-.dc-shell .fz-detalle-tabla .fz-der{text-align:right;white-space:nowrap}
-.dc-shell .fz-detalle-tabla tfoot td{font-weight:800;border-bottom:0;border-top:1px solid var(--border-main)}
-.dc-shell .fz-detalle-tabla tr{break-inside:avoid}
-.dc-shell .fz-detalle-tabla thead{display:table-header-group}
 
 /* Exportar a PDF: solo el contenido, sin dock ni barra de filtros. El encabezado de la nómina
    (período y grupos) solo existe en el papel: en pantalla lo dice la barra. */
-.dc-shell .fz-impresion{display:none}
 @media print{
   /* El tablero es oscuro, y en papel (o en un PDF que se imprime) el texto blanco no se lee:
      se imprime con la paleta invertida. Tres veces la clase porque los tokens viven en
@@ -209,22 +136,12 @@
   .dc-shell .fz-scroll{overflow:visible}
   /* Con las ventas de una persona abiertas, el papel lleva su detalle (`DetalleNomina`), no la
      lista de pantalla con sus casillas y lápices. */
-  .dc-shell .fz-ventas{display:none}
-  .dc-shell .fz-impresion{display:block;margin-bottom:var(--s4)}
   .dc-shell .fz-detalle{display:block;break-before:page}
-  .dc-shell .fz-ventas ~ .fz-detalle{break-before:auto}
   /* Una hoja A4 mide menos que los cortes de pantalla (760 y 900px), que apilaban todo en una
      columna. Los cinco de Fulfillment van en una sola fila (de a tres quedaban 3 + 2) y sin su
      chip, que ahí no entra y repite el título del grupo. Los cinco KPIs de arriba sí llevan su
      rótulo: sin él no se sabría qué cifra es cuál. */
   .dc-shell .fz-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .dc-shell .fz-grid--5{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2)}
-  .dc-shell .fz-grid--5 .fz-persona .kpi-cab{display:none}
-  .dc-shell .fz-grid--5 .kpi{padding:var(--s3)}
-  .dc-shell .fz-grid--5 .kpi-n{font-size:19px}
-  /* Los tiles son botones (llevan a Revisar), y la hoja de impresión global esconde todo
-     `button`: sin esto el PDF salía sin ninguna persona. */
-  .dc-shell button.fz-persona{display:flex !important;break-inside:avoid}
 }
 
 /* El período de Finanzas (08/10/2026). El menú de su píldora son 18 meses y «Personalizado»
@@ -241,18 +158,6 @@
   font-size:11.5px;font-weight:600;line-height:1.35;color:var(--text-muted-40)}
 .dc-shell .fz-nota svg{width:12px;height:12px;flex-shrink:0}
 
-/* El rótulo de cada grupo en el desplegable de personas de Payroll: una casilla que elige o quita
-   a todo el grupo. Sin el fondo de elegida (es un título, no una persona), y a medias con el «−». */
-.dc-shell .menu-item.fz-menu-grupo{padding:8px 14px 4px}
-.dc-shell .menu-item.fz-menu-grupo .t-rotulo{font-size:10px;color:inherit}
-.dc-shell .menu-item.fz-menu-grupo[aria-checked="true"]{background:transparent}
-.dc-shell .menu-item.fz-menu-grupo:hover{background:var(--bg-element)}
-.dc-shell .menu-item.fz-menu-grupo[aria-checked="mixed"] .menu-caja{border-color:var(--brand-secondary)}
-.dc-shell .menu-item.fz-menu-grupo[aria-checked="mixed"] .menu-caja svg{color:var(--brand-secondary)}
-
-/* Porcentaje editable (editor de comisiones de Payroll): el número y el «%» después. */
-.dc-shell .fz-pct{max-width:104px}
-
 /* ============================================================================
    DIFERENCIAS (09/10/2026): lo reportado contra lo que entró por Stripe y Hotmart.
    La tabla es una `.fz-tabla` más; cada fila puede abrir su detalle debajo (como la atribución de
@@ -263,52 +168,6 @@
   margin-bottom:var(--s3);min-width:0}
 .dc-shell .fz-dif-filtros .tabs{overflow-x:auto;scrollbar-width:none}
 .dc-shell .fz-dif-busca{flex:0 1 260px}
-/* Una sola columna que no crece con el nombre más largo: sin esto el ancho mínimo de la tabla era el
-   del nombre entero de la fila más larga (nowrap) y no `--min`, y a ~995px aparecía la barra. */
-.dc-shell .fz-dif-tabla{grid-template-columns:minmax(0,1fr)}
-.dc-shell .fz-dif-fila{min-height:60px}
-.dc-shell .fz-dif-estado{display:flex;min-width:0}
-.dc-shell .fz-dif-nom,
-.dc-shell .fz-dif-monto{display:grid;gap:2px;min-width:0}
-.dc-shell .fz-dif-nom b{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-shell .fz-dif-sub{display:block;min-width:0;font-size:11.5px;color:var(--text-muted-40);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-shell .fz-dif-debil{color:var(--warning)}
-.dc-shell .fz-dif-acciones{flex-wrap:wrap;gap:6px}
-/* Mientras una corrección pregunta «¿Seguro?», los íconos de al lado se corren: la pregunta y sus
-   dos botones necesitan el ancho entero de la celda. */
-.dc-shell .fz-dif-acciones:has(.fz-dif-confirma) > .ibtn{display:none}
-.dc-shell .fz-dif-accion{flex-shrink:0}
-.dc-shell .fz-dif-confirma{display:inline-flex;align-items:center;gap:6px}
-.dc-shell .fz-dif-confirma small{font-size:11.5px;font-weight:800;color:var(--text-on-surface);white-space:nowrap}
-.dc-shell .fz-dif-sin-cliente{cursor:help}
-/* Una diferencia revisada se sigue viendo, apagada: ya no pide nada. */
-.dc-shell .fz-dif-revisada{opacity:.62;transition:opacity .16s ease}
-.dc-shell .fz-dif-revisada:hover,
-.dc-shell .fz-dif-revisada.fz-fila--abierta{opacity:1}
-
-.dc-shell .fz-dif-detalle{display:grid;gap:var(--s3);min-width:0;padding:var(--s3) 10px var(--s4);
-  background:var(--mat-0);border-bottom:1px solid var(--border-subtle)}
-.dc-shell .fz-dif-lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
-.dc-shell .fz-dif-lado,
-.dc-shell .fz-dif-candidatos{display:grid;gap:4px;align-content:start;min-width:0}
-.dc-shell .fz-dif-lado small,
-.dc-shell .fz-dif-candidatos > small{font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--text-muted-40)}
-.dc-shell .fz-dif-lado p{margin:0;overflow-wrap:anywhere}
-.dc-shell .fz-dif-nota{color:var(--text-muted)}
-.dc-shell .fz-dif-aviso{color:var(--warning)}
-.dc-shell .fz-dif-candidatos ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.dc-shell .fz-dif-candidatos li{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
-.dc-shell .fz-dif-editor,
-.dc-shell .fz-dif-revisar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s3);min-width:0}
-.dc-shell .fz-dif-editor .fz-monto{max-width:none;height:36px}
-.dc-shell .fz-dif-editor .fz-acciones{margin-left:auto}
-.dc-shell .fz-dif-fecha{border-radius:var(--radius-control);cursor:text}
-.dc-shell .fz-dif-atajos{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.dc-shell .fz-dif-error{flex-basis:100%;color:var(--error)}
-.dc-shell .fz-dif-campo-nota{flex:1 1 260px;max-width:440px}
-.dc-shell .fz-dif-campo-nota .fz-select{width:100%;cursor:text;border-radius:var(--radius-control)}
 
 /* Sin CSV en el período: la zona donde soltarlos. */
 .dc-shell .fz-dif-zona{display:grid;justify-items:center;gap:var(--s3);text-align:center;
@@ -323,9 +182,6 @@
   background:color-mix(in srgb,var(--warning) 10%,transparent);animation:dcTagIn .22s var(--spring)}
 .dc-shell .fz-dif-elegir > svg{width:16px;height:16px;color:var(--warning);flex-shrink:0}
 .dc-shell .fz-dif-elegir-txt{flex:1 1 220px;min-width:0;font-size:13px;overflow-wrap:anywhere}
-.dc-shell .fz-dif-cobertura{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3);min-width:0}
-.dc-shell .fz-dif-otra-carga{opacity:.6}
-@media (max-width:760px){.dc-shell .fz-dif-lados{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.dc-shell .fz-dif-elegir{animation:none}}
 
 /* Cobros (ADR-W100): la tabla scrollea en su caja con la cabecera fija arriba, de dos líneas
@@ -336,11 +192,6 @@
 .dc-shell .fz-cab2 small{font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-muted)}
 .dc-shell .fz-cab > span.fz-cab2.fz-der{justify-items:end;text-align:right}
 @media print{.dc-shell .fz-scroll--fija{max-height:none;overflow:visible}}
-/* Diferencias (04/12/2026, ADR-W347): la pista de con qué puede ir una fila sola y «Revisada» con nota. */
-.dc-shell .fz-dif-pista{justify-self:start;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:11.5px;
-    font-weight:600;color:var(--brand-secondary);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dc-shell .fz-dif-pista:hover{text-decoration:underline}
-.dc-shell .fz-dif-confirma--nota input{width:170px;height:30px;padding:0 10px;cursor:text;border-radius:var(--radius-control)}
 /* Diferencias › la barra de la lista (04/12/2026): título del filtro con su cuenta, y a la derecha filtro, buscador y subir. */
 .dc-shell .fz-dif-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:var(--s4)}
 .dc-shell .fz-dif-barra h2{display:flex;align-items:center;gap:10px;margin:0}

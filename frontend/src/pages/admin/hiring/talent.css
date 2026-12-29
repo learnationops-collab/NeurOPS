@@ -487,9 +487,6 @@ body.tl-redim *{cursor:col-resize!important;user-select:none!important}
 .dc-shell .tl-area{width:100%;min-width:0;padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-main);
   outline:none;font-size:15px;font-weight:700;line-height:1.45;resize:vertical;color:var(--text-on-surface)}
 .dc-shell .tl-area:focus{border-color:var(--focus-blue);box-shadow:0 0 0 3px color-mix(in srgb, var(--ln-focus, #5b7cff) 22%, transparent)}
-.dc-shell .tl-sel{position:relative;display:block;min-width:0}
-.dc-shell .tl-sel select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
-.dc-shell .tl-sel > svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--text-muted-40);pointer-events:none}
 .dc-shell select.tl-input option{background:var(--bg-flotante);color:var(--text-on-surface)}
 .dc-shell .tl-estado{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700}
 
@@ -565,11 +562,8 @@ body.tl-redim *{cursor:col-resize!important;user-select:none!important}
 .talent .tl-fe-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--text-muted-40)}
 .talent .tl-fe-meta b{color:var(--text-on-surface);font-weight:900;font-variant-numeric:tabular-nums}
 .talent .tl-fe-meta i{width:3px;height:3px;border-radius:50%;background:var(--text-muted-40)}
-.talent .tl-fe-url{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--text-muted);text-decoration:none}
-.talent .tl-fe-url:hover{color:var(--text-on-surface)}
 .talent .tl-bloque-cab{display:flex;align-items:center;gap:10px;padding:var(--s3) 6px 0}
 .talent .tl-bloque-cab b{font-size:11px;font-weight:900;color:var(--text-muted-40);font-variant-numeric:tabular-nums}
-.talent .tl-lbl-q{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted-40);margin-bottom:-4px}
 .talent .tl-ops{display:grid;gap:6px}
 .talent .tl-op{display:grid;grid-template-columns:28px minmax(0,1fr) auto 32px 32px;gap:6px;align-items:center;padding:4px 6px 4px 4px;
   border-radius:14px;background:var(--bg-input);border:1px solid var(--border-subtle);transition:border-color .16s ease}
@@ -580,18 +574,10 @@ body.tl-redim *{cursor:col-resize!important;user-select:none!important}
   background:var(--mat-1);border:1px solid var(--border-subtle)}
 .talent .tl-op-in{height:36px;min-width:0;border:0;background:none;outline:none;padding:0 6px;font-size:14px;font-weight:600;color:var(--text-on-surface)}
 .talent .tl-op-in:focus-visible{box-shadow:none}
-.talent .tl-op-pts{display:inline-flex;align-items:center;gap:2px;height:30px;padding:0 4px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--mat-1)}
-.talent .tl-op-pts button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted)}
-.talent .tl-op-pts button:hover:not(:disabled){color:var(--text-on-surface);background:var(--mat-3)}
-.talent .tl-op-pts button:disabled{opacity:.3}
-.talent .tl-op-pts b{min-width:22px;text-align:center;font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums}
 .talent .tl-op .ibtn{width:32px;height:32px;background:none;border-color:transparent}
 .talent .tl-op .ibtn[aria-pressed="true"]{color:var(--error);background:var(--error-surface);border-color:var(--error-border)}
 .talent .tl-link-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--brand-secondary)}
 .talent .tl-link-btn:hover{background:var(--brand-secondary-surface)}
-.talent .tl-nota-q{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;line-height:1.45;
-  background:var(--info-surface);border:1px solid var(--info-border);color:var(--text-muted)}
-.talent .tl-nota-q svg{color:var(--info);margin-top:1px}
 .talent .tl-fe-mas{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;border-radius:22px;text-align:left;
   background:var(--mat-1);border:1px dashed var(--brand-secondary-border);transition:transform .2s var(--spring),border-color .2s ease}
 .talent .tl-fe-mas:hover{transform:translateY(-2px);border-color:var(--brand-secondary)}

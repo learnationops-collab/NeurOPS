@@ -61,7 +61,7 @@
 .thalamus.inbox .cv-origen-der .cv-ahora{flex-wrap:nowrap;gap:4px}
 .thalamus.inbox .cv-origen-der .cv-crono{border-radius:6px}
 .thalamus.inbox .cv-resolver--ico{width:24px;height:24px;padding:0;justify-content:center;border-radius:6px}
-.thalamus.inbox .cv-tarjeta .cv-pastilla,.thalamus.inbox .cv-tarjeta .ui-chip.ui-chip{border-radius:6px}
+.thalamus.inbox .cv-tarjeta .ui-chip.ui-chip{border-radius:6px}
 
 /* Tus números: arriba de Tareas, en una sola fila de cuatro. */
 .thalamus.inbox .cv-mis{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)}
