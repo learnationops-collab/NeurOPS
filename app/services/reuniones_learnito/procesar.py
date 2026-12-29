@@ -281,6 +281,9 @@ def procesar(nota):
     if a.get('estado') == 'ok' and a.get('grupal'):
         crear_tareas(nota)
         avisar(nota)
+    if a.get('estado') == 'ok' and not parseo.invitados(nota.content or ''):
+        from app.services.notas_meet import compartir
+        compartir.con_el_equipo(nota)  # sin invitados, recién ahora se sabe quién estuvo (ADR-W696)
 
 
 def pendientes():

@@ -6186,4 +6186,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La pregunta por una tarea sin dueño va siempre a quien coordina, si estuvo alguno.
   - Learnito sabe quién lee cada texto: lo delicado (reemplazos, contrataciones, desempeño, sueldos) va solo a quien coordina y no entra en el resumen.
 - **Qué se pierde:** la conversación de todos colgada de la tarjeta de la reunión. Quien pidió una tarea y no coordina la sigue en Leadership, no en la tarjeta.
-- **Consecuencias:** sin migración (`aviso.mensajes` en `analysis`). La Academia va primero: rechaza una audiencia sin cuentas en vez de heredar la de todos. El Doc de Gemini se sigue compartiendo con todo el equipo (ADR-W602) y trae los próximos pasos de todos: queda para decidir.
+- **Consecuencias:** sin migración (`aviso.mensajes` en `analysis`). La Academia va primero: rechaza una audiencia sin cuentas en vez de heredar la de todos. El Doc de Gemini se sigue compartiendo con todo el equipo (ADR-W602) y trae los próximos pasos de todos: lo resuelve ADR-W696.
+
+## ADR-W696: el Doc de Gemini de una reunión interna, solo para quienes estuvieron y quienes coordinan
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Notas de Meet (`notas_meet/compartir.py`: `es_interna`, `lectores`, `limitar`). Cambia ADR-W602 y completa ADR-W695. Pedido de Santi.
+- **Contexto:** desde el 18/12 el Doc de cada reunión se compartía con todo el equipo. Trae los próximos pasos de cada persona, así que por ahí se leía lo que ADR-W695 hizo privado.
+- **Decisión:** el Doc de una reunión interna se comparte solo con los invitados y con quienes coordinan (`visibilidad.SUPERVISORES`). Si no trae invitados, con quienes Learnito reconoció en ella; una sesión con un alumno armada en el momento (sin invitados y hablando desde la cuenta team@) no cuenta como interna. A los ya compartidos se les sacó una vez el acceso de quien no corresponde (`limitar`).
+- **Qué se pierde:** quien faltó y no estaba invitado tiene que pedir la nota.
+- **Consecuencias:** sin migración. No cambian las ventas, las sesiones con alumnos ni las clases. La grabación sigue abierta a todo el equipo. Los permisos que dio una persona a mano (editar, o cualquiera con el link) no se tocan. Volver atrás: sacar el recorte de `con_el_equipo` y correrlo sobre las notas desde `DESDE`.

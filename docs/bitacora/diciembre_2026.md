@@ -2082,3 +2082,6 @@
 ### 28/12/2026 · Las tareas de una reunión llegan en privado (ADR-W695)
 - Learnito le manda a cada uno su propia tarjeta en Reuniones, solo con sus tareas, preguntas y avisos. Lo de los demás y lo que quedó sin dueño lo ven solo Mario, Santi y Marlon, en las reuniones donde estuvieron ([visibilidad.py](../../app/services/reuniones_learnito/visibilidad.py), [procesar.py](../../app/services/reuniones_learnito/procesar.py), [tarjeta.py](../../app/services/reuniones_learnito/tarjeta.py)).
 - Los recordatorios diarios también son privados, de a una persona ([recordatorios.py](../../app/services/reuniones_learnito/recordatorios.py)), y la herramienta Reuniones sigue la misma regla ([reuniones_learnito.py](../../app/api/reuniones_learnito.py)). En la Academia, ADR-458.
+
+### 28/12/2026 · Las notas de Gemini de una reunión interna, solo para quienes estuvieron (ADR-W696)
+- El Doc se comparte con los invitados y con Mario, Santi y Marlon, no con todo el equipo; a los ya compartidos se les saca el acceso de más ([compartir.py](../../app/services/notas_meet/compartir.py)). Ventas, sesiones con alumnos, clases y grabaciones quedan igual.
