@@ -84,5 +84,5 @@ function Tabla({ titulo, url, campos }) {
 }
 
 export default function ProgramasYCobros() {
-  return <div style={{ display: 'grid', gap: 'var(--space-5)' }}>{TABLAS.map(t => <Tabla key={t.url} {...t} />)}</div>;
+  return <div style={{ display: 'grid', gap: 'var(--space-6)' }}>{TABLAS.map(t => <Tabla key={t.url} {...t} />)}</div>;
 }

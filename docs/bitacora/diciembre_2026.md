@@ -2136,3 +2136,4 @@
 - Se retiran 2Chat, la importación por CSV, la Auditoría de Leads y el Bloqueo del Reporte, con sus rutas ([admin.py](../../app/api/admin.py)).
 - Las confirmaciones las dibuja Work y no el navegador: cerrar sesión, eliminar un miembro, un taller o un alias, y marcar una agenda duplicada ([Confirm.jsx](../../frontend/src/components/standard/Confirm.jsx)).
 - Cinco librerías menos.
+- Programas y cobros y Ventas para revisar recuperan los espacios entre filas y tarjetas ([operadorEspacio.css](../../frontend/src/pages/operations/operadorEspacio.css)).

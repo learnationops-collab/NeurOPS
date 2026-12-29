@@ -23,7 +23,9 @@
    `bg-surface`). Con un tema claro pintaban texto oscuro y las pestañas del dock (hechas para fondo
    oscuro) casi no se leían. `dash-v6` (index.css) fija la paleta oscura para todo lo que lleva
    adentro, igual que el dashboard del closer: el panel queda a tono con el dock y las pestañas. */
+/* La escala de `.dc-shell`, que acá no llega: sin ella los espacios de `ln-table` y de los paneles dan cero. */
 .operador-panel{
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
   background:var(--ln-page-base, #05082D);
   border:1px solid color-mix(in srgb, var(--ln-text-out, #ffffff) 8%, transparent);
   border-radius:28px;
