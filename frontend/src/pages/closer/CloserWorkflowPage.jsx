@@ -18,7 +18,7 @@ import { useGuias } from '../../guias/GuiasContext';
 import TriageFollowUpModal from '../triage/components/TriageFollowUpModal';
 import { abrirSimulacion } from '../../sesion/simulacion';
 import CloserLeadsAudit from './audit/CloserLeadsAudit';
-import { Icono as IconoSalesMax, RUTA as RUTA_SALES_MAX, TITULO as TITULO_SALES_MAX } from '../../salesMax/colas';
+import { RUTA as RUTA_SALES_MAX } from '../../salesMax/colas';
 import SeguimientosPane from './components/SeguimientosPane';
 import SinFechaRapido from './components/seguirTriage/SinFechaRapido';
 import EsqueletoKanban from './components/EsqueletoKanban';
@@ -1484,7 +1484,6 @@ const Mazo = () => {
     // (incluye las resueltas que siguen visibles); `counts.calls`, solo lo que falta. Seguir no
     // tiene ese problema: lo resuelto sale del pool, así que ahí `dailyActivity` es la fuente.
     const llamadasHechas = counts.calls_done || 0;
-    const seguimientosHechos = dailyActivity?.seguimientos_hechos || 0;
     const seccionesDelDock = [
         ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
             marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') },
@@ -1493,9 +1492,7 @@ const Mazo = () => {
         { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
         { id: 'calls', label: 'Reportes', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
-        // «Seguir» se mudó a Sales Maximization (ADR-W694): este ítem lleva ahí. El id queda para no perder el orden de cada uno.
-        { id: 'seguimientos', label: TITULO_SALES_MAX, Icono: IconoSalesMax,
-            marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
+        // Sales Maximization (donde está lo que era «Seguir») no va acá: se entra por su tarjeta del Portal (ADR-W697).
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
         // su cartera: el dashboard comercial acotado a sus agendas (`alcance_de`, app/api/comercial.py).
         // Todas ocultas de fábrica, en Herramientas (ADR-W256); Abandonos se fija sola mientras haya por contactar.
@@ -1558,7 +1555,6 @@ const Mazo = () => {
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
-        if (id === 'seguimientos') { navigate(RUTA_SALES_MAX); return; }
         if (id === seccionDelDock) return;
         if (PASOS_DEL_MAZO.includes(id)) {
             setActiveView('inbox');

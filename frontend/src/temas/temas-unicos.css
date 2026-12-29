@@ -110,7 +110,12 @@
 }
 
 /* Sin efectos: sin humo ni vidrio, en cualquier tema. Liviano: además, sin movimiento. */
-html[data-tema][data-efectos="no"]{ --ln-humo-op:0; --ln-humo-op-i:0; --ln-blur:0px; }
+/* Sin vidrio no hay desenfoque: las ventanas y el dock son opacos y el velo tapa más. Si no, lo de atrás se lee a través
+   (simulando a alguien siempre es liviano, y la ficha dejaba ver el calendario). */
+html[data-tema][data-efectos="no"]{ --ln-humo-op:0; --ln-humo-op-i:0; --ln-blur:0px; --ln-window-bg:var(--ln-popover-bg); }
+html[data-tema="learnation"][data-tema-modo="oscuro"][data-efectos="no"]{ --ln-window-bg:#050A1E; --ln-scrim:rgba(2,6,23,.84); }
+html[data-tema][data-efectos="no"] :is(header.top-v6,.dock-v6,.ov,.cv-cal .ui-cal__head,.vc-barra){ background:var(--ln-page-base); }
+html[data-tema][data-efectos="no"] .vt.vt--modal{ background:var(--ln-window-bg); }
 html[data-tema][data-efectos="no"] *{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 html[data-tema][data-liviano="si"] *,html[data-tema][data-liviano="si"] *::before,html[data-tema][data-liviano="si"] *::after{
   transition:none !important; animation:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }

@@ -6194,3 +6194,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el Doc de una reunión interna se comparte solo con los invitados y con quienes coordinan (`visibilidad.SUPERVISORES`). Si no trae invitados, con quienes Learnito reconoció en ella; una sesión con un alumno armada en el momento (sin invitados y hablando desde la cuenta team@) no cuenta como interna. A los ya compartidos se les sacó una vez el acceso de quien no corresponde (`limitar`).
 - **Qué se pierde:** quien faltó y no estaba invitado tiene que pedir la nota.
 - **Consecuencias:** sin migración. No cambian las ventas, las sesiones con alumnos ni las clases. La grabación sigue abierta a todo el equipo. Los permisos que dio una persona a mano (editar, o cualquiera con el link) no se tocan. Volver atrás: sacar el recorte de `con_el_equipo` y correrlo sobre las notas desde `DESDE`.
+
+## ADR-W697: Sales Maximization se abre solo desde el Portal, Cash tiene dueño según el closer y Calls muestra todas las llamadas sin tomar
+
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Sales Maximization (`pages/protocolo/listas.js`, `protocolo_casos`, `protocolo_fuentes`), dock de Cierres y Triage (`CloserWorkflowPage`), ficha del lead y temas. **Enmienda:** ADR-W693 y ADR-W694. Pedido de Mario.
+- **Contexto:** Sales Maximization había quedado como un ítem más del dock de Cierres. En Cash, nadie tenía asignadas las cuotas, las señas ni los adelantos. En Calls, «No shows» mostraba 150 personas: dejaba afuera las canceladas y las reprogramadas, y cortaba en 90 días aunque se eligiera «Todo». Al simular a alguien, la ficha dejaba ver el calendario de atrás.
+- **Decisión:**
+  - **Entrada:** la tarjeta del Portal. Sale del dock de Cierres y de Triage. Los bloques del calendario y «Por seguir» siguen llevando ahí.
+  - **Asignado en Cash** (`cuotas` y `adelantos`): Marlon Garcia y Andrés Aguilar conservan lo que cerraron; lo de cualquier otro closer, o sin closer, es de Dari González (`CONSERVAN` y `HEREDERO`). Es una regla, no datos guardados: vale para lo que entre después, y lo que se asigna a mano manda. Calls, Viejos y Sales calls siguen repartidos entre Dari y Andrés.
+  - **Calls:** «No shows» pasa a «Sin tomar» y suma canceladas y reprogramadas. Ninguno de los tres tabs corta por antigüedad: el período lo pone el filtro. «Viejos» no cambia, así que una persona puede estar en Calls y en Viejos.
+  - **Modo liviano y sin efectos:** no hay desenfoque, así que las ventanas y el dock pasan a ser opacos (`--ln-window-bg`) y el velo tapa más. Simular a alguien siempre usa el modo liviano.
+- **Qué se pierde (nombrado):** desde Cierres ya no se llega a Sales Maximization con un toque del dock, ni se ve ahí la cuenta de seguimientos hechos; la de pendientes queda en «Por seguir».
+- **Consecuencias:** sin migración y sin escribir datos. Las llamadas archivadas sin reporte y las tomadas sin motivo cargado siguen solo en Sales calls: no se sabe si se tomaron o por qué no cerraron. El rol triage puede trabajar las cuotas, pero no registrar pagos (`permisos_de`).

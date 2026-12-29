@@ -301,8 +301,14 @@ def _fuera_de_la_fuente(ids, protocolo='cash', eventos=None):
                         'nombre': c.full_name or c.email or 'Sin nombre', 'telefono': c.phone or '',
                         'ig': c.instagram or '', 'email': c.email, 'fecha': None, 'fuera': True}
     if protocolo != 'cash' and salida:
-        ventas = Ventas()
+        from app.services.closer_followup_service import CarteraEnLote
+
+        ventas, lote = Ventas(), CarteraEnLote(list(salida))
         for cid, f in salida.items():
+            # El closer también acá: al pagar todo, el caso no cambia de dueño en las estadísticas.
+            cita = lote.ultima_cita.get(cid)
+            closer = lote.closer_de(cita) if cita is not None else None
+            f.update(closer=closer.username if closer else None, closer_id=closer.id if closer else None)
             _con_plan(f, ventas, (), 0)
             primero = next(iter((eventos or {}).get(cid, ())), None)
             antes = [t for t, _, dia in f['plan']['pagos'] if primero and dia and dia < primero['t'].date().isoformat()]
@@ -345,7 +351,7 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
             e['toca'] = False
         f.pop('compro', None)
         f.update(e)
-        f['asignado_id'] = pc.asignado_a(cid, a_mano, entre)
+        f['asignado_id'] = pc.asignado_a(protocolo, cid, a_mano, entre, f.get('closer_id'))
         f['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos.get(cid, ())]
         salida.append(f)
     return salida

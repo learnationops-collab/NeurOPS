@@ -29,7 +29,7 @@ const PASOS = [
         mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Dashboard', 'Mi cartera'],
             nota: 'Salieron del dock: ahora están en Toolbox.' },
         titulo: 'Un dock más corto',
-        texto: 'En el dock quedan Confirmar, Reportes, Sales Maximization y Diario. Lo demás está en Toolbox, y solo con lo que es tuyo.',
+        texto: 'En el dock quedan Confirmar, Conversaciones, Reportes y Diario. Sales Maximization se abre desde el Portal y lo demás está en Toolbox, solo con lo que es tuyo.',
     },
     {
         id: 'inbox',

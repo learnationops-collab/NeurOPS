@@ -45,6 +45,11 @@ TANDA = 500
 # Entre quiénes se reparte Cash Protocol mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
 # González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de baja deja de recibir.
 REPARTO = {'cash': (1143, 1147)}
+# Lo de la sección «Cash» (cuotas, señas, adelantos y upsells) no se reparte: Marlon Garcia y Andrés Aguilar siguen con
+# lo que cerraron, y lo de cualquier otro closer (los que ya no están) es de Dari González (Mario, 29/12/2026, ADR-W697).
+HEREDAN = ('cuotas', 'adelantos')
+HEREDERO = 1143
+CONSERVAN = (1135, 1147)
 # El funnel de Thalamus de Cash Protocol y su evento: el link que se manda para agendar. Lo que se agenda ahí es lo
 # único que se cuenta como cash del protocolo. El link no dice qué es (app/agendas_v2/operacion.py, FUNNELS_RESERVADOS).
 FUNNEL_CASH = 'aceleracion'
@@ -230,16 +235,21 @@ def asignaciones(protocolo):
 
 def reparto(protocolo):
     """Las personas activas entre las que se reparte la lista."""
-    ids = REPARTO.get(protocolo, ())
+    ids = (HEREDERO, *CONSERVAN) if protocolo in HEREDAN else REPARTO.get(protocolo, ())
     activas = {u.id: u for u in User.query.filter(User.id.in_(ids)) if u.is_active} if ids else {}
     return [activas[i] for i in ids if i in activas]
 
 
-def asignado_a(client_id, a_mano, entre):
-    """De quién es: lo que se eligió a mano o, si nadie tocó nada, el reparto por partes iguales. Sale del id, así
-    que no cambia de un día para el otro ni al entrar gente nueva."""
+def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None):
+    """De quién es: lo que se eligió a mano o, si nadie tocó nada, el de siempre. En cuotas y adelantos, su closer si
+    conserva lo suyo y si no quien hereda; en el resto, el reparto por partes iguales, que sale del id: no cambia de un
+    día para el otro ni al entrar gente nueva."""
     if client_id in a_mano:
         return a_mano[client_id]
+    if protocolo in HEREDAN:
+        dueno = closer_id if closer_id in CONSERVAN else HEREDERO
+        activos = {u.id for u in entre}
+        return next((i for i in (dueno, HEREDERO) if i in activos), None)
     return entre[client_id % len(entre)].id if entre else None
 
 

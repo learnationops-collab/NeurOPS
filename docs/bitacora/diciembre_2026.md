@@ -2085,3 +2085,9 @@
 
 ### 28/12/2026 · Las notas de Gemini de una reunión interna, solo para quienes estuvieron (ADR-W696)
 - El Doc se comparte con los invitados y con Mario, Santi y Marlon, no con todo el equipo; a los ya compartidos se les saca el acceso de más ([compartir.py](../../app/services/notas_meet/compartir.py)). Ventas, sesiones con alumnos, clases y grabaciones quedan igual.
+
+### 29/12/2026 · Sales Maximization solo desde el Portal, Cash con dueño y todas las llamadas sin tomar (ADR-W697)
+- Sale del dock de Cierres y de Triage: se entra por su tarjeta del Portal ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)). Los bloques del calendario siguen llevando ahí.
+- En Cash, lo que cerraron Marlon Garcia y Andrés Aguilar queda asignado a cada quien y todo lo demás, a Dari González ([protocolo_casos.py](../../app/services/protocolo_casos.py), [protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)). Lo que se asigna a mano manda.
+- En Calls, «No shows» pasa a «Sin tomar»: suma canceladas y reprogramadas, y ningún tab corta en 90 días ([listas.js](../../frontend/src/pages/protocolo/listas.js)).
+- La ficha ya no deja ver lo de atrás al simular a alguien o sin efectos ([temas-unicos.css](../../frontend/src/temas/temas-unicos.css)). El avatar del closer no se sale de su botón, el teléfono se lee entero y las notas se ajustan al alto para que «Reprogramar», «Canceló» y «No show» se vean sin bajar ([ficha.css](../../frontend/src/components/ficha/ficha.css), [confirmacion.css](../../frontend/src/components/ficha/tabs/confirmacion/confirmacion.css)).
