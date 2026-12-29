@@ -6245,3 +6245,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Orden de Calls:** no cierre logístico, no cierre por miedo, no shows.
   - **Objeciones.** Lo que el triage descalificó por «No tenía dinero» cuenta como logística marcada por el equipo, sin escribir nada: se deriva al leer, y si después alguien marca otra cosa, manda lo marcado. Las que tenían el motivo escrito y no el tipo se clasificaron una vez leyendo el texto, con la marca de la IA (`payload.ia`, igual que ADR-W691); donde el texto no dice por qué, quedan sin marcar. En las llamadas que no se tomaron no se ofrece marcar: nadie habló.
 - **Consecuencias:** sin migración. El tipo se pide al reportar «No cerró» desde el 21/12/2026 (ADR-W617). «Lo va a pensar» del triage y «Sin oferta» del closer todavía no lo piden: esas llamadas siguen llegando sin objeción.
+
+## ADR-W701: la grabación de una reunión interna, solo para quienes estuvieron y quienes coordinan
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Notas de Meet (`notas_meet/compartir.py`). Completa ADR-W696 y cambia ADR-W602. Pedido de Santi.
+- **Contexto:** con el Doc ya limitado, la grabación de la misma reunión seguía abierta a todo el equipo.
+- **Decisión:** la grabación sigue la misma regla que el Doc (`es_interna`, `lectores`), y `limitar` saca de los dos archivos el acceso de quien no corresponde. Se corrió una vez sobre las ya compartidas.
+- **Qué se pierde:** quien faltó y no estaba invitado tiene que pedir el video.
+- **Consecuencias:** sin migración. No cambian las ventas, las sesiones con alumnos ni las clases. Cuando la grabación es de otra cuenta que la que leyó la nota (las que graba team@ y lee santiago@), Work no puede tocar sus permisos: queda como la dejó Meet, sin abrirse al equipo. Los permisos dados a mano no se tocan.

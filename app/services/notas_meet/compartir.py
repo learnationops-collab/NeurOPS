@@ -4,8 +4,8 @@ Meet deja los archivos solo para la cuenta dueña (team@, santiago@, mario@): ni
 abrir. La regla:
 - **Todas, desde DESDE:** la grabación y la nota, de lectura para el equipo (los usuarios activos de Work, cada
   uno por su email: varios usan Gmail). Se hace al leer la nota (sincronizar.py), sin mandar aviso por email.
-- **Las reuniones internas** (`es_interna`): la nota, solo para quienes estuvieron y quienes coordinan, porque trae las
-  tareas de todos (ADR-W696). La grabación sigue como las demás.
+- **Las reuniones internas** (`es_interna`): la nota y la grabación, solo para quienes estuvieron y quienes coordinan,
+  porque traen las tareas de todos (ADR-W696 y ADR-W701).
 - **Las clases grupales:** además, la grabación para cualquiera con el link, para que la vea el alumno en
   Sesiones grupales. Lo pide la Academia, que es la que sabe qué es una clase (POST /notas/<id>/compartir-publico).
 
@@ -80,7 +80,7 @@ def es_interna(nota):
 
 
 def lectores(nota, emails):
-    """De `emails`, quiénes pueden abrir el Doc de una reunión interna: los invitados, quienes coordinan y, si el Doc
+    """De `emails`, quiénes pueden abrir los archivos de una reunión interna: los invitados, quienes coordinan y, si el Doc
     no trae invitados (una reunión armada en el momento), a quienes Learnito reconoció en ella."""
     gente = parseo.invitados(nota.content or '')
     if not gente:
@@ -91,32 +91,38 @@ def lectores(nota, emails):
 
 
 def limitar(nota, emails, aplicar=False):
-    """Le saca el Doc de una reunión interna a quien no le corresponde. Solo toca permisos de lectura de gente del
-    equipo (`emails`), los que dio Work. Devuelve los emails quitados (o que se quitarían); None si no se pudo."""
+    """Le saca la grabación y el Doc de una reunión interna a quien no le corresponde. Solo toca permisos de lectura de
+    gente del equipo (`emails`), los que dio Work. Devuelve los (archivo, email) quitados (o que se quitarían); None si
+    no se pudo."""
     if not es_interna(nota):
         return []
     drive = _drive(nota)
     if not drive:
         return None
     pueden, quitados = lectores(nota, emails), []
-    for p in _permisos(drive, nota.drive_file_id):
-        email = (p.get('emailAddress') or '').lower()
-        if p['type'] != 'user' or p['role'] != 'reader' or email not in emails or email in pueden:
-            continue
-        if aplicar:
-            drive.permissions().delete(fileId=nota.drive_file_id, permissionId=p['id'], supportsAllDrives=True).execute()
-        quitados.append(email)
+    for file_id in _archivos(nota):
+        try:
+            for p in _permisos(drive, file_id):
+                email = (p.get('emailAddress') or '').lower()
+                if p['type'] != 'user' or p['role'] != 'reader' or email not in emails or email in pueden:
+                    continue
+                if aplicar:
+                    drive.permissions().delete(fileId=file_id, permissionId=p['id'], supportsAllDrives=True).execute()
+                quitados.append((file_id, email))
+        except HttpError as e:
+            logger.error(f'[NOTAS_MEET] No se pudo limitar {file_id} (nota {nota.id}): {e}')
     return quitados
 
 
 def con_el_equipo(nota, emails=None):
-    """Comparte la grabación con el equipo y la nota con quien corresponde. Devuelve cuántos permisos sumó; None si no se pudo."""
+    """Comparte la grabación y la nota con quien corresponde. Devuelve cuántos permisos sumó; None si no se pudo."""
     if not nota.meeting_at or nota.meeting_at < DESDE:
         return 0
     drive = _drive(nota)
     if not drive:
         return None
     emails = (emails if emails is not None else equipo()) - {nota.account_email} - conexion.sin_compartir()
+    para = lectores(nota, emails) if es_interna(nota) else emails
     sumados = 0
     for file_id in _archivos(nota):
         try:
@@ -126,7 +132,6 @@ def con_el_equipo(nota, emails=None):
             continue
         ya = {(p.get('emailAddress') or '').lower() for p in permisos}
         ids = {p.get('id') for p in permisos}
-        para = lectores(nota, emails) if file_id == nota.drive_file_id and es_interna(nota) else emails
         for email in sorted(para - ya - _SIN_CUENTA):
             try:
                 creado = drive.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,

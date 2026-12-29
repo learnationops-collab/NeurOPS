@@ -2108,3 +2108,6 @@
 - Calls se ordena logístico, miedo y no shows, y suma la columna «Closer inicial» al lado de Asignado ([listas.js](../../frontend/src/pages/protocolo/listas.js), [Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx)).
 - Las llamadas de Mario que no cerraron son de Dari; sus cierres siguen siendo suyos en Cash ([protocolo_casos.py](../../app/services/protocolo_casos.py)).
 - Lo que el triage descalificó por «No tenía dinero» aparece como logística marcada por el equipo ([objeciones_service.py](../../app/services/objeciones_service.py)).
+
+### 29/12/2026 · La grabación de una reunión interna, solo para quienes estuvieron (ADR-W701)
+- Sigue la misma regla que las notas de Gemini: invitados y quienes coordinan. Las ya compartidas también se limitan. Ventas, sesiones con alumnos y clases quedan igual ([compartir.py](../../app/services/notas_meet/compartir.py)).
