@@ -6300,3 +6300,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Descartado:** editor al costado (B) y lista con vista de teléfono (C): los dos separan el texto del recorrido.
 - **Qué se pierde:** el mapa queda más alto. La cifra de repitientes sale de arriba y queda en el filtro de la lista. Un mensaje al que se le cambia el nombre pierde su historia.
 - **Consecuencias:** sin migración. Cada «Mejorar» es una llamada a Claude y queda en el registro de uso (`workshop_mejorar_mensaje`). Los íconos son parte del mensaje de WhatsApp: la pantalla sigue sin emojis.
+
+## ADR-W708: los botones Grabación y Transcripción abren también Fathom, y no dependen de la cookie
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Notas de Meet (`api/notas_meet.llamada`). Corrige ADR-W619. Pedido de Marlon por Ágora.
+- **Contexto:** sin la cookie de Work, el botón mandaba a `/login` y de ahí al portal, y el link se perdía, aunque la app siguiera abierta con su token. Además solo buscaba las notas de Gemini: desde el 21/12, ninguna de las 15 llamadas hechas de Andy tenía nota, y sus grabaciones estaban en el link de Fathom de la ficha.
+- **Decisión:** sin cookie, la página pide el enlace con el token del navegador (`GET /api/notas-meet/llamada/<agenda>/<que>`); sin token, pide entrar y volver a tocar. Se abre lo de Gemini y, si no hay, el link de Fathom.
+- **Qué se pierde:** en Fathom, los dos botones abren la misma página, que tiene el video y la transcripción.
+- **Consecuencias:** sin migración. Sirve también para las tarjetas ya mandadas con botones. Una llamada sin Gemini ni Fathom sigue sin grabación y la página lo dice.

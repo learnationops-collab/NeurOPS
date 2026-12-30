@@ -10,11 +10,11 @@ import os
 import threading
 
 from flask import Blueprint, current_app, jsonify, redirect, request, session
-from flask_login import current_user
+from flask_login import current_user, login_required
 
 from app import db
 from app.decorators import admin_required
-from app.models import MeetingNote
+from app.models import Appointment, MeetingNote
 from app.services.google_service import GoogleService
 from app.services.notas_meet import categorias, conexion, series, sin_agenda, sincronizar
 
@@ -201,15 +201,53 @@ def vuelta_de_google(state, redirect_uri, destino=True):
 # --- La grabación de una llamada, desde las tarjetas de Ágora (Marlon, 19/12/2026, ADR-W619) ---------------------
 # La tarjeta sale al reportar y la nota de Gemini llega minutos después: el link es fijo y resuelve al abrirlo.
 
+_SIN_GRABACION = ('Esta llamada todavía no tiene grabación. Gemini la deja unos minutos después de que termina; si pasó más de '
+                  'una hora, no se grabó (alguien tiene que entrar con una cuenta de la empresa) ni se cargó el link de Fathom.')
+
+
+def _enlace_de_llamada(appt_id, que):
+    """A dónde lleva el botón: lo de Gemini y, si no hay, el link de Fathom que el closer cargó en la ficha."""
+    notas = (MeetingNote.query.filter_by(appointment_id=appt_id)
+             .order_by(MeetingNote.meeting_at.desc().nullslast(), MeetingNote.id.desc()).all())
+    appt = db.session.get(Appointment, appt_id)
+    fathom = (appt.fathom_url or '').strip() if appt else ''
+    doc = notas[0].doc_url if notas else None
+    if que == 'grabacion':
+        return next((n.recording_url for n in notas if n.recording_url), None) or fathom or doc
+    return doc or fathom or None
+
+
+@bp.route('/api/notas-meet/llamada/<int:appt_id>/<any(grabacion, transcripcion):que>', methods=['GET'])
+@login_required
+def llamada_enlace(appt_id, que):
+    return jsonify({'url': _enlace_de_llamada(appt_id, que)}), 200
+
+
 @bp.route('/llamada/<int:appt_id>/<any(grabacion, transcripcion):que>', methods=['GET'])
 def llamada(appt_id, que):
     if not current_user.is_authenticated:
-        return redirect('/login')
-    nota = (MeetingNote.query.filter_by(appointment_id=appt_id)
-            .order_by(MeetingNote.meeting_at.desc().nullslast(), MeetingNote.id.desc()).first())
-    if nota is None:
-        return _pagina('Esta llamada todavía no tiene grabación. Gemini la deja unos minutos después de que termina; '
-                       'si pasó más de una hora, la llamada no se grabó (alguien tiene que entrar con una cuenta de la empresa).')
-    if que == 'grabacion' and nota.recording_url:
-        return redirect(nota.recording_url)
-    return redirect(nota.doc_url)
+        # La cookie puede faltar con Work abierto (la app entra con el token del navegador): mandar a /login terminaba
+        # en el portal y el link se perdía (Marlon, 30/12/2026). La página pide el enlace con ese token.
+        return _pagina(_ABRIR.replace('__API__', f'/api/notas-meet/llamada/{appt_id}/{que}').replace('__SIN__', _SIN_GRABACION))
+    url = _enlace_de_llamada(appt_id, que)
+    return redirect(url) if url else _pagina(_SIN_GRABACION)
+
+
+_ABRIR = '''<span id="m">Abriendo la llamada…</span></p>
+<p id="e" hidden><a href="/login" target="_blank">Entrar a Work</a></p>
+<script>
+(async () => {
+  const decir = (t, entrar) => { document.getElementById('m').textContent = t; document.getElementById('e').hidden = !entrar; };
+  const entrar = () => decir('Entrá a Work y volvé a tocar el botón.', true);
+  let token = null;
+  try { token = sessionStorage.getItem('auth_token') || localStorage.getItem('auth_token'); } catch (e) { /* sin almacenamiento */ }
+  if (!token) return entrar();
+  try {
+    const r = await fetch('__API__', { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401) return entrar();
+    if (!r.ok) throw new Error(r.status);
+    const { url } = await r.json();
+    if (url) location.replace(url); else decir('__SIN__');
+  } catch (e) { decir('No se pudo abrir la llamada. Recargá la página para probar de nuevo.'); }
+})();
+</script><p>'''

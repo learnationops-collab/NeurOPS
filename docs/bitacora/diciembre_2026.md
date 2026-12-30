@@ -2155,3 +2155,6 @@
 - Cada mensaje dice cuántos lo leyeron la última vez que salió ([flujo_historial.py](../../app/whatsapp/flujo_historial.py)).
 - En vivo abre con qué parte del pico agendó y se compara con una de las últimas 6 clases ([Resultado.jsx](../../frontend/src/pages/workshop/vivo/Resultado.jsx), [workshop_sala_service.py](../../app/services/workshop_sala_service.py)).
 - Al escribir, el mapa pasa a tamaño real y deja a la vista los íconos y la propuesta de Learnito, que quedaban debajo de la barra ([useVista.js](../../frontend/src/pages/workshop/broadcasts/lienzo/useVista.js)).
+
+### 30/12/2026 · Reportes y Wins: los botones Grabación y Transcripción abren la llamada (ADR-W708)
+- Ya no terminan en el portal cuando falta la cookie de Work, y si la llamada se grabó con Fathom abren ese link ([notas_meet.py](../../app/api/notas_meet.py)).
