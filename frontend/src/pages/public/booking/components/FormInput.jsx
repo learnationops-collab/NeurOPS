@@ -9,7 +9,7 @@ const FormInput = ({ label, icon, placeholder, value, onChange, type = "text" })
             </div>
             <input
                 type={type}
-                className="w-full bg-main border border-base rounded-2xl py-5 pl-16 pr-6 text-base outline-none focus:ring-2 focus:ring-primary/50 transition-all font-bold placeholder:text-muted/20"
+                className="w-full bg-main border border-base rounded-2xl py-5 pl-16 pr-6 text-base outline-none focus:ring-2 focus:ring-primary/50 transition-all font-bold placeholder:text-muted/70"
                 placeholder={placeholder}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

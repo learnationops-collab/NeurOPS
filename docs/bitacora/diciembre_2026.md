@@ -2184,3 +2184,7 @@
 - La limpieza del 28/12 (`3fa586b3e`) borró la pestaña porque se cargaba con `import.meta.glob` y ningún import la nombraba; la ficha mostraba «todavía no está disponible». Vuelve con sus sub-vistas ([TabAcciones.jsx](../../frontend/src/components/ficha/tabs/TabAcciones.jsx)).
 - Resultado y Acciones se cargan con `import()` directo: si falta el archivo, el build falla ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
 - «Dar de baja» y «Revertir baja» ya no dicen que se corta el acceso a la Academia: desde el 19/10 sigue hasta su vencimiento ([SubVistasCobro.jsx](../../frontend/src/components/ficha/acciones/SubVistasCobro.jsx)). En teléfono, las acciones van debajo de la deuda.
+
+### 30/12/2026 · Auditoría: los colores con transparencia se ven
+- Fondos suaves, bordes y sombras del color del tema (`bg-primary/20` y similares) no pintaban nada en reservas, Formularios, reporte de errores, botones y ventanas ([tailwind.config.cjs](../../frontend/tailwind.config.cjs)).
+- Los ejemplos de los campos de reservas pasan al 70 % para que se lean ([FormInput.jsx](../../frontend/src/pages/public/booking/components/FormInput.jsx)).

@@ -47,7 +47,7 @@ const ContactStep = ({
                             </div>
                             <input
                                 type="tel"
-                                className="flex-1 bg-main border border-base rounded-2xl py-5 px-6 text-base outline-none focus:ring-2 focus:ring-primary/50 font-bold placeholder:text-muted/20 hover:border-primary/30 transition-all"
+                                className="flex-1 bg-main border border-base rounded-2xl py-5 px-6 text-base outline-none focus:ring-2 focus:ring-primary/50 font-bold placeholder:text-muted/70 hover:border-primary/30 transition-all"
                                 placeholder="123456789"
                                 value={contactData.phone}
                                 onChange={(e) => setContactData({ ...contactData, phone: e.target.value })}

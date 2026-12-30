@@ -1,3 +1,11 @@
+// Los colores del tema son variables: sin esto, `bg-primary/20` no genera nada (Tailwind no puede ponerle
+// transparencia a un `var()`). Sin transparencia queda el `var()` de siempre.
+const tono = (variable) => ({ opacityValue }) => (
+    opacityValue === undefined || String(opacityValue).startsWith('var(')
+        ? `var(${variable})`
+        : `color-mix(in srgb, var(${variable}) ${Number((opacityValue * 100).toFixed(2))}%, transparent)`
+);
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
@@ -9,52 +17,52 @@ module.exports = {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: 'var(--color-primary)',
-                    foreground: 'var(--primary-foreground)',
+                    DEFAULT: tono('--color-primary'),
+                    foreground: tono('--primary-foreground'),
                 },
-                'primary-hover': 'var(--color-primary-hover)',
+                'primary-hover': tono('--color-primary-hover'),
                 secondary: {
-                    DEFAULT: 'var(--color-secondary)',
-                    foreground: 'var(--secondary-foreground)',
+                    DEFAULT: tono('--color-secondary'),
+                    foreground: tono('--secondary-foreground'),
                 },
-                'secondary-hover': 'var(--color-secondary-hover)',
-                accent: 'var(--color-accent)',
-                surface: 'var(--color-surface)',
-                'surface-hover': 'var(--color-surface-hover)',
+                'secondary-hover': tono('--color-secondary-hover'),
+                accent: tono('--color-accent'),
+                surface: tono('--color-surface'),
+                'surface-hover': tono('--color-surface-hover'),
                 /* --- shadcn/rare-ui semantic tokens ---
                    Bridged onto the existing theme vars above (not new brand colors) so
                    components from the rare-ui registry inherit the app's live theme/dark
                    mode automatically. See src/index.css for the --background/--card/etc
                    definitions. */
-                background: 'var(--background)',
-                foreground: 'var(--foreground)',
+                background: tono('--background'),
+                foreground: tono('--foreground'),
                 card: {
-                    DEFAULT: 'var(--card)',
-                    foreground: 'var(--card-foreground)',
+                    DEFAULT: tono('--card'),
+                    foreground: tono('--card-foreground'),
                 },
                 popover: {
-                    DEFAULT: 'var(--popover)',
-                    foreground: 'var(--popover-foreground)',
+                    DEFAULT: tono('--popover'),
+                    foreground: tono('--popover-foreground'),
                 },
                 muted: {
-                    DEFAULT: 'var(--muted)',
-                    foreground: 'var(--muted-foreground)',
+                    DEFAULT: tono('--muted'),
+                    foreground: tono('--muted-foreground'),
                 },
                 destructive: {
-                    DEFAULT: 'var(--destructive)',
-                    foreground: 'var(--destructive-foreground)',
+                    DEFAULT: tono('--destructive'),
+                    foreground: tono('--destructive-foreground'),
                 },
-                border: 'var(--color-border)',
-                input: 'var(--color-border)',
-                ring: 'var(--color-primary)',
+                border: tono('--color-border'),
+                input: tono('--color-border'),
+                ring: tono('--color-primary'),
             },
             backgroundColor: {
-                main: 'var(--color-bg)',
-                glass: 'var(--glass-bg)',
+                main: tono('--color-bg'),
+                glass: tono('--glass-bg'),
             },
             textColor: {
-                base: 'var(--color-text-base)',
-                muted: 'var(--color-text-muted)',
+                base: tono('--color-text-base'),
+                muted: tono('--color-text-muted'),
             },
             borderRadius: {
                 main: 'var(--radius-main)',
@@ -69,9 +77,9 @@ module.exports = {
                 header: 'var(--font-header)',
             },
             borderColor: {
-                base: 'var(--color-border)',
-                'base-hover': 'var(--color-border-hover)',
-                glass: 'var(--glass-border)',
+                base: tono('--color-border'),
+                'base-hover': tono('--color-border-hover'),
+                glass: tono('--glass-border'),
             },
             backdropBlur: {
                 glass: 'var(--glass-blur)',
