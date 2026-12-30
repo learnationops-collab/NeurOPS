@@ -5,13 +5,13 @@ Reemplaza al flujo «New Sales» de n8n (sus avisos a Discord, el WhatsApp inter
 SheetsService.post_to_sheets, con el mismo interruptor que el webhook de n8n (`enviar_webhook`): una
 corrección que no reenvía no avisa.
 
-Se arma en un hilo unos segundos después del registro: el plan de cuotas y la venta (Sale) se guardan en la
-misma request, después del pago, y la tarjeta los muestra.
+Se arma en un hilo cuando termina la request: el plan de cuotas se guarda ahí mismo, después del pago y de la hoja
+de Google, que puede tardar 30 s. Con una espera fija la tarjeta salía con el plan anterior (ADR-W710).
 """
 import threading
 import time
 
-from flask import current_app
+from flask import after_this_request, current_app, has_request_context
 
 from app import db
 from app.services.discord_avisos import onboarding
@@ -19,7 +19,7 @@ from app.services.discord_avisos.tarjeta import Aviso, avisar, corto
 from app.services.discord_avisos.venta_tarjeta import (SELLO, agenda, cuentas, fuente, linea_de_pagos, persona, plata,
                                                         segmento, titulo_del_plan, triage_de)
 
-ESPERA = 4  # segundos, para que la request termine de guardar el plan
+ESPERA = 4  # segundos; solo fuera de una request, donde no hay un final que esperar
 
 # (emoji, título, tono) por tipo canónico de pago (SheetsService.parse_tipo_pago).
 TIPOS = {
@@ -130,15 +130,16 @@ def canales(pago):
 
 
 def avisar_pago(pago_id, convirtio_sena=False):
-    """Avisa el pago `pago_id` en un hilo. Nunca lanza."""
+    """Avisa el pago `pago_id` en un hilo, cuando la request ya guardó todo. Nunca lanza."""
     app = current_app._get_current_object()
+    al_terminar = has_request_context() and not app.testing
 
     def correr():
         with app.app_context():
             try:
                 from app.models import FinancialSale
 
-                if not app.testing:
+                if not app.testing and not al_terminar:
                     time.sleep(ESPERA)
                 pago = db.session.get(FinancialSale, pago_id)
                 if pago:
@@ -151,7 +152,13 @@ def avisar_pago(pago_id, convirtio_sena=False):
             finally:
                 db.session.remove()
 
+    hilo = threading.Thread(target=correr, daemon=True, name='discord-venta')
     if app.testing:
         correr()
+    elif al_terminar:
+        @after_this_request
+        def arrancar(respuesta):
+            hilo.start()
+            return respuesta
     else:
-        threading.Thread(target=correr, daemon=True, name='discord-venta').start()
+        hilo.start()

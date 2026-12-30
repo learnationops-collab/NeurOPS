@@ -2171,3 +2171,8 @@
 
 ### 30/12/2026 · Formularios: el botón «Vincular Lead» se vuelve a ver
 - En modo claro era texto blanco sobre fondo claro ([FormsManagementPage.jsx](../../frontend/src/pages/shared/FormsManagementPage.jsx)).
+
+### 30/12/2026 · Ventas: un pago repetido se pregunta y la tarjeta de Wins muestra el plan nuevo (ADR-W710)
+- Si ya hay un pago igual de esa semana, la ficha pregunta si es el mismo. Si lo es, actualiza el reporte y las cuotas sin cargar otro ([pago_repetido_service.py](../../app/services/pago_repetido_service.py), [fichaApi.js](../../frontend/src/components/ficha/fichaApi.js)).
+- La tarjeta sale cuando terminó de guardarse el plan de cuotas ([venta.py](../../app/services/discord_avisos/venta.py)).
+- Corregida la venta con la seña repetida: 50 pagados y una cuota de 1.450.

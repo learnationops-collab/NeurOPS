@@ -572,7 +572,7 @@ def _resultado_del_arbol(appt, datos, usuario):
 
 # Claves del payload de venta que son instrucciones para esta capa y NO campos de la venta: no
 # pueden viajar a Sheets ni a n8n.
-CLAVES_NO_DE_VENTA = ('liquidar_saldo', 'respuestas')
+CLAVES_NO_DE_VENTA = ('liquidar_saldo', 'respuestas', 'mismo_pago', 'otro_pago')
 
 
 def _payload_de_venta(appt, usuario, datos):
@@ -707,7 +707,20 @@ def venta(appt, datos, usuario):
     """
     if isinstance(datos.get('venta'), dict):
         return _venta_del_arbol(appt, datos, usuario)
-    return _declarar(appt, datos, usuario)
+    from app.services import pago_repetido_service as repetido
+
+    mismo = _pago_ya_cargado(appt, datos, datos)
+    return repetido.reusar(appt, mismo, datos) if mismo else _declarar(appt, datos, usuario)
+
+
+def _pago_ya_cargado(appt, datos, venta_):
+    """El pago igual que ya estaba, si dijeron que es el mismo (ADR-W710). Levanta para preguntar."""
+    from app.services import pago_repetido_service as repetido
+    from app.services.sheets_service import SheetsService
+
+    marca = venta_.get('marca_temporal')
+    return repetido.revisar(appt, datos, venta_.get('tipo_pago'), venta_.get('monto'),
+                            SheetsService._parse_date(marca) if marca else None)
 
 
 # --- La venta entera, desde el arbol de «Resultado» ---------------------------------------------
@@ -861,7 +874,9 @@ def _venta_del_arbol(appt, datos, usuario):
     cuota = _cuota_a_cobrar(appt, datos.get('cuota_cobrada'))
     _exigir_plan_si_queda_saldo(venta_, datos)
 
-    resultado = _declarar(appt, venta_, usuario)
+    from app.services import pago_repetido_service as repetido
+    mismo = _pago_ya_cargado(appt, datos, venta_)
+    resultado = repetido.reusar(appt, mismo, venta_) if mismo else _declarar(appt, venta_, usuario)
     client_id = resultado.get('client_id') or appt.client_id
     avisos = []
 
@@ -882,7 +897,9 @@ def _venta_del_arbol(appt, datos, usuario):
                              lambda: aplicar_cambios(appt, cambios, usuario))
 
     plan = None
-    if cuota is not None:
+    if cuota is not None and mismo and repetido.cuota_ya_cobrada(cuota, mismo):
+        pass
+    elif cuota is not None:
         from app.services.installment_service import InstallmentService
 
         monto = datos['cuota_cobrada'].get('monto')
@@ -891,7 +908,8 @@ def _venta_del_arbol(appt, datos, usuario):
                                                                      estado='pagado'))
     elif isinstance(datos.get('plan_cuotas'), dict):
         plan = _despues_de_la_venta(avisos, 'La venta se guardó, pero el plan de cuotas no',
-                                    lambda: plan_cuotas(appt, datos['plan_cuotas'], usuario))
+                                    lambda: plan_cuotas(appt, repetido.plan_sin_duplicar(datos['plan_cuotas'], mismo)
+                                                        if mismo else datos['plan_cuotas'], usuario))
     _cerrar_planes_pagos(resultado)
 
     academia = None

@@ -217,6 +217,11 @@ def crear(appt, datos, usuario):
     tipo_pago = f'{codigo} - {TIPOS[tipo]}'
     sale_id = _venta_elegida(datos.get('sale_id'), appt.client.id, codigo)
 
+    from app.services import pago_repetido_service
+    mismo = pago_repetido_service.revisar(appt, datos, tipo_pago, monto, datetime.combine(dia, time()))
+    if mismo:
+        return _respuesta(appt, mismo, pago_repetido=True)
+
     cliente = appt.client
     # El triage no cobra: un pago cargado sobre su agenda es de quien lo carga, no suyo.
     from app.services.triage_service import es_de_triage

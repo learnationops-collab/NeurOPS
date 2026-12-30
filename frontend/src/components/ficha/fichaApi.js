@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { confirmDialog } from '../standard/Confirm';
 
 /**
  * Todas las llamadas HTTP de la ficha, en un solo lugar.
@@ -210,6 +211,23 @@ const CONSULTAS = {
 export const ACCIONES = Object.keys(RUTAS);
 
 /**
+ * El pago ya estaba cargado (409 con `repetido`, ADR-W710): pregunta y reintenta con la respuesta.
+ * Cancelar no guarda nada y lo dice.
+ */
+const preguntarRepetido = async (err, reintentar) => {
+    const datos = err?.response?.data;
+    if (!datos?.repetido) throw err;
+    const respuesta = await confirmDialog({
+        title: datos.message, detail: 'Si es el mismo, se actualiza el reporte sin cargarlo otra vez.',
+        confirmLabel: 'Es el mismo', altLabel: 'Es otro pago',
+    });
+    if (respuesta === true) return reintentar({ mismo_pago: datos.repetido.pago_id });
+    if (respuesta === 'alt') return reintentar({ otro_pago: true });
+    datos.message = 'No se guardó nada: falta decir si es el mismo pago.';
+    throw err;
+};
+
+/**
  * Ejecuta una acción. Lanza si el nombre no está en el mapa: un typo en una pestaña
  * tiene que explotar en desarrollo, no quedar en un `no-op` silencioso que parece
  * un backend caído.
@@ -218,7 +236,9 @@ export const ejecutarAccion = (nombre, appointmentId, payload = {}) => {
     const fn = RUTAS[nombre];
     if (!fn) throw new Error(`Acción de ficha desconocida: ${nombre}`);
     if (appointmentId == null) throw new Error(`La acción "${nombre}" necesita una agenda o un cliente`);
-    return Promise.resolve(fn(appointmentId, payload)).then(r => r?.data ?? null);
+    return Promise.resolve(fn(appointmentId, payload))
+        .catch(err => preguntarRepetido(err, (respuesta) => fn(appointmentId, { ...payload, ...respuesta })))
+        .then(r => r?.data ?? null);
 };
 
 /** Ejecuta una consulta. Mismo trato que `ejecutarAccion` con un nombre desconocido. */

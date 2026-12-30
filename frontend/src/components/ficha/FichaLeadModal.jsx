@@ -99,6 +99,7 @@ const MENSAJES = {
     // La venta del árbol de «Resultado» también da el acceso a la Academia si se pidió: se dice
     // qué pasó con él, porque «se creó la cuenta» significa que al cliente le llegó un email.
     registrar_venta: (r) => {
+        if (r?.pago_repetido) return 'Reporte actualizado. El pago ya estaba: no se cargó otro.';
         if (r?.academia?.creada) return 'Venta registrada. Se le creó la cuenta en la Academia y le llegó un email para activar su contraseña.';
         if (r?.academia) return 'Venta registrada y acceso a la Academia actualizado.';
         return 'Venta registrada.';
@@ -157,7 +158,7 @@ const MENSAJES = {
     editar_evento: 'Evento reescrito.',
     borrar_evento: 'Evento borrado del registro.',
     // La deuda sale de las ventas: un pago cargado, corregido o borrado la mueve siempre.
-    agregar_pago: 'Pago agregado: la deuda ya lo cuenta.',
+    agregar_pago: (r) => (r?.pago_repetido ? 'El pago ya estaba: no se cargó otro.' : 'Pago agregado: la deuda ya lo cuenta.'),
     // Marcar a quién se le hizo una transferencia no toca la plata: la deuda no se movió.
     corregir_pago: (r) => (r?.cambios?.length === 1 && r.cambios[0] === 'transferido_a'
         ? 'Listo: quedó anotado a quién se le hizo la transferencia.'

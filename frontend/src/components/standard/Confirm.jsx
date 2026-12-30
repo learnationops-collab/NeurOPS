@@ -11,15 +11,16 @@ const subs = new Set();
 const store = { subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }, get: () => current };
 const set = (next) => { current = next; subs.forEach(fn => fn()); };
 
-// danger: la acción borra o corta algo (botón rojo). Resuelve true si se confirma.
-export function confirmDialog({ title, detail = null, confirmLabel = 'Confirmar', danger = false }) {
+// danger: la acción borra o corta algo (botón rojo). Resuelve true si se confirma. altLabel: una segunda respuesta
+// posible, que resuelve 'alt' (con ella, comparar el resultado: `=== true` / `=== 'alt'`).
+export function confirmDialog({ title, detail = null, confirmLabel = 'Confirmar', altLabel = null, danger = false }) {
     current?.resolve(false);
-    return new Promise(resolve => set({ title, detail, confirmLabel, danger, resolve, id: Date.now() }));
+    return new Promise(resolve => set({ title, detail, confirmLabel, altLabel, danger, resolve, id: Date.now() }));
 }
 
 const answer = (ok) => { const c = current; set(null); c?.resolve(ok); };
 
-function ConfirmBox({ title, detail, confirmLabel, danger }) {
+function ConfirmBox({ title, detail, confirmLabel, altLabel, danger }) {
     // En captura: cancelar la confirmación no puede cerrar también la ventana de atrás.
     useEffect(() => {
         const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); answer(false); } };
@@ -32,6 +33,7 @@ function ConfirmBox({ title, detail, confirmLabel, danger }) {
             {detail && <p className="ui-modal-head__sub">{detail}</p>}
             <div className="ui-modal__foot">
                 <Button size="md" onClick={() => answer(false)}>Cancelar</Button>
+                {altLabel && <Button size="md" onClick={() => answer('alt')}>{altLabel}</Button>}
                 <Button size="md" variant={danger ? 'dangerSolid' : 'primary'} onClick={() => answer(true)}>{confirmLabel}</Button>
             </div>
         </Modal>

@@ -6315,3 +6315,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** dice «Avisar en Ágora» y destildarla pide confirmación. También cambian el texto del interruptor de la 2ª llamada y el de «Reenviar aviso». Los campos (`enviar_webhook`, `avisar_discord`) conservan su nombre.
 - **Qué se pierde:** nada; una venta de prueba se registra sin aviso con un clic más.
 - **Consecuencias:** sin migración ni cambios de backend.
+
+## ADR-W710: un pago igual a otro reciente se pregunta antes de guardarlo, y la tarjeta de Wins espera al plan
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Ficha › Resultado y Pagos (`pago_repetido_service`), aviso de la venta (`discord_avisos/venta.py`). Lo vio Marlon en Wins.
+- **Contexto:** un closer volvió a guardar el reporte de una seña y Work cargó otra: 100 pagados en vez de 50, y la cuota calculada con 50 de menos. Además, la tarjeta de Wins esperaba 4 segundos fijos, pero antes de armar el plan se escribe en la hoja de Google, que puede tardar más: salía con las cuotas anteriores.
+- **Decisión:** si la persona ya tiene un pago del mismo programa y monto a menos de 7 días, se pregunta «¿Es el mismo?». Si es el mismo, se actualiza el reporte sin otro pago ni otra tarjeta, y el plan se calcula con lo cobrado de verdad; si es otro, se carga. Vale para «Resultado» y para «Agregar pago» del historial. La tarjeta se arma cuando la request terminó.
+- **Qué se pierde:** dos cuotas legítimas del mismo monto en la misma semana piden un clic más. Un pago reconocido como el mismo conserva el tipo con el que se cargó; si no coincide, se avisa.
+- **Consecuencias:** sin migración. `confirmDialog` admite una segunda respuesta (`altLabel`). El low ticket que vende triage no pregunta.

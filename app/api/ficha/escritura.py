@@ -41,6 +41,8 @@ def _error_de_accion(e):
         cuerpo['campo'] = e.campo
     if getattr(e, 'choque', None):
         cuerpo['choque'] = e.choque
+    if getattr(e, 'repetido', None):
+        cuerpo['repetido'] = e.repetido
     return jsonify(cuerpo), e.codigo
 
 
