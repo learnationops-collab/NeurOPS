@@ -21,7 +21,7 @@ export default function Horas() {
         <>
             <HeaderActions>
                 <div className="barra">
-                    <Seg nav label="Hours" valor={tab} opciones={TABS} onChange={v => ui.set({ horasTab: v })} />
+                    <Seg nav label="Horarios" valor={tab} opciones={TABS} onChange={v => ui.set({ horasTab: v })} />
                     <div className="barra-der hrs-yo">
                         <Avatar p={yo} clase="avatar--sm" />
                         <b>{yo.nombre}</b>

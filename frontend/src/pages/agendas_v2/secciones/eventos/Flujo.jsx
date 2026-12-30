@@ -90,7 +90,7 @@ function Inspector({ d, e, n }) {
                             </div>
                         ))}
                         <b className="t-sm">Todo lo demás → {nombreGrupo(d, fo.resto)}</b>
-                        <Button icon={<Icono n="edit" />} data-nav="" onClick={() => irForm(fo.id, 'ruteo')}>Editar en Forms</Button>
+                        <Button icon={<Icono n="edit" />} data-nav="" onClick={() => irForm(fo.id, 'ruteo')}>Editar en Formularios</Button>
                     </>
                 ) : <p className="t-sm mut">Elegí un formulario.</p>}
             </>
@@ -104,7 +104,7 @@ function Inspector({ d, e, n }) {
                     <Sx id={'ige-' + g.id} label="Estrategia" valor={g.estrategia} onChange={v => almacen.editar('grupos', g.id, { estrategia: v }, true)}
                         opciones={Object.keys(ESTRATEGIAS).map(k => ({ v: k, n: ESTRATEGIAS[k] }))} />
                     <p className="t-cap mut">{textoEstrategia(d, g)}</p>
-                    <Button icon={<Icono n="users" />} data-nav="" onClick={irTeam}>Abrir en Team</Button>
+                    <Button icon={<Icono n="users" />} data-nav="" onClick={irTeam}>Abrir en Equipo</Button>
                 </div>
             </>
         );
@@ -123,7 +123,7 @@ function Inspector({ d, e, n }) {
                             : <Chip color="var(--idle)" subtle>{o.puntos == null ? '–' : o.puntos} pts</Chip>}
                     </div>
                 ))}
-                <Button icon={<Icono n="edit" />} data-nav="" onClick={() => irForm(fo.id, 'preguntas', q.id)}>Editar en Forms</Button>
+                <Button icon={<Icono n="edit" />} data-nav="" onClick={() => irForm(fo.id, 'preguntas', q.id)}>Editar en Formularios</Button>
             </>
         );
     } else if (n === 'contacto' && fo) {

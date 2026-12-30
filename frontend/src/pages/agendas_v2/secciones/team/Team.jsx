@@ -26,7 +26,7 @@ export default function Team() {
         <>
             <HeaderActions>
                 <div className="barra">
-                    <Seg nav label="Team" valor={tab} opciones={TABS} onChange={v => { almacen.flush(); setTeam({ tab: v }); }} />
+                    <Seg nav label="Equipo" valor={tab} opciones={TABS} onChange={v => { almacen.flush(); setTeam({ tab: v }); }} />
                     {tab === 'grupos' && !lectura && d.grupos.length > 0 && <CrearEnBarra label="Nueva estrategia" ph="Nueva estrategia…" onCrear={v => crearGrupo(d, v)} />}
                 </div>
             </HeaderActions>

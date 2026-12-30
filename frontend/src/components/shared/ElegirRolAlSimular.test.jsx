@@ -6,7 +6,7 @@ import ElegirRolAlSimular, { hayQueElegir, rolesDePersona, tieneVariosRoles } fr
 /**
  * Simular a alguien con varios roles pregunta con cuál (la pantalla de elección de develop). Antes
  * entraba siempre con el principal: simular a Mario caía siempre en su operador. Quien ve finanzas
- * tiene además la tarjeta «Finances» (08/10/2026), como en el login.
+ * tiene además la tarjeta «Finanzas» (08/10/2026), como en el login.
  */
 
 const mario = { username: 'mario_bueller', role: 'operator', roles: ['operator', 'admin', 'closer', 'hiring'] };
@@ -25,7 +25,7 @@ describe('rolesDePersona / tieneVariosRoles / hayQueElegir', () => {
         expect(tieneVariosRoles({ role: 'closer' })).toBe(false);
     });
 
-    it('con un solo rol pregunta igual si ve finanzas: su pantalla o Finances', () => {
+    it('con un solo rol pregunta igual si ve finanzas: su pantalla o Finanzas', () => {
         expect(hayQueElegir(mario)).toBe(true);
         expect(hayQueElegir({ role: 'director_comercial', roles: ['director_comercial'], can_view_finance: true })).toBe(true);
         expect(hayQueElegir({ role: 'director_comercial', roles: ['director_comercial'], can_view_finance: false })).toBe(false);
@@ -50,24 +50,24 @@ describe('ElegirRolAlSimular', () => {
         expect(onElegir).toHaveBeenCalledWith('hiring', null);
     });
 
-    it('con «ver finanzas» suma la tarjeta Finances: simula como admin y va a /finanzas', async () => {
+    it('con «ver finanzas» suma la tarjeta Finanzas: simula como admin y va a /finanzas', async () => {
         const onElegir = vi.fn(() => Promise.resolve());
         render(<ElegirRolAlSimular persona={{ ...mario, can_view_finance: true }} onElegir={onElegir} onCancelar={vi.fn()} />);
 
-        expect(tarjetas()).toEqual(['Operador', 'Administrador', 'Closer', 'Hiring', 'Finances']);
+        expect(tarjetas()).toEqual(['Operador', 'Administrador', 'Closer', 'Hiring', 'Finanzas']);
 
-        await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Finances/ })); });
+        await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Finanzas/ })); });
         expect(onElegir).toHaveBeenCalledWith('admin', '/finanzas');
     });
 
-    it('sin el permiso, o sin un rol que lo use, no hay tarjeta Finances', () => {
+    it('sin el permiso, o sin un rol que lo use, no hay tarjeta Finanzas', () => {
         const { unmount } = render(<ElegirRolAlSimular persona={mario} onElegir={vi.fn()} onCancelar={vi.fn()} />);
-        expect(screen.queryByRole('button', { name: /Finances/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Finanzas/ })).toBeNull();
         unmount();
 
         render(<ElegirRolAlSimular persona={{ username: 'ana', roles: ['closer', 'setter'], can_view_finance: true }}
             onElegir={vi.fn()} onCancelar={vi.fn()} />);
-        expect(screen.queryByRole('button', { name: /Finances/ })).toBeNull();
+        expect(screen.queryByRole('button', { name: /Finanzas/ })).toBeNull();
     });
 
     it('si la simulación falla, muestra el motivo y deja elegir otra vez', async () => {

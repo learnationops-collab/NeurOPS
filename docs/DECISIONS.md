@@ -6280,3 +6280,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el setter está ausente si no le escribió a nadie en la última media hora, tenga o no «Activo». Al mandar un link de agenda, la marca que traiga se cambia por la de la conversación a la que se le escribe.
 - **Qué se pierde:** un setter que de noche está leyendo sin escribir hace más de media hora cuenta como ausente.
 - **Consecuencias:** sin migración. No se encontraron agendas atadas a los dos chats cuya marca se repetía que no fueran suyas.
+
+## ADR-W706: cada sección se llama igual en todos los roles
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** docks de Portal, Thalamus, Talent, closer y triage, Operaciones y el dock general (`useDockNavigation.js`). Aprobado por Santi, etapa 7 de la auditoría.
+- **Contexto:** la misma cosa tenía nombres distintos según el rol («Diario» para el closer, «Reporte» para el setter; «Control Técnico» y «Operaciones») y había secciones en inglés mezcladas con otras en español.
+- **Decisión:** español salvo lo que el equipo ya usa (Dashboard, Leads, Stats, Payroll) y las marcas. Portal: Finances → Finanzas. Thalamus: Forms, Team y Hours → Formularios, Equipo y Horarios. Talent: Inbox, Analyze, Winners y Forms → Postulaciones, Evaluar, Elegidos y Formularios; el estado «Winner» → «Elegido». Closer y triage: Reportes → Llamadas y Diario → Reporte. Operaciones: Registros → Revisar. El dock general pierde los números y usa los nombres de cada espacio.
+- **Quedan igual:** Marketing en inglés (ADR-W498), Sales Maximization, Inbox, Workshop y Producción.
+- **Qué se pierde:** la costumbre. En closer y triage «Reporte» ahora es el reporte del día, y antes «Reportes» eran las llamadas.
+- **Consecuencias:** cambian solo los rótulos: los ids, los links, los permisos y el dock guardado de cada persona siguen iguales.

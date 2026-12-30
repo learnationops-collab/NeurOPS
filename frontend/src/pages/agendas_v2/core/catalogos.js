@@ -12,10 +12,10 @@ export const TZ_DEF = 'America/La_Paz';
 export const SECCIONES = [
     // Orden real de armado, como Thalamus: formularios, equipo y eventos. El evento es el eje; el funnel
     // es una categoría simple del evento (nombre, tipo y links) que se edita desde Eventos.
-    { id: 'preguntas', num: '1', label: 'Forms', icon: 'pregunta' },
-    { id: 'team', num: '2', label: 'Team', icon: 'users' },
+    { id: 'preguntas', num: '1', label: 'Formularios', icon: 'pregunta' },
+    { id: 'team', num: '2', label: 'Equipo', icon: 'users' },
     { id: 'eventos', num: '3', label: 'Eventos', icon: 'calendar' },
-    { id: 'horas', num: '', label: 'Hours', icon: 'clock' },
+    { id: 'horas', num: '', label: 'Horarios', icon: 'clock' },
     { id: 'agendas', num: '', label: 'Agendas', icon: 'lista' },
     { id: 'estadisticas', num: '4', label: 'Stats', icon: 'chart' },
 ];
@@ -124,9 +124,9 @@ export function detectarPais(tz) {
 
 // Permisos por rol, agrupados por sección.
 export const PERMISOS = [
-    { sec: 'forms', n: 'Forms', ico: 'pregunta', items: [['forms.ver', 'Ver formularios'], ['forms.editar', 'Crear y editar preguntas'], ['forms.ruteo', 'Editar el ruteo']] },
-    { sec: 'team', n: 'Team', ico: 'users', items: [['team.ver', 'Ver el equipo'], ['team.sumar', 'Sumar personas'], ['team.horarios', 'Cambiar horarios de otros'], ['team.prioridades', 'Editar estrategias']] },
-    { sec: 'events', n: 'Events', ico: 'calendar', items: [['events.ver', 'Ver eventos'], ['events.editar', 'Crear y editar eventos'], ['events.publicar', 'Publicar cambios'], ['events.links', 'Crear links']] },
+    { sec: 'forms', n: 'Formularios', ico: 'pregunta', items: [['forms.ver', 'Ver formularios'], ['forms.editar', 'Crear y editar preguntas'], ['forms.ruteo', 'Editar el ruteo']] },
+    { sec: 'team', n: 'Equipo', ico: 'users', items: [['team.ver', 'Ver el equipo'], ['team.sumar', 'Sumar personas'], ['team.horarios', 'Cambiar horarios de otros'], ['team.prioridades', 'Editar estrategias']] },
+    { sec: 'events', n: 'Eventos', ico: 'calendar', items: [['events.ver', 'Ver eventos'], ['events.editar', 'Crear y editar eventos'], ['events.publicar', 'Publicar cambios'], ['events.links', 'Crear links']] },
     { sec: 'stats', n: 'Stats', ico: 'chart', items: [['stats.ver', 'Ver estadísticas']] },
     { sec: 'conf', n: 'Configuración', ico: 'ajustes', items: [['conf.miembros', 'Miembros y roles'], ['conf.funnels', 'Funnels'], ['conf.integraciones', 'Integraciones']] },
 ];

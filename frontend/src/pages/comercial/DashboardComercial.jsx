@@ -715,7 +715,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
         && (delEspacio ? delEspacio.includes(s.id) : !espacioDe(s.id)));
     const sinPermiso = !!permisoPedido && !contexto[permisoPedido];
     // En la app de Finanzas cada vista trae su título grande: arriba va el nombre del espacio.
-    const titulo = IDS_FINANZAS.includes(seccion) ? 'Finances' : vistaTriage ? 'Triage'
+    const titulo = IDS_FINANZAS.includes(seccion) ? 'Finanzas' : vistaTriage ? 'Triage'
         : contexto.puede_elegir_equipo || delEspacio ? seccionActual.label : `${seccionActual.label} · mis datos`;
     // En un espacio la vuelta a otro lado es el menú del dock (ver `gruposDeSesion`).
     const salida = delEspacio ? null : SALIDA[contexto.yo.rol];

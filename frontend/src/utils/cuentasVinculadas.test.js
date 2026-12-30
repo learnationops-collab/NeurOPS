@@ -26,7 +26,7 @@ describe('cuentas vinculadas', () => {
         expect(rotuloDeRol('nuevo')).toBe('nuevo');
     });
 
-    it('Finances entra con admin o dirección comercial, y solo con «ver finanzas»', () => {
+    it('Finanzas entra con admin o dirección comercial, y solo con «ver finanzas»', () => {
         expect(rolDeFinanzas(['operator', 'admin'], true)).toBe('admin');
         expect(rolDeFinanzas(['director_comercial'], true)).toBe('director_comercial');
         // Con los dos, va con la dirección: el admin ya no es una vista (10/10/2026).
@@ -34,6 +34,6 @@ describe('cuentas vinculadas', () => {
         expect(rolDeFinanzas(['operator', 'admin'], false)).toBeNull();
         expect(rolDeFinanzas(['closer', 'setter'], true)).toBeNull();
         expect(rolDeFinanzas(undefined, true)).toBeNull();
-        expect([TITULO_FINANZAS, RUTA_FINANZAS]).toEqual(['Finances', '/finanzas']);
+        expect([TITULO_FINANZAS, RUTA_FINANZAS]).toEqual(['Finanzas', '/finanzas']);
     });
 });

@@ -16,7 +16,7 @@ const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const TODOS = '*';
 const TIP = {
     'No recibe': 'No recibe de este link|No está en la segmentación del formulario.',
-    'Sin horario': 'Sin horario|Se carga en Team.',
+    'Sin horario': 'Sin horario|Se carga en Equipo.',
     'Sin conectar': 'Sin conectar|Le falta el Google Calendar o el WhatsApp.',
 };
 
@@ -77,7 +77,7 @@ export default function Equipo({ e, editable }) {
                 cupos: no ? {} : cuposDe({ p: x.p, s: x.s, e, tz, ahora, hasta, reservas: ocupan(x.p.id), google: g }) };
         });
     }, [d, e, elegibles, reservas, google, tz, ahora, hasta]);
-    if (!filas.length) return <p className="t-sm mut">Sumá closers en Team.</p>;
+    if (!filas.length) return <p className="t-sm mut">Sumá closers en Equipo.</p>;
 
     const activas = filas.filter(f => !f.no), cargando = google == null && dias.length > 0;
     const libresDe = (f, k) => (f.cupos[k] ? f.cupos[k].libres : []);

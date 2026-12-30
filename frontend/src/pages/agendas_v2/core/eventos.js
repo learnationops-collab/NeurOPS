@@ -81,7 +81,7 @@ export function revision(d, e) {
         : e.persona ? [1, 'Sin formulario', 'Pide solo los datos de contacto'] : [0, 'Falta el formulario', 'Elegilo arriba']);
     if (e.persona) {
         const pf = buscar(d, 'personas', e.persona);
-        out.push(!pf ? [0, 'Falta la persona', 'Elegila arriba'] : horasSemana(pf) ? [1, 'Link directo a ' + pf.nombre, fmt(horasSemana(pf), 1) + ' h/sem'] : [0, pf.nombre + ' no tiene horario', 'Cargalo en Team']);
+        out.push(!pf ? [0, 'Falta la persona', 'Elegila arriba'] : horasSemana(pf) ? [1, 'Link directo a ' + pf.nombre, fmt(horasSemana(pf), 1) + ' h/sem'] : [0, pf.nombre + ' no tiene horario', 'Cargalo en Equipo']);
     } else {
         const gids = gruposDeForm(fo);
         const vacios = gids.filter(id => {
@@ -90,8 +90,8 @@ export function revision(d, e) {
         });
         const rotas = reglasRotas(fo);
         out.push(!fo ? [0, 'Sin segmentación', 'Elegí un formulario']
-            : !gids.length ? [0, 'El formulario no tiene segmentación', 'Configurala en Forms']
-                : rotas.length ? [0, rotas.length === 1 ? 'Una regla apunta a una pregunta borrada' : rotas.length + ' reglas apuntan a preguntas borradas', 'Revisá la segmentación en Forms']
+            : !gids.length ? [0, 'El formulario no tiene segmentación', 'Configurala en Formularios']
+                : rotas.length ? [0, rotas.length === 1 ? 'Una regla apunta a una pregunta borrada' : rotas.length + ' reglas apuntan a preguntas borradas', 'Revisá la segmentación en Formularios']
                     : vacios.length ? [0, 'Hay estrategias sin closers con horario', 'Sus leads no ven horarios']
                         : [1, 'Segmentación completa', gids.length + (gids.length === 1 ? ' estrategia' : ' estrategias')]);
     }
@@ -126,7 +126,7 @@ export function pasosAgendamiento(d, e) {
         : usadas.length ? usadas.every(id => conHorario(buscar(d, 'grupos', id))) : d.grupos.some(conHorario);
     const segmentacionOk = !!fo && (!!e.persona || (usadas.length > 0 && !reglasRotas(fo).length));
     return [
-        { k: 'equipo', ok: equipoOk, n: equipoOk ? 'Equipo' : 'Sin equipo', det: equipoOk ? 'Estrategias con closers con horario' : 'Armá estrategias con closers que tengan horario en Team' },
+        { k: 'equipo', ok: equipoOk, n: equipoOk ? 'Equipo' : 'Sin equipo', det: equipoOk ? 'Estrategias con closers con horario' : 'Armá estrategias con closers que tengan horario en Equipo' },
         !fo && e.persona ? { k: 'formulario', ok: true, n: 'Solo contacto', det: 'Sin formulario: pide nombre, WhatsApp y correo' }
         : !fo ? { k: 'formulario', ok: false, n: 'Sin formulario', det: 'Elegí o creá el formulario' }
             : { k: 'formulario', ok: segmentacionOk, n: segmentacionOk ? 'Formulario' : 'Sin segmentación', det: segmentacionOk ? fo.nombre : ruteo[1] + ' · ' + ruteo[2] },

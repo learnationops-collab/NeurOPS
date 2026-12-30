@@ -28,7 +28,7 @@ export const AREAS = {
     operaciones: { id: 'operaciones', label: 'Operaciones', ruta: '/ops/dashboard', Icono: Wrench, acento: '#9fb0dc', gesto: 'ajusta' },
     marketing: { id: 'marketing', label: 'Marketing', ruta: '/marketing', Icono: Megaphone, acento: '#ff8a3d', gesto: 'anuncia' },
     talent: { id: 'talent', label: 'Talent', ruta: '/admin/hiring', Icono: IsoTalent, logo: true, acento: '#d65cff' },
-    finanzas: { id: 'finanzas', label: 'Finances', ruta: '/finanzas', Icono: Wallet, acento: '#e8d04a', gesto: 'salta' },
+    finanzas: { id: 'finanzas', label: 'Finanzas', ruta: '/finanzas', Icono: Wallet, acento: '#e8d04a', gesto: 'salta' },
     cortex: { id: 'cortex', label: 'Cortex', ruta: '/cortex', Icono: Brain, acento: '#a078ff', gesto: 'late' },
 };
 

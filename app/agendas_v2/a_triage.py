@@ -94,7 +94,7 @@ def sesion_de_la_persona(d, p):
 
 
 def sesion_closing_de(user):
-    """{'duracion_min', 'margen_min'} para el payload de la agenda de closing, o None si no está en Team."""
+    """{'duracion_min', 'margen_min'} para el payload de la agenda de closing, o None si no está en Equipo."""
     d = servicio.colecciones()
     p = servicio.persona_de_usuario(d, user)
     if not p:
@@ -105,7 +105,7 @@ def sesion_closing_de(user):
 
 def sesion_propia_de(user):
     """{'duracion_min', 'margen_min'} de la sesión que atiende esa persona (la diagnóstica, si es del triage),
-    o None si no está en Team: la agenda que carga a mano dura lo mismo que las de Thalamus."""
+    o None si no está en Equipo: la agenda que carga a mano dura lo mismo que las de Thalamus."""
     d = servicio.colecciones()
     p = servicio.persona_de_usuario(d, user)
     if not p:
@@ -115,7 +115,7 @@ def sesion_propia_de(user):
 
 
 def personas_que_atienden():
-    """[{id, nombre, rol, tz}] de las cuentas activas con horario en Team que toman llamadas (closers y triage):
+    """[{id, nombre, rol, tz}] de las cuentas activas con horario en Equipo que toman llamadas (closers y triage):
     a quién se le puede mover una agenda."""
     d = servicio.colecciones()
     usuarios = servicio._usuarios_de_personas(d)
@@ -132,7 +132,7 @@ def personas_que_atienden():
 
 def horarios_closer(closer_id, dias=7, ahora=None):
     """Inicios libres (ISO UTC) del closer en los próximos `dias` para la llamada de closing que le agenda
-    el triage: su horario de Team, sus agendas y su Google, como la página pública. [] si no está en Team."""
+    el triage: su horario de Team, sus agendas y su Google, como la página pública. [] si no está en Equipo."""
     return horarios_de(closer_id, dias, ahora, EVENTO_CLOSING)
 
 
@@ -215,7 +215,7 @@ def pasar(appt, usuario, ahora=None, motivo=None, triage_id=None):
     if triage_id:
         filas = [f for f in filas if f[0].id == int(triage_id)]
     if not filas:
-        raise ValueError('No hay nadie del triage con su cuenta activa en Team.')
+        raise ValueError('No hay nadie del triage con su cuenta activa en Equipo.')
     triage, libre = filas[0]
     futura = appt.start_time > ahora
     if futura and not libre:

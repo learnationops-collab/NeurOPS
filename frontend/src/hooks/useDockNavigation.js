@@ -27,14 +27,14 @@ const useDockNavigation = () => {
 
         if (isCloser) {
             return [
-                { id: 'step-1', icon: Layers, label: '1. Agendas del Día', path: '/closer/deck?step=calls' },
+                { id: 'step-1', icon: Layers, label: 'Llamadas', path: '/closer/deck?step=calls' },
                 // La venta se declara en la ficha: el mazo abre con el buscador listo para
                 // elegir al cliente (antes era una página aparte, /closer/sales/new).
-                { id: 'step-2', icon: DollarSign, label: '2. Declarar Venta', path: '/closer/deck?venta=1' },
-                // "Mis datos" es el dashboard comercial acotado a este closer: los mismos
+                { id: 'step-2', icon: DollarSign, label: 'Declarar venta', path: '/closer/deck?venta=1' },
+                // "Dashboard" es el comercial acotado a este closer: los mismos
                 // paneles que ve la direccion, con sus agendas y sus ventas (ver
                 // pages/comercial/DashboardComercial.jsx).
-                { id: 'step-4', icon: BarChart3, label: '3. Mis Datos', path: '/closer/deck?view=dashboard' },
+                { id: 'step-4', icon: BarChart3, label: 'Dashboard', path: '/closer/deck?view=dashboard' },
                 { id: 'conflictos', icon: Scale, label: 'Conflictos', path: '/conflictos' }
             ];
         } else if (isSetter) {
@@ -42,9 +42,9 @@ const useDockNavigation = () => {
             // por MainLayout. Este dock solo lo ve en las pocas páginas que sí lo usan, así que cada entrada lleva a la sección del espacio con el mismo nombre.
             // Cualificación ya no es una sección (10/10/2026): la primera es "Mis agendas".
             return [
-                { id: 'step-1', icon: CalendarDays, label: '1. Mis agendas', path: '/setter/deck?step=agendas' },
-                { id: 'step-2', icon: ClipboardList, label: '2. Reporte', path: '/setter/deck?step=reporte' },
-                { id: 'step-3', icon: BarChart3, label: '3. Mis Datos', path: '/setter/deck?step=datos' }
+                { id: 'step-1', icon: CalendarDays, label: 'Mis agendas', path: '/setter/deck?step=agendas' },
+                { id: 'step-2', icon: ClipboardList, label: 'Reporte', path: '/setter/deck?step=reporte' },
+                { id: 'step-3', icon: BarChart3, label: 'Dashboard', path: '/setter/deck?step=datos' }
             ];
         } else if (isTriage) {
             return [
@@ -56,9 +56,9 @@ const useDockNavigation = () => {
             // a su sección del espacio de Operaciones (ver OpsRuta). El admin usa el mismo dock
             // desde el 10/10/2026: «Administración» se retiró y lo suyo pasó a Operaciones.
             return [
-                { id: 'settings', icon: Settings, label: 'Control Técnico', path: '/ops/dashboard' },
-                { id: 'agendas', icon: CalendarDays, label: 'Registro Agendas', path: '/ops/agendas' },
-                { id: 'ventas', icon: DollarSign, label: 'Registro Ventas', path: '/ops/ventas' },
+                { id: 'settings', icon: Settings, label: 'Operaciones', path: '/ops/dashboard' },
+                { id: 'agendas', icon: CalendarDays, label: 'Agendas', path: '/ops/agendas' },
+                { id: 'ventas', icon: DollarSign, label: 'Ventas', path: '/ops/ventas' },
                 { id: 'marketing', icon: Zap, label: 'Marketing', path: '/marketing' }
             ];
         } else if (user?.role === 'director_comercial') {
@@ -81,7 +81,7 @@ const useDockNavigation = () => {
             // de Asistente. No ve nada más del admin, así que el dock tiene un
             // único destino (la propia pantalla trae su menú interno).
             return [
-                { id: 'hiring', icon: UserCheck, label: 'Contratación', path: '/admin/hiring' }
+                { id: 'hiring', icon: UserCheck, label: 'Talent', path: '/admin/hiring' }
             ];
         }
 

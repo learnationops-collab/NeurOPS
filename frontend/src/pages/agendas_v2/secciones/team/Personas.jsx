@@ -34,7 +34,7 @@ function Nivel({ p, onChange }) {
     );
 }
 
-// Con la API: los closers de la app que todavía no están en Team, con lo que les falta para recibir
+// Con la API: los closers de la app que todavía no están en Equipo, con lo que les falta para recibir
 // agendas (ElegirCloser). Los listos van primero.
 // En la fila del título; con Team vacío, en la caja del centro.
 function SumarDeLaApp({ disponibles, cargando, vacio, onSumar, bloqueado }) {
@@ -63,7 +63,7 @@ function SumarDeLaApp({ disponibles, cargando, vacio, onSumar, bloqueado }) {
             </div>
             <div className="compo-accion">
                 {cargando ? <p className="t-sm mut">Cargando la lista de closers…</p>
-                    : !opciones.length ? <p className="t-sm mut">Todos los closers activos de la app ya están en Team.</p>
+                    : !opciones.length ? <p className="t-sm mut">Todos los closers activos de la app ya están en Equipo.</p>
                         : elegir('Elegí un closer de la app')}
                 {listos.length > 1 && (
                     <div className="compo-sug">
@@ -210,7 +210,7 @@ export default function Personas() {
         <Compo tit="Sumar persona" soloTit="Sumá a tu equipo" ph="Nombre, ej. Giancarlo" onCrear={crear}
             nav={!!sim && sumar} bloqueado={!!sim && !sumar} />
     );
-    if (!ps.length) return lectura ? <EmptyState>Todavía no hay nadie en Team.</EmptyState> : compo;
+    if (!ps.length) return lectura ? <EmptyState>Todavía no hay nadie en Equipo.</EmptyState> : compo;
     return (
         <>
             {!lectura && compo}

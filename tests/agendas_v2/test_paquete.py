@@ -263,7 +263,7 @@ def test_completar_un_funnel_sin_agendamientos(client, equipo, dir_h):
 def test_un_closer_de_la_app_que_no_esta_en_team_se_suma_solo(client, equipo, dir_h, make_user):
     make_user(role='closer', username='santiago', email='santiago@x.com')
     texto = client.get(URL + '/prompt', headers=dir_h).get_json()['prompt']
-    assert 'santiago <santiago@x.com> (closer) · sin Calendar · sin WhatsApp · no está en Team' in texto
+    assert 'santiago <santiago@x.com> (closer) · sin Calendar · sin WhatsApp · no está en Equipo' in texto
 
     p = _paquete(prioridades__0__closers=['santiago@x.com'], prioridades__1__closers=['santiago@x.com', 'closer1@empresa.com'])
     r = client.post(URL, json={'paquete': p}, headers=dir_h)

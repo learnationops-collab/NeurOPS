@@ -91,11 +91,11 @@ describe('Learnation Talent', () => {
         expect(api.get.mock.calls.filter(([r]) => r.startsWith('/assistant-applications?'))).toHaveLength(1);
     });
 
-    it('el dock lleva a Winners con sus pestañas', async () => {
+    it('el dock lleva a Elegidos con sus pestañas', async () => {
         montar();
         await screen.findAllByText('Bea Gómez');
-        fireEvent.click(screen.getByRole('button', { name: /Winners/ }));
-        fireEvent.click(screen.getByRole('button', { name: /^Winner\s*\d+$/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Elegidos/ }));
+        fireEvent.click(screen.getByRole('button', { name: /^Elegido\s*\d+$/ }));
         expect(within(tabla()).getByText('Fer Luna')).toBeInTheDocument();
     });
 

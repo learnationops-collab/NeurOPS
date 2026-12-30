@@ -159,14 +159,14 @@ def _ruteo(d, fo):
     if not fo:
         return [0, 'Sin ruteo', 'Elegí un formulario']
     if not gids:
-        return [0, 'El formulario no tiene ruteo', 'Configuralo en Forms']
+        return [0, 'El formulario no tiene ruteo', 'Configuralo en Formularios']
     if rotas:
         t = (
             'Una regla apunta a una pregunta borrada'
             if len(rotas) == 1
             else str(len(rotas)) + ' reglas apuntan a preguntas borradas'
         )
-        return [0, t, 'Revisá el ruteo en Forms']
+        return [0, t, 'Revisá el ruteo en Formularios']
     if vacios:
         return [0, 'Hay prioridades sin closers con horario', 'Si no hay lugar, pasa a la siguiente prioridad']
     return [1, 'Ruteo completo', str(len(gids)) + (' prioridad' if len(gids) == 1 else ' prioridades')]
@@ -199,7 +199,7 @@ def revision(d, e):
         elif horas_semana(pf):
             out.append([1, 'Link directo a ' + pf['nombre'], fmt(horas_semana(pf), 1) + ' h/sem'])
         else:
-            out.append([0, pf['nombre'] + ' no tiene horario', 'Cargalo en Team'])
+            out.append([0, pf['nombre'] + ' no tiene horario', 'Cargalo en Equipo'])
     else:
         out.append(_ruteo(d, fo))
     rr = e['reservas']

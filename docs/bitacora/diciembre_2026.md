@@ -2144,3 +2144,8 @@
 ### 30/12/2026 · Link de agenda de noche: «Activo» no cuenta, y la marca del link es la de cada chat (ADR-W705)
 - El link de noche ya no se frena porque el setter dejó «Activo» prendido: mira si escribió en la última media hora ([link_nocturno.py](../../app/automatizaciones/link_nocturno.py)). Sigue en ensayo.
 - Un link de agenda copiado de otra conversación sale con la marca del lead al que se le escribe ([marca_agenda.py](../../app/automatizaciones/marca_agenda.py)).
+
+### 30/12/2026 · Los nombres del dock, iguales en todos los roles (ADR-W706)
+- Closer y triage: «Reportes» es «Llamadas» y «Diario» es «Reporte» ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
+- Thalamus: Formularios, Equipo y Horarios. Talent: Postulaciones, Evaluar, Elegidos y Formularios. Portal: Finanzas. Operaciones: Revisar ([catalogos.js](../../frontend/src/pages/agendas_v2/core/catalogos.js), [HiringDashboardPage.jsx](../../frontend/src/pages/admin/hiring/HiringDashboardPage.jsx), [areas.js](../../frontend/src/utils/areas.js), [OperadorEspacioPage.jsx](../../frontend/src/pages/operations/OperadorEspacioPage.jsx)).
+- El dock general va sin números y con los nombres de cada espacio ([useDockNavigation.js](../../frontend/src/hooks/useDockNavigation.js)). Los links y el dock guardado de cada uno no cambian.

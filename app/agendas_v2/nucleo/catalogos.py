@@ -298,7 +298,7 @@ def detectar_pais(tz=''):
 PERMISOS = [
     {
         'sec': 'forms',
-        'n': 'Forms',
+        'n': 'Formularios',
         'ico': 'pregunta',
         'items': [
             ['forms.ver', 'Ver formularios'],
@@ -308,7 +308,7 @@ PERMISOS = [
     },
     {
         'sec': 'team',
-        'n': 'Team',
+        'n': 'Equipo',
         'ico': 'users',
         'items': [
             ['team.ver', 'Ver el equipo'],
@@ -319,7 +319,7 @@ PERMISOS = [
     },
     {
         'sec': 'events',
-        'n': 'Events',
+        'n': 'Eventos',
         'ico': 'calendar',
         'items': [
             ['events.ver', 'Ver eventos'],

@@ -45,7 +45,7 @@ export const ACENTO_DE_ROL = {
  * app/api/public/finance.py—. `rolDeFinanzas` es null si no tiene ninguno de los dos o le falta el
  * permiso.
  */
-export const TITULO_FINANZAS = 'Finances';
+export const TITULO_FINANZAS = 'Finanzas';
 export const RUTA_FINANZAS = '/finanzas';
 export const ICONO_FINANZAS = Wallet;
 // La dirección comercial primero (10/10/2026): el admin ya no es una vista, así que con los dos roles Finances

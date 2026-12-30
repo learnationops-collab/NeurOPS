@@ -63,7 +63,7 @@ describe('Espacio del operador', () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Equipo');
         expect(screen.getByTestId('seccion')).toHaveTextContent('team');
         const dock = screen.getByRole('navigation', { name: 'Secciones del espacio del operador' });
-        ['Equipo', 'Soporte', 'Datos', 'Registros', 'Formularios', 'Curso'].forEach(etiqueta => {
+        ['Equipo', 'Soporte', 'Datos', 'Revisar', 'Formularios', 'Curso'].forEach(etiqueta => {
             expect(dock).toHaveTextContent(etiqueta);
         });
     });
@@ -71,7 +71,7 @@ describe('Espacio del operador', () => {
     it('elegir una sección en el dock cambia el paso en la URL', () => {
         montar('/ops/dashboard');
 
-        fireEvent.click(screen.getByRole('button', { name: /Registros/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Revisar/ }));
 
         expect(screen.getByTestId('url')).toHaveTextContent('/ops/dashboard?step=registros');
         expect(screen.getByTestId('registros')).toHaveTextContent('true-revisar');

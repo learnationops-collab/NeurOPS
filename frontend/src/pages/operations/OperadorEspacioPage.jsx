@@ -49,7 +49,7 @@ const SECCIONES = [
     // Las agendas, las ventas y los clientes, en el Revisar de la dirección (10/10/2026): antes eran
     // dos tablas viejas propias, «Agendas» y «Ventas». Lo que solo hacía Operaciones (edición masiva,
     // duplicados, acciones por venta) son acciones de esa vista (ver `comercial/components/operar`).
-    { id: 'registros', label: 'Registros', Icono: Table2 },
+    { id: 'registros', label: 'Revisar', Icono: Table2 },
     // Los formularios de cualificación y la fusión de clientes (10/10/2026): eran del panel de
     // «Administración», que se retiró.
     { id: 'formularios', label: 'Formularios', Icono: ClipboardCheck },

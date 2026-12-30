@@ -186,3 +186,7 @@ Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las
 - **Queda:** Soporte con Bugs y Alias (la Bitácora, que solo leía junio, se retiró después); Datos con «Programas y cobros», Ventas para revisar y Respaldo.
 - **Los carteles del navegador** (sección 7) ya no existen: confirmar es `confirmDialog`, del catálogo.
 - **Encontrado, sin tocar:** el precio de los programas y las comisiones de los métodos de pago no los usa ningún cálculo; hay 193 ventas para revisar.
+
+## 16. Etapa 7: los nombres del dock (30/12/2026, ADR-W706)
+
+La misma sección se llama igual en todos los roles, y en español salvo lo que el equipo ya usa en inglés. La lista completa está en ADR-W706. Las secciones anteriores usan los nombres de antes.

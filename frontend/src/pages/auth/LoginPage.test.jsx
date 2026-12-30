@@ -55,7 +55,7 @@ describe('LoginPage', () => {
         expect(bus.abrirPortal).toHaveBeenCalled();
     });
 
-    it('un solo rol que además ve Finances también elige en el Portal', async () => {
+    it('un solo rol que además ve Finanzas también elige en el Portal', async () => {
         await entrar({ id: 4, username: 'marlon', role: 'director_comercial', roles: ['director_comercial'], can_view_finance: true, email: 'm@x.com' });
         await waitFor(() => expect(navigate).toHaveBeenCalledWith('/admin/comercial'));
         expect(bus.abrirPortal).toHaveBeenCalled();

@@ -51,11 +51,11 @@ import './talentMovil.css';
 // 10/10/2026) se sacó el 27/11/2026: lo mismo ya se ve en esas cuatro secciones.
 
 const SECCIONES = [
-    { id: 'pend', label: 'Inbox', Icono: Inbox },
-    { id: 'anal', label: 'Analyze', Icono: CheckCircle2 },
-    { id: 'fin', label: 'Winners', Icono: Trophy },
+    { id: 'pend', label: 'Postulaciones', Icono: Inbox },
+    { id: 'anal', label: 'Evaluar', Icono: CheckCircle2 },
+    { id: 'fin', label: 'Elegidos', Icono: Trophy },
     { id: 'stats', label: 'Stats', Icono: BarChart3 },
-    { id: 'forms', label: 'Forms', Icono: FileText },
+    { id: 'forms', label: 'Formularios', Icono: FileText },
 ];
 
 const ES_TABLA = new Set(['pend', 'anal', 'fin']);

@@ -12,7 +12,7 @@ aplicar(d, plan, evento_id) lo escriben ENCIMA (mismos ids, mismos links). El ev
 quedan como borrador hasta publicar; el funnel y las prioridades se aplican en el momento.
 
 Reglas: siempre crea cosas nuevas (nunca pisa lo que existe), el evento queda SIN publicar para
-revisarlo en Thalamus, el equipo no se crea (se referencia por email a personas que ya están en Team)
+revisarlo en Thalamus, el equipo no se crea (se referencia por email a personas que ya están en Equipo)
 y todo se referencia por nombre o por clave, nunca por id. Cada documento pasa por el normalizador.
 """
 
@@ -106,7 +106,7 @@ def _equipo(d):
         estado = [
             'Calendar ✓' if u and u['calendar'] else 'sin Calendar',
             'WhatsApp ✓' if u and u['whatsapp'] else 'sin WhatsApp',
-            'horarios ✓' if horario else ('sin horarios' if p else 'no está en Team: se suma con horario de lunes a viernes de 9 a 18'),
+            'horarios ✓' if horario else ('sin horarios' if p else 'no está en Equipo: se suma con horario de lunes a viernes de 9 a 18'),
         ]
         filas.append(f'- {nombre} <{email}> (closer) · ' + ' · '.join(estado))
     return '\n'.join(filas) or '- (no hay closers activos en la app)'
@@ -205,10 +205,10 @@ def prompt(d, actual=None, completar=None):
 - SEGMENTACIÓN: las REGLAS del formulario se miran en orden y la primera que se cumple decide a qué ESTRATEGIA (en el JSON, "prioridad") va el lead. Una regla se cumple si, en cada condición, el lead eligió alguna de las respuestas listadas. Si ninguna se cumple, va a la estrategia "resto". En vez de una estrategia, una regla o el "resto" pueden ser "{NOMBRE_NO_CALIFICA}": ese lead no agenda y ve el mensaje de "fin".
 - Cada ESTRATEGIA es un grupo de closers con una forma de repartir: "llenar" = Llenar agenda (los leads cualificados van al primer closer hasta llenar su agenda, después al siguiente, en orden de prioridad), "horario" = Máxima disponibilidad (el lead ve todos los horarios del grupo; cada uno va al primer closer libre de la lista) o "repartir" = Distribuida (cada closer recibe un porcentaje de las agendas; sin porcentajes, parejo). Si una estrategia no tiene lugar, el lead pasa a la siguiente.
 - Los "puntos" (0 a 10) de cada opción y el "peso" (0 a 5) de cada pregunta arman una nota del lead que ve el closer. No rutean.
-- Los horarios de cada closer NO van en el JSON: cada closer ya tiene su horario en Team.
+- Los horarios de cada closer NO van en el JSON: cada closer ya tiene su horario en Equipo.
 
 ## Closers disponibles (usá EXACTAMENTE estos emails; no inventes personas)
-Si uno no está en Team se suma solo al importar. Para que reciba agendas necesita Calendar y WhatsApp (los confirma cada closer en su Configuración de NeurOPS) y horarios; preferí a los que ya tienen todo y avisame si elegís a alguien al que le falta algo.
+Si uno no está en Equipo se suma solo al importar. Para que reciba agendas necesita Calendar y WhatsApp (los confirma cada closer en su Configuración de NeurOPS) y horarios; preferí a los que ya tienen todo y avisame si elegís a alguien al que le falta algo.
 {_equipo(d)}
 
 ## Formato del JSON
@@ -323,7 +323,7 @@ def revisar(d, paquete, editando=None, en_funnel=None):
             persona = personas_por_email.get(_txt(email).lower())
             u = app.get(_txt(email).lower())
             if not persona and u:
-                # Un closer de la app que no está en Team: se suma (con su zona y lunes a viernes de 9 a 18).
+                # Un closer de la app que no está en Equipo: se suma (con su zona y lunes a viernes de 9 a 18).
                 persona = personas_nuevas.get(u['email']) or {
                     'id': uid('d'), 'nombre': u['nombre'], 'email': u['email'], 'rol': rol_closer(d),
                     'tz': u['tz'], 'horario': LAV, 'nuevo': True,

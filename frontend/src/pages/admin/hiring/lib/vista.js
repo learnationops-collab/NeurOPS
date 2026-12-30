@@ -24,7 +24,7 @@ export const PESTANAS = {
     ],
     fin: [
         { id: 'testeo', label: 'En prueba', c: 'var(--warning)' },
-        { id: 'winner', label: 'Winner', c: 'var(--success)' },
+        { id: 'winner', label: 'Elegido', c: 'var(--success)' },
         { id: 'top_tier', label: 'Top tier', c: 'var(--brand-secondary)' },
         { id: 'baja', label: 'Baja', c: 'var(--error)' },
     ],

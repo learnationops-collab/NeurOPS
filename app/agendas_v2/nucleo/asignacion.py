@@ -284,6 +284,6 @@ def _asignacion(ctx, d, opts=None):
             **res,
             'slots': [{'t': t, 'p': None} for t in slots_persona(GENERICA, ctx['dur'], o, ahora=ahora)],
             'regla': 'Horarios de prueba',
-            'aviso': 'Horarios de prueba: cargá horarios en Team.',
+            'aviso': 'Horarios de prueba: cargá horarios en Equipo.',
         }
     return {**res, 'slots': [], 'regla': 'Sin horarios'}

@@ -266,7 +266,7 @@ const InboxCloser = ({ closers, pestana, q, filasSeccion = null }) => {
             <>
                 <AlDia />
                 <p className="t-h3">Revisaste a todos los closers</p>
-                <p className="mut t-cap">Los que califiques pasan a Analyze.</p>
+                <p className="mut t-cap">Los que califiques pasan a Evaluar.</p>
             </>
         );
     } else {

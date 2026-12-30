@@ -63,7 +63,7 @@ function General({ d, e, f, cm }) {
     const asignar = (v) => {
         if (v === 'persona' && !e.persona) {
             const c0 = closers(d)[0];
-            if (!c0) { toast('Primero sumá un closer en Team.', 'error'); return; }
+            if (!c0) { toast('Primero sumá un closer en Equipo.', 'error'); return; }
             almacen.editar('eventos', e.id, { persona: c0.id }, true);
         }
         if (v === 'form' && e.persona) almacen.editar('eventos', e.id, { persona: '' }, true);

@@ -37,14 +37,14 @@ describe('roles y áreas en el Portal', () => {
         expect(g.tarjetas[0]).toMatchObject({ titulo: 'Ventas', rol: 'director_comercial', ruta: '/admin/comercial' });
     });
 
-    it('un grupo por rol y por cuenta vinculada; Finances es un área del rol con el que se entra', () => {
+    it('un grupo por rol y por cuenta vinculada; Finanzas es un área del rol con el que se entra', () => {
         const mario = { id: 3, role: 'operator', roles: ['operator', 'director_comercial', 'closer'], can_view_finance: true };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
             ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop']],
-            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
+            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finanzas']],
             ['Closer', ['Cierres']],
         ]);
-        expect(tarjetasDelPortal(mario).find((t) => t.titulo === 'Finances')).toMatchObject({ clave: 'director_comercial:finanzas', rol: 'director_comercial', ruta: '/finanzas' });
+        expect(tarjetasDelPortal(mario).find((t) => t.titulo === 'Finanzas')).toMatchObject({ clave: 'director_comercial:finanzas', rol: 'director_comercial', ruta: '/finanzas' });
         expect(gruposDelPortal(marlon).at(-1)).toMatchObject({ clave: 'cuenta-2', titulo: 'Closer', detalle: 'Cuenta vinculada · marlon_closer' });
         expect(gruposDelPortal(marlon).at(-1).tarjetas[0]).toMatchObject({ clave: 'cuenta-2:cierres', titulo: 'Cierres', cuenta: 2 });
     });
@@ -53,7 +53,7 @@ describe('roles y áreas en el Portal', () => {
         const kerwin = { id: 4, role: 'operator', roles: ['operator', 'admin', 'director_comercial', 'director_marketing'], can_view_finance: true };
         expect(gruposDelPortal(kerwin).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
             ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent']],
-            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
+            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finanzas']],
             ['Dirección de marketing', ['Marketing']],
         ]);
         // Talent entra con el rol admin: es el que la abre en esa cuenta.

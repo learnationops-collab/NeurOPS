@@ -59,13 +59,13 @@ describe('El Portal', () => {
         expect(screen.getByTestId('donde').textContent).toBe('/admin/comercial');
     });
 
-    it('una sola grilla sin áreas repetidas: Finances al final, y después Cortex y Simular', () => {
+    it('una sola grilla sin áreas repetidas: Finanzas al final, y después Cortex y Simular', () => {
         sesion.user = MARIO;
         montar();
         abrir();
         expect(screen.getByText('¿A dónde vamos?')).toBeTruthy();
         // Sin «Administrador» (10/10/2026): lo suyo que ningún otro rol ofrece va con Operador.
-        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent', 'Ventas', 'Thalamus', 'Finances', 'Sales Maximization', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent', 'Ventas', 'Thalamus', 'Finanzas', 'Sales Maximization', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
         // Sin el rol ni «Para todos» arriba del título (ADR-W680).
         expect(document.querySelector('.el-tarjeta small')).toBeNull();
     });
@@ -86,7 +86,7 @@ describe('El Portal', () => {
         expect(portalAbierto()).toBeNull();
 
         abrir();
-        fireEvent.click(screen.getByRole('button', { name: /Finances/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Finanzas/ }));
         expect(portal.cambiarDeRolEnLaCuenta).toHaveBeenCalledWith('director_comercial', '/finanzas');
     });
 

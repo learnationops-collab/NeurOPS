@@ -31,7 +31,7 @@ export const ROLES = [
     { id: 'setter', label: 'Setter', plural: 'Setters', desc: 'Calificación de leads' },
     { id: 'triage', label: 'Triage', plural: 'Triage', desc: 'Confirma y cualifica las llamadas' },
     { id: 'hiring', label: 'Hiring', plural: 'Hiring', desc: 'Asistente de contratación' },
-    { id: 'hiring_closers', label: 'Hiring · Closers', plural: 'Hiring · Closers', desc: 'Revisa y decide en Inbox, Analyze, Winners y Stats, sin Forms ni ajustes' },
+    { id: 'hiring_closers', label: 'Hiring · Closers', plural: 'Hiring · Closers', desc: 'Revisa y decide en Postulaciones, Evaluar, Elegidos y Stats, sin Formularios ni ajustes' },
     { id: 'workshop', label: 'Workshop', plural: 'Workshop', desc: 'Solo New Workshop y Broadcasts: programa los talleres de las landings y lee sus broadcasts' },
 ];
 const rotulo = (id) => ROLES.find(r => r.id === id)?.label || id;
@@ -433,7 +433,7 @@ const TeamManagementPage = ({ embebido = false }) => {
                             <Interruptor id="eq-activo" label="Cuenta activa" hint={formData.is_active ? 'Puede entrar' : 'No puede entrar; su historial queda'}
                                 valor={formData.is_active} onChange={(v) => set({ is_active: v })} />
                             {veFinanzas(formData.roles) && (
-                                <Interruptor id="eq-finanzas" label="Acceso a finanzas" hint="Finanzas y Payroll en Finances"
+                                <Interruptor id="eq-finanzas" label="Acceso a finanzas" hint="Dashboard, Conciliación, Payroll y Profit en Finanzas"
                                     valor={formData.can_view_finance} onChange={(v) => set({ can_view_finance: v })} />
                             )}
                         </div>

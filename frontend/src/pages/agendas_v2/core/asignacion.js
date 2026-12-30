@@ -215,7 +215,7 @@ function asignar(ctx, d, opts = {}) {
     if (opts.prueba && !hayGente) {
         return {
             ...res, slots: slotsPersona(GENERICA, ctx.dur, o, { ahora }).map(t => ({ t, p: null })),
-            regla: 'Horarios de prueba', aviso: 'Horarios de prueba: cargá horarios en Team.',
+            regla: 'Horarios de prueba', aviso: 'Horarios de prueba: cargá horarios en Equipo.',
         };
     }
     return { ...res, slots: [], regla: 'Sin horarios' };

@@ -311,7 +311,7 @@ def test_sin_closers_con_horario_vacio_en_vivo_y_genericos_en_prueba():
     p = asignacion(ctx(), d, {'ahora': LUNES, 'prueba': True})
     assert len(p['slots']) > 0
     assert p['slots'][0]['p'] is None
-    assert p['aviso'] == 'Horarios de prueba: cargá horarios en Team.'
+    assert p['aviso'] == 'Horarios de prueba: cargá horarios en Equipo.'
 
 
 def test_las_reservas_ocupan_el_horario_del_closer_y_cuentan_como_carga():

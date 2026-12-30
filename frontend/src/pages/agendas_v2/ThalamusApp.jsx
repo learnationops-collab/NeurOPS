@@ -81,7 +81,7 @@ function Vista() {
     let cuerpo;
     if (cargando) cuerpo = <EmptyState>Cargando…</EmptyState>;
     else if (seccion === 'horas' && !perm.secOk('horas') && !sim) {
-        cuerpo = <EmptyState icon={<Icono n="clock" s={22} />}>Pedile a la dirección comercial que te sume en Team para ver tus horas.</EmptyState>;
+        cuerpo = <EmptyState icon={<Icono n="clock" s={22} />}>Pedile a la dirección comercial que te sume en Equipo para ver tus horas.</EmptyState>;
     } else if (!perm.secOk(seccion)) {
         cuerpo = <EmptyState icon={<Icono n="prohibido" s={22} />}>Este rol no tiene acceso a esta sección.</EmptyState>;
     } else if (seccion === 'preguntas') cuerpo = <Forms />;

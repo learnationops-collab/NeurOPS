@@ -1,5 +1,5 @@
 // Configuración › Equipo: los closers y setters de la app, si tienen Google Calendar y WhatsApp y si
-// están en Team. «Simular» entra como ese closer directo a su Configuración, para cargarle lo que le
+// están en Equipo. «Simular» entra como ese closer directo a su Configuración, para cargarle lo que le
 // falta. Los roles y accesos se manejan en NeurOPS: acá solo se ven.
 
 import { useEffect, useState } from 'react';
@@ -58,7 +58,7 @@ export default function TabEquipo() {
                             <div className="eq-marcas">
                                 {closer && <Marca ok={u.calendar} n="Calendar" />}
                                 {closer && <Marca ok={u.whatsapp} n="WhatsApp" />}
-                                <Marca ok={enTeam.has((u.email || '').toLowerCase())} n="En Team" />
+                                <Marca ok={enTeam.has((u.email || '').toLowerCase())} n="En Equipo" />
                             </div>
                             {closer && simula && !yo ? (
                                 <Button variant={listo ? 'secondary' : 'primary'} icon={<Icono n="mascara" />} onClick={() => simularParaConfigurar(u.id)}>

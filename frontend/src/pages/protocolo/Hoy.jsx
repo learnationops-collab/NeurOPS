@@ -80,7 +80,7 @@ export default function Hoy({ hoy, pendientes, conMazo, onEmpezar, onVer }) {
                     {conMazo && (
                         <div className="sm-links">
                             <Link to="/closer/deck?step=calls" className="sm-link"><PhoneCall size={16} aria-hidden="true" />Llamadas sin reportar<b className={'num' + (datos.sin_reportar ? ' sm-link--falta' : '')}>{datos.sin_reportar}</b><ArrowRight size={15} aria-hidden="true" /></Link>
-                            <Link to="/closer/deck?view=report" className="sm-link"><ClipboardList size={16} aria-hidden="true" />Diario<ArrowRight size={15} aria-hidden="true" /></Link>
+                            <Link to="/closer/deck?view=report" className="sm-link"><ClipboardList size={16} aria-hidden="true" />Reporte<ArrowRight size={15} aria-hidden="true" /></Link>
                         </div>
                     )}
                 </Paso>

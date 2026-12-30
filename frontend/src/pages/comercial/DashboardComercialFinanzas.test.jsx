@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DashboardComercial from './DashboardComercial';
 
 /**
- * Finanzas y Payroll (08/10/2026; antes /admin/finance y /admin/payroll) son la vista Finances,
+ * Finanzas y Payroll (08/10/2026; antes /admin/finance y /admin/payroll) son la vista Finanzas,
  * /finanzas: el mismo tablero con solo esas dos en el dock. El dock de Comercial (la dirección
  * comercial) ya no las trae: son dos vistas separadas. Quién las ve lo decide el backend
  * (`puede_ver_finanzas` del contexto); acá se comprueba que el tablero lo respete.
@@ -109,8 +109,8 @@ describe('DashboardComercial · Comercial sin Finanzas ni Payroll', () => {
     });
 });
 
-/** /finanzas: la vista Finances, con solo estas dos secciones. */
-describe('DashboardComercial · Finances (/finanzas)', () => {
+/** /finanzas: la vista Finanzas, con solo estas dos secciones. */
+describe('DashboardComercial · Finanzas (/finanzas)', () => {
     beforeEach(() => {
         try { localStorage.clear(); } catch { /* sin almacenamiento */ }
     });
@@ -299,10 +299,10 @@ describe('DashboardComercial · Payroll abre las ventas de una persona sin salir
 
 /**
  * Las dos vistas se pasan de una a la otra con «Portal» del menú del avatar (el Portal, desde el
- * 10/10/2026: antes eran «Pasar a Finances» / «Pasar a <rol>», «Cambiar de área» y «Cambiar de rol»).
+ * 10/10/2026: antes eran «Pasar a Finanzas» / «Pasar a <rol>», «Cambiar de área» y «Cambiar de rol»).
  * Ninguna queda sin salida.
  */
-describe('DashboardComercial · ir y volver entre Comercial y Finances', () => {
+describe('DashboardComercial · ir y volver entre Comercial y Finanzas', () => {
     beforeEach(() => {
         navegar.mockClear();
         estado.user = null;
@@ -334,7 +334,7 @@ describe('DashboardComercial · ir y volver entre Comercial y Finances', () => {
         montar('/finanzas');
         await screen.findByTestId('finanzas');
         await abrirSesion();
-        expect(screen.getByText('Finances')).toBeTruthy();
+        expect(screen.getByText('Finanzas')).toBeTruthy();
         expect(opciones()).toEqual(MENU);
         fireEvent.click(screen.getByRole('menuitem', { name: 'Portal' }));
         expect(bus.abrirPortal).toHaveBeenCalled();

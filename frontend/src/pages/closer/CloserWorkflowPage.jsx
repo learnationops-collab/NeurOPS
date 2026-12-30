@@ -1482,7 +1482,7 @@ const Mazo = () => {
         // El resto de los chats, sin salir de su espacio (ADR-W665); los de sus llamadas están en Confirmar (ADR-W689).
         // El id no es «inbox»: así se llama el mazo en `activeView`.
         { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
-        { id: 'calls', label: 'Reportes', Icono: PhoneCall,
+        { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
         // Sales Maximization no va acá: se entra por su tarjeta del Portal (ADR-W697).
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
@@ -1498,7 +1498,7 @@ const Mazo = () => {
     ];
     // El reporte del día (cierre único de closer y triage, pages/reporte/): se guarda solo y se cierra
     // a las 10:00 del día siguiente.
-    seccionesDelDock.push({ id: 'report', label: 'Diario', Icono: ClipboardList, marcas: marcasDelReporte });
+    seccionesDelDock.push({ id: 'report', label: 'Reporte', Icono: ClipboardList, marcas: marcasDelReporte });
     if (!esTriage) seccionesDelDock.push(
         { id: 'dashboard', label: 'Dashboard', Icono: BarChart3 },
         { id: 'cartera', label: 'Mi cartera', Icono: Briefcase },
