@@ -2179,3 +2179,8 @@
 
 ### 30/12/2026 · Ficha: «Reenviar aviso» en cada pago (ADR-W711)
 - Si una venta no salió en Wins, se reenvía desde el pago, sin entrar como operador ([ReenviarAviso.jsx](../../frontend/src/components/ficha/historial/ReenviarAviso.jsx), [ficha_pagos_service.py](../../app/services/ficha_pagos_service.py)).
+
+### 30/12/2026 · Ficha: vuelve la pestaña Acciones
+- La limpieza del 28/12 (`3fa586b3e`) borró la pestaña porque se cargaba con `import.meta.glob` y ningún import la nombraba; la ficha mostraba «todavía no está disponible». Vuelve con sus sub-vistas ([TabAcciones.jsx](../../frontend/src/components/ficha/tabs/TabAcciones.jsx)).
+- Resultado y Acciones se cargan con `import()` directo: si falta el archivo, el build falla ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
+- «Dar de baja» y «Revertir baja» ya no dicen que se corta el acceso a la Academia: desde el 19/10 sigue hasta su vencimiento ([SubVistasCobro.jsx](../../frontend/src/components/ficha/acciones/SubVistasCobro.jsx)). En teléfono, las acciones van debajo de la deuda.

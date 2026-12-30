@@ -55,7 +55,7 @@ describe('revertir la baja desde Acciones', () => {
         const usuario = userEvent.setup();
         await abrir(fichaDeBaja);
 
-        // Acciones es una pestaña perezosa (`import.meta.glob`): con la suite entera corriendo en
+        // Acciones es una pestaña perezosa (`React.lazy`): con la suite entera corriendo en
         // paralelo su chunk tarda más que el segundo por defecto de `findBy` en llegar.
         await usuario.click(await screen.findByRole('button', { name: 'Revertir baja' }, { timeout: 8000 }));
         await usuario.click(screen.getByRole('button', { name: 'Revertir baja' }));

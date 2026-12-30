@@ -650,3 +650,9 @@
 .dc-shell .fi-cab-volver:hover svg{transform:translateX(-3px)}
 @keyframes fi-volver-entra{from{opacity:0;transform:translateX(8px)}}
 @media (prefers-reduced-motion:reduce){.dc-shell .fi-cab-volver{animation:none}}
+
+/* Acciones: la deuda a la izquierda y las cuatro acciones a la derecha; en teléfono, una debajo de la otra. */
+.dc-shell .fi-acciones { grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: var(--space-6); }
+@media (max-width: 720px) {
+  .dc-shell .fi-acciones { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}

@@ -1,6 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertTriangle } from 'lucide-react';
 import FichaHeader from './FichaHeader';
 import FichaTabs from './FichaTabs';
 import { Aviso, diaLegible, useMovimiento } from './piezas';
@@ -32,26 +31,14 @@ import './ficha-telefono.css';
  * pasa después de escribir (recargar la ficha y dejar un aviso).
  */
 
-/* `TabResultado` y `TabAcciones` las escribe otro agente en su propio worktree.
-   `import.meta.glob` devuelve `{}` cuando no hay coincidencias — con un `import()`
-   literal, un archivo ausente rompe el build entero en vez de faltar una pestaña.
-
-   Los `*.test.jsx` quedan afuera a propósito: `Tab*.jsx` también los agarra, y cada uno
-   entraba al build de producción como un chunk propio de ~500 kB con vitest y testing-library
-   adentro, que nadie carga nunca. */
-const MODULOS_TAB = import.meta.glob(['./tabs/Tab*.jsx', '!./tabs/*.test.jsx']);
-const cargador = (nombre) => MODULOS_TAB[`./tabs/${nombre}.jsx`] || null;
-
 /* Los `React.lazy` se crean UNA vez, acá, y no por cada ficha que se abre. Un lazy recién creado
    suspende en su primer render aunque el módulo ya esté cargado, y React 18 no revela el contenido
    de un Suspense hasta ~500 ms después de haber mostrado el fallback: creado dentro del
    componente, cada ficha abierta en Resultado o Acciones mostraba el esqueleto medio segundo. */
-const lazyDe = (nombre) => {
-    const l = cargador(nombre);
-    return l ? React.lazy(l) : null;
-};
-const TabResultado = lazyDe('TabResultado');
-const TabAcciones = lazyDe('TabAcciones');
+// Con `import()` literal y no `import.meta.glob`: el 28/12/2026 una limpieza borró TabAcciones
+// porque ningún import la nombraba, y el build pasó igual. Así, si falta el archivo, el build falla.
+const TabResultado = React.lazy(() => import('./tabs/TabResultado'));
+const TabAcciones = React.lazy(() => import('./tabs/TabAcciones'));
 
 // Las acciones cuyo editor dice él mismo por qué falló, al lado de su botón (`MotivoDelFallo` en
 // los editores en línea del historial). Para ellas el aviso de arriba sería el mismo texto dos
@@ -189,16 +176,6 @@ const Esqueleto = () => (
             <Hueso alto={120} paso={3} />
             <Hueso alto={96} paso={4} />
         </div>
-    </div>
-);
-
-const Faltante = ({ label }) => (
-    <div className="vacio-grande">
-        <span className="vacio-icono"><AlertTriangle /></span>
-        <p className="t-h3">«{label}» todavía no está disponible</p>
-        <p className="t-sm mut">
-            Esta pestaña se está construyendo en paralelo. El resto de la ficha funciona igual.
-        </p>
     </div>
 );
 
@@ -393,13 +370,9 @@ const FichaLeadModal = ({
             // La llamada de triage tiene su propio reporte (calificación y low ticket), no el árbol del closer; si se abrió
             // para registrar una venta, sí (ADR-W693).
             case 'resultado': if (ficha?.triage?.es_triage && !abrirEnVenta) return <ResultadoTriage {...props} seguimientoPedido={seguimientoPedido} />;
-                return TabResultado
-                ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido}
-                    amplia={amplia} onAmplia={setAmplia} /></Suspense>
-                : <Faltante label="Resultado" />;
-            case 'acciones': return TabAcciones
-                ? <Suspense fallback={<Esqueleto />}><TabAcciones {...props} /></Suspense>
-                : <Faltante label="Acciones" />;
+                return <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido}
+                    amplia={amplia} onAmplia={setAmplia} /></Suspense>;
+            case 'acciones': return <Suspense fallback={<Esqueleto />}><TabAcciones {...props} /></Suspense>;
             case 'ful': return <TabFulfillment {...props} />;
             case 'hist': return <TabHistorial {...props} seccionAbierta={seccionInicial} />;
             case 'bita': return <TabBitacora {...props} />;
