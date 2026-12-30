@@ -129,7 +129,7 @@ const CloserAliasesPanel = () => {
                 <button
                     onClick={handleTriggerSync}
                     disabled={syncing}
-                    className="w-full md:w-auto px-5 py-3 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-wider rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-650/20"
+                    className="w-full md:w-auto px-5 py-3 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white text-[10px] font-black uppercase tracking-wider rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/20"
                 >
                     {syncing ? (
                         <>

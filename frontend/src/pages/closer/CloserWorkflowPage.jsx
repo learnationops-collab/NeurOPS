@@ -1,9 +1,9 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-    Check, X, ChevronRight, Loader2, Calendar, Instagram, ArrowLeft, ArrowRight, DollarSign, UserPlus,
+    X, ChevronRight, Loader2, Calendar, ArrowLeft, DollarSign, UserPlus,
     CalendarCheck, PhoneCall, ClipboardList, BarChart3, Briefcase,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Inbox
 } from 'lucide-react';
@@ -15,7 +15,6 @@ import { isMomentum } from '../../utils/momentum';
 import { guardarCache, leerCache } from '../../services/cacheDeVistas';
 import { useAuth } from '../../contexts/AuthContext';
 import { useGuias } from '../../guias/GuiasContext';
-import TriageFollowUpModal from '../triage/components/TriageFollowUpModal';
 import { abrirSimulacion } from '../../sesion/simulacion';
 import { RUTA as RUTA_SALES_MAX } from '../../salesMax/colas';
 import SeguimientosPane from './components/SeguimientosPane';
@@ -40,7 +39,7 @@ import ProcrastinarModal from './components/ProcrastinarModal';
 import YaTieneAgenda from './components/YaTieneAgenda';
 import EliminarLead from './components/EliminarLead';
 import CanceladasGoogle from './components/CanceladasGoogle';
-import { localInputsToUtcIso, parseUtcIso, splitLocalDateTime, localToday, localDateFromNow, formatCountdown, formatAgendaDateTime, viewerTimezoneLabel } from '../../utils/datetime';
+import { localInputsToUtcIso, parseUtcIso, splitLocalDateTime, localToday, formatCountdown, formatAgendaDateTime, viewerTimezoneLabel } from '../../utils/datetime';
 import AgendaCountdown from '../../components/shared/AgendaCountdown';
 import FichaLeadModal from '../../components/ficha/FichaLeadModal';
 import { telefonoLegible } from '../../components/ficha/FichaHeader';
@@ -54,8 +53,6 @@ import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
 import { decisorCorto, inversionCorta, paisDe } from './confirmar/propiedades';
 
 const InboxTriage = lazy(() => import('../inbox/InboxTriage'));
-
-const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
 
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -76,12 +73,6 @@ const faltanDelDock = (faltan, hechas) => ({
 
 
 
-
-// Deriva el confirm_status (result) de 3 valores que ya entiende el resto del pipeline
-// (Kanban/heroLead/reportes) a partir de la etapa granular del wizard — 'por_contactar' sigue
-// siendo "por_confirmar"; cualquier etapa intermedia ya es "conversando"; "Confirmado" solo lo
-// pone la acción explícita "Listo · 100% confirmado", nunca con solo llegar a Testimonio.
-const stageToConfirmStatus = (stageKey) => (stageKey === 'por_contactar' ? 'por_confirmar' : 'conversando');
 
 // La inversión y el decisor en pocas palabras: `inversionCorta` y `decisorCorto` (confirmar/propiedades.js),
 // los mismos que usa el calendario de Confirmar.
@@ -270,10 +261,6 @@ const Mazo = () => {
     // Señal de recarga para la pestaña de seguimientos (ver fetchAgendas): sube en cada acción
     // que modifica el mazo para que el panel vuelva a pedir sus propios datos.
     const [seguimientosRefreshKey, setSeguimientosRefreshKey] = useState(0);
-    // A quién seguir primero (cobros -> hot -> fríos), reportado por SeguimientosPane — ver su
-    // prop `onTopPending`. `undefined` = todavía no se sabe (recién montado/cargando), `null` =
-    // no hay nadie a quien seguir, objeto = { item, tipo, source, payload }.
-    const [, setSeguimientoHero] = useState(undefined);
 
     // Chequeo silencioso del estado de hoy al cargar el mazo, sin depender de que el closer
     // entre a la pestaña de reporte — la tarjeta "Tu día" necesita `activity` (trabajo real de
@@ -308,9 +295,6 @@ const Mazo = () => {
 
     // Contadores de pestañas (v6)
     const [counts, setCounts] = useState({ confirmations: 0, calls: 0, seguimientos: 0 });
-    // Si `counts` ya vino del servidor alguna vez. Los ceros de arriba son el valor inicial, no un
-    // "no hay nada": hasta que llegan, "Tu siguiente paso" va en hueso.
-    const [countsCargados, setCountsCargados] = useState(false);
 
     // "Quiero procrastinar" (v7): calculadora de "esto vale la pena antes de irte a scrollear",
     // a pedido del usuario (27/ago/2026). Es una simulación editable, no un reporte de datos
@@ -318,13 +302,6 @@ const Mazo = () => {
     // sin pegarle a otro endpoint, así que arranca con valores por defecto razonables y el closer
     // los ajusta con los sliders.
     const [showProcrastinar, setShowProcrastinar] = useState(false);
-
-    // Celebraciones de hitos en el pipeline de confirmaciones (v7)
-    const [celebration, setCelebration] = useState(null);
-
-    // Plan de cuotas del lead (seguimiento de cobro - cliente ya cerrado)
-    const [cuotasPlan, setCuotasPlan] = useState([]);
-    const [loadingCuotas, setLoadingCuotas] = useState(false);
 
     // Búsqueda global (v6)
     const [searchResults, setSearchResults] = useState([]);
@@ -339,29 +316,15 @@ const Mazo = () => {
     // pendientes de confirmar — el closer elige a cuál de todas le está marcando el estado.
     const [agendaPicker, setAgendaPicker] = useState({ open: false, appointments: [] });
 
-    // Modal de Seguimiento tras cambio de estado / venta
-    const [followUpModal, setFollowUpModal] = useState({
-        show: false,
-        agendaId: null,
-        leadName: '',
-        newStatus: '',
-        isSaleFollowUp: false
-    });
-    const [savingFollowUp, setSavingFollowUp] = useState(false);
-    
     // Búsqueda local
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedDate, setSelectedDate] = useState(localToday);
+    const [selectedDate] = useState(localToday);
     
     // Cita seleccionada para el visor de la derecha (modal overlay v7)
     const [selectedLead, setSelectedLead] = useState(null);
 
-    // Estado del árbol de decisiones del modal de lead v7 (pestaña, paso actual, camino recorrido y formulario de sesión)
-    const [modalTab, setModalTab] = useState('act');
+    // Estado del árbol de decisiones del modal de lead v7 (paso actual)
     const [modalStep, setModalStep] = useState('root');
-    const [modalFlowLabel, setModalFlowLabel] = useState('');
-    const [decisionPath, setDecisionPath] = useState([]);
-    const [sessionForm, setSessionForm] = useState({});
 
     // Modales secundarios v7: Nueva Agenda y Referido Manual
     const [newAgendaModalOpen, setNewAgendaModalOpen] = useState(false);
@@ -392,46 +355,6 @@ const Mazo = () => {
     });
     const [refSearchQuery, setRefSearchQuery] = useState('');
     const [refSearchResults, setRefSearchResults] = useState([]);
-
-    // Modal de motivo/razón de cambio (Reemplazo de window.prompt)
-    const [reasonModal, setReasonModal] = useState({
-        show: false,
-        title: '',
-        description: '',
-        placeholder: '',
-        confirmText: 'Guardar',
-        requireText: true,
-        actionType: null,
-        apptId: null,
-        nextStatus: null,
-        rescheduleDate: null
-    });
-    const [reasonInput, setReasonInput] = useState('');
-
-    // Estado para reprogramación individual
-    const [rescheduleData, setRescheduleData] = useState({ apptId: null, date: '', status: '' });
-
-    // Equipo (menciones) para el modal de seguimiento — fetch perezoso, una sola vez
-    const [teamMembers, setTeamMembers] = useState(null);
-    const fetchTeamMembers = useCallback(async () => {
-        if (teamMembers !== null) return;
-        try {
-            const res = await api.get('/closer/team-members');
-            setTeamMembers(res.data || []);
-        } catch (err) {
-            console.error("Error al cargar el equipo:", err);
-            setTeamMembers([]);
-        }
-    }, [teamMembers]);
-
-    useEffect(() => {
-        if (selectedLead) {
-            fetchTeamMembers();
-        }
-    }, [selectedLead, fetchTeamMembers]);
-
-    // Reasignar lead a otro closer — estado del selector inline en la ficha del modal.
-    const [reassignOpen, setReassignOpen] = useState(false);
 
     // Búsqueda global con debounce
     useEffect(() => {
@@ -715,7 +638,6 @@ const Mazo = () => {
         try {
             const countsRes = await api.get(`/closer/deck/counts?selected_date=${selectedDate}`);
             setCounts(countsRes.data || { confirmations: 0, calls: 0, seguimientos: 0 });
-            setCountsCargados(true);
         } catch (err) {
             console.error("Error al obtener conteos de deck:", err);
         }
@@ -817,231 +739,11 @@ const Mazo = () => {
         fetchAgendas({ refreshSeguimientos: false });
     }, [activeStep, selectedDate]);
 
-    // Cargar el plan de cuotas real al abrir el seguimiento de cobro de un cliente ya cerrado
-    useEffect(() => {
-        if (modalStep !== 'segventa' || !selectedLead?.id || selectedLead.id <= 0) {
-            setCuotasPlan([]);
-            return;
-        }
-        setLoadingCuotas(true);
-        api.get(`/closer/installments/${selectedLead.id}`)
-            .then(res => setCuotasPlan(res.data.cuotas || []))
-            .catch(err => console.error('Error al cargar el plan de cuotas:', err))
-            .finally(() => setLoadingCuotas(false));
-    }, [modalStep, selectedLead?.id]);
-
-    // Guardar la fecha de seguimiento del modal (soporta string o objeto con cobro + normal)
-    const handleConfirmFollowUp = async (followUpData) => {
-        if (!followUpModal.agendaId) return;
-        setSavingFollowUp(true);
-        try {
-            const payload = {};
-            if (typeof followUpData === 'object' && followUpData !== null) {
-                if (followUpData.normal) payload.fecha_seguimiento = followUpData.normal;
-                if (followUpData.cobro) {
-                    payload.fecha_seguimiento_cobro = followUpData.cobro;
-                    if (!followUpData.normal) payload.fecha_seguimiento = followUpData.cobro;
-                }
-                payload.seguimiento_realizado = false;
-            } else {
-                payload.fecha_seguimiento = followUpData;
-                payload.seguimiento_realizado = false;
-            }
-            if (followUpModal.tipo) {
-                payload.seguimiento_tipo = followUpModal.tipo;
-                payload.seguimiento_sub = followUpModal.newStatus || 'Seguimiento programado';
-                payload.seguimiento_intento = 1;
-            }
-
-            await api.post(`/closer/deck/${followUpModal.agendaId}`, payload);
-            toast.success("Seguimiento(s) programado(s) correctamente");
-            setFollowUpModal({ show: false, agendaId: null, leadName: '', newStatus: '', isSaleFollowUp: false });
-            fetchAgendas();
-        } catch (err) {
-            console.error("Error al guardar fecha de seguimiento:", err);
-            toast.error("Error al guardar la fecha de seguimiento");
-        } finally {
-            setSavingFollowUp(false);
-        }
-    };
-
-    // Marcar Lead como Perdido / Descartado (Etapa de Recuperación)
-    const handleMarkLeadLost = async () => {
-        if (!followUpModal.agendaId) return;
-        setSavingFollowUp(true);
-        try {
-            await api.post(`/closer/appointments/${followUpModal.agendaId}/process`, {
-                status: 'Lead Perdido',
-                role: 'closer',
-                seguimiento_realizado: true
-            });
-            toast.success("Lead marcado como Perdido (almacenado para etapa de recuperación)");
-            setFollowUpModal({ show: false, agendaId: null, leadName: '', newStatus: '', isSaleFollowUp: false });
-            fetchAgendas();
-        } catch (err) {
-            console.error("Error al marcar lead como perdido:", err);
-            toast.error("Error al actualizar el estado del lead");
-        } finally {
-            setSavingFollowUp(false);
-        }
-    };
-
-    // Confirmar modal de motivo (Cancelación, Reagenda, No Lead)
-    const handleConfirmReason = async (note) => {
-        const { actionType, apptId, nextStatus, rescheduleDate } = reasonModal;
-        setReasonModal(prev => ({ ...prev, show: false }));
-
-        if (actionType === 'cancel') {
-            await executeQuickAction(apptId, 'Cancelado', null, note);
-        } else if (actionType === 'reschedule') {
-            setProcessingId(apptId);
-            try {
-                await api.post(`/closer/appointments/${apptId}/process`, {
-                    status: nextStatus === 'Reprogramada' ? 'Reagendado' : '2da call',
-                    reschedule_date: rescheduleDate,
-                    role: 'closer',
-                    note: note
-                });
-                toast.success(nextStatus === 'Reprogramada' ? "Cita reprogramada" : "Segunda llamada agendada");
-                setRescheduleData({ apptId: null, date: '', status: '' });
-                if (selectedLead?.id === apptId) setSelectedLead(null);
-                fetchAgendas();
-            } catch (err) {
-                console.error("Error al reprogramar:", err);
-                toast.error("Error al procesar el cambio");
-            } finally {
-                setProcessingId(null);
-            }
-        } else if (actionType === 'no_lead') {
-            setProcessingId(apptId);
-            try {
-                await api.post(`/closer/appointments/${apptId}/process`, { status: 'No Lead', role: 'closer', note: note });
-                toast.success("Prospecto marcado como No Lead");
-                if (selectedLead?.id === apptId) setSelectedLead(null);
-                fetchAgendas();
-            } catch (err) {
-                console.error(err);
-                toast.error("Error al calificar como No Lead");
-            } finally {
-                setProcessingId(null);
-            }
-        } else if (actionType === 'confirm_discard') {
-            setProcessingId(apptId);
-            try {
-                await api.post(`/closer/appointments/${apptId}/process`, { status: 'No Lead', role: 'closer', note: note });
-                toast.success("Lead descartado del pipeline de confirmaciones");
-                if (selectedLead?.id === apptId) setSelectedLead(null);
-                fetchAgendas();
-            } catch (err) {
-                console.error(err);
-                toast.error("Error al descartar el lead");
-            } finally {
-                setProcessingId(null);
-            }
-        } else if (actionType === 'conversando_no_show') {
-            // Lead que nunca pasó de "Conversando": la hora de la llamada ya pasó sin
-            // confirmación. Se manda por /deck (no /appointments/.../process) y solo con
-            // `result` (closer_result) — sin tocar `confirm_status` — para que el estado de
-            // confirmación quede tal cual estaba (nunca llega a "Confirmado").
-            setProcessingId(apptId);
-            try {
-                await api.post(`/closer/deck/${apptId}`, {
-                    result: 'No Show',
-                    closer_notes: note || sessionForm.notes || 'No show: nunca confirmó antes de la hora de la llamada'
-                });
-                toast.success("Marcado como No Show");
-                if (selectedLead?.id === apptId) setSelectedLead(null);
-                fetchAgendas();
-            } catch (err) {
-                console.error(err);
-                toast.error("Error al marcar como No Show");
-            } finally {
-                setProcessingId(null);
-            }
-        } else if (actionType === 'lost_no_show' || actionType === 'lost_after_pres' || actionType === 'lost_no_pres') {
-            // Descarte post-llamada (no show reiterado, perdido tras presentar oferta, o sin
-            // presentación) — a diferencia de 'confirm_discard'/'no_lead' (pre-llamada, prospecto
-            // nunca calificado), acá el lead sí llegó a estar en el funnel de cierre, así que se
-            // marca 'Lead Perdido' en vez de 'No Lead'. Faltaba este branch por completo: el modal
-            // se cerraba sin llamar a ningún endpoint, así que "Descartar lead" no hacía nada
-            // (reportado por un closer real intentando descartar por bloqueo tras un No Show).
-            setProcessingId(apptId);
-            // Si venía de "No Show" con un motivo puntual elegido (ej. "Bloqueó / desapareció"),
-            // se antepone al comentario libre en vez de perderse — mismo formato que ya usa el
-            // camino de "Programar seguimiento" (sessionForm.rmot) para no show/cancelación.
-            const fullNote = actionType === 'lost_no_show' && sessionForm.motivo
-                ? `${sessionForm.motivo}. ${note}`
-                : note;
-            try {
-                await api.post(`/closer/appointments/${apptId}/process`, { status: 'Lead Perdido', role: 'closer', note: fullNote });
-                toast.success("Lead marcado como perdido");
-                if (selectedLead?.id === apptId) setSelectedLead(null);
-                fetchAgendas();
-            } catch (err) {
-                console.error(err);
-                toast.error("Error al descartar el lead");
-            } finally {
-                setProcessingId(null);
-            }
-        }
-    };
-
-
     const handleSelectLead = async (lead) => {
         if (!lead) return;
 
-        // 1. Establecer selección inicial de forma síncrona
         setSelectedLead(lead);
-        setModalTab('act');
-        setDecisionPath([]);
-        setReasonInput('');
-        setReassignOpen(false);
-        const tomorrowStr = localDateFromNow(1);
-
-        // Recordatorio pre-llamada: si el lead ya tiene uno guardado, prellenarlo; si no,
-        // sugerir 2 horas antes de la hora de la cita como default editable.
-        let defaultReminder = '';
-        if (lead.pre_call_reminder_at) {
-            const { date, time } = splitLocalDateTime(lead.pre_call_reminder_at);
-            defaultReminder = date && time ? `${date}T${time}` : '';
-        } else if (lead.start_time) {
-            const startDate = parseUtcIso(lead.start_time);
-            if (startDate) {
-                const suggested = new Date(startDate.getTime() - 2 * 60 * 60 * 1000);
-                const { date, time } = splitLocalDateTime(suggested.toISOString());
-                defaultReminder = date && time ? `${date}T${time}` : '';
-            }
-        }
-
-        const isSeguimientoLead = activeStep === 'seguimientos' || lead.fase === 'seg';
-
-        setSessionForm({
-            confirm_status: null,
-            notes: lead.closer_notes || lead.notes || '',
-            // Para seguimientos, "result" trackea el resultado de ESTE intento (no_resp/contesto/...) y
-            // debe arrancar vacío; para el resto de flujos sigue reflejando el estado actual del lead.
-            result: isSeguimientoLead ? null : (lead.closer_result || lead.result || 'Pendiente'),
-            fecha_seguimiento: tomorrowStr,
-            pre_call_reminder_at: defaultReminder,
-            pre_call_reminder_enabled: !!lead.pre_call_reminder_at,
-            // Aviso del seguimiento por WhatsApp. Si el lead YA tiene un seguimiento programado
-            // se respeta lo que el closer haya elegido para él; si se está creando uno nuevo,
-            // viene activado. No sirve mirar `followup_reminder_enabled !== undefined`: la API
-            // siempre manda el campo (false cuando no hay aviso), así que el default nunca
-            // llegaría a aplicarse.
-            followup_reminder_enabled: lead.fecha_seguimiento ? !!lead.followup_reminder_enabled : true,
-            // El check sin hora no manda nada, así que la hora siempre arranca con un valor.
-            followup_reminder_time: lead.followup_reminder_time || '09:00',
-            modalidad: [],
-            sig_action: null,
-            cierre_motivo: null,
-            fecha_seguimiento_cobro_next: localDateFromNow(3),
-            refs_ask: undefined,
-            refs_rows: [],
-            showRefsStep: false,
-        });
-
-        // 2. Determinar paso inicial del árbol por contexto. `lead.fase`, cuando viene
+        // Determinar paso inicial del árbol por contexto. `lead.fase`, cuando viene
         // explícito (ej. desde la búsqueda global, que ya resolvió la etapa real del lead en
         // el backend — ver handleSelectSearchResult), manda sobre `activeStep` (la pestaña que
         // esté abierta en ese momento no debería reinterpretar la etapa de un lead ajeno a
@@ -1053,19 +755,14 @@ const Mazo = () => {
             // con la etapa completa y el panel de éxito ya armados; "reportar la llamada" sigue
             // viviendo aparte, en la pestaña Reportar, para cuando la hora de la cita ya pasó.
             setModalStep('confirm');
-            setModalFlowLabel('Proceso de confirmación');
         } else if (lead.fase === 'seg' || (lead.fase === undefined && activeStep === 'seguimientos')) {
             setModalStep(lead.tipo === 'cerrada' ? 'segventa' : 'seg');
-            setModalFlowLabel('Seguimiento');
         } else if (lead.fase === 'hist') {
             setModalStep('hist');
-            setModalFlowLabel('Adquisición');
         } else if (lead.fase === 'venta') {
             setModalStep('venta');
-            setModalFlowLabel('Venta');
         } else {
             setModalStep('root');
-            setModalFlowLabel('Reporte de llamada');
         }
 
         setAgendas(prev => prev.map(item => item.id === lead.id ? { ...item, unread_comment: false } : item));
@@ -1378,13 +1075,13 @@ const Mazo = () => {
                 
                 {/* ADR-W339: el pedido del closer para quien confirma, entero (la etiqueta de arriba solo avisa). */}
                 {a.mensaje_confirmacion && (
-                    <div className="nt-v6 text-[10px] text-slate-350" title={`De ${a.mensaje_confirmacion.de}`}>
+                    <div className="nt-v6 text-[10px] text-slate-300" title={`De ${a.mensaje_confirmacion.de}`}>
                         {a.mensaje_confirmacion.de}: {a.mensaje_confirmacion.texto}
                     </div>
                 )}
 
                 {a.setter_notes && (
-                    <div className="nt-v6 text-[10px] text-slate-350">
+                    <div className="nt-v6 text-[10px] text-slate-300">
                         {a.setter_notes}
                     </div>
                 )}
@@ -1415,52 +1112,6 @@ const Mazo = () => {
         );
     };
 
-
-    const executeQuickAction = async (leadId, nextStatus, withDecisionMaker, note = null) => {
-        setProcessingId(leadId);
-        try {
-            const payload = { status: nextStatus === 'Completada' ? 'Show up' : nextStatus, role: 'closer' };
-            if (withDecisionMaker !== null && withDecisionMaker !== undefined) {
-                payload.with_decision_maker = withDecisionMaker;
-            }
-            if (note) {
-                payload.note = note;
-            }
-            await api.post(`/closer/appointments/${leadId}/process`, payload);
-            toast.success("Agenda actualizada correctamente");
-            
-            // Actualizar lista local
-            setAgendas(prev => prev.map(a => a.id === leadId ? { 
-                ...a, 
-                closer_result: nextStatus === 'Completada' ? 'Show up' : nextStatus,
-                with_decision_maker: withDecisionMaker
-            } : a));
-            if (selectedLead?.id === leadId) {
-                setSelectedLead(prev => ({ 
-                    ...prev, 
-                    closer_result: nextStatus === 'Completada' ? 'Show up' : nextStatus,
-                    with_decision_maker: withDecisionMaker
-                }));
-            }
-
-            // Después del cambio de estado se pregunta por el seguimiento. Acá había también un
-            // «¿Se cerró la venta?» que abría el wizard de venta en otro modal, pero lo disparaba
-            // un «¿Asistió con decisor?» que ya nada abría: la venta se declara en la ficha.
-            const appt = agendas.find(a => a.id === leadId);
-            setFollowUpModal({
-                show: true,
-                agendaId: leadId,
-                leadName: appt?.lead_name || selectedLead?.lead_name || 'Prospecto',
-                newStatus: nextStatus,
-                isSaleFollowUp: false
-            });
-        } catch (err) {
-            console.error("Error al procesar acción rápida:", err);
-            toast.error("Error al actualizar el estado");
-        } finally {
-            setProcessingId(null);
-        }
-    };
 
     // El dock de abajo, el mismo de la dirección comercial y del setter (ver DockSecciones): antes
     // estas secciones eran una fila de pestañas entre "Tu siguiente paso" y el tablero, y le
@@ -1905,7 +1556,7 @@ const Mazo = () => {
                 <div className="lg:col-span-12 space-y-4">
                     
                     {activeStep === 'seguimientos' ? (
-                        <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
+                        <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey}
                             busqueda={textoSeguir} limpiarBusqueda={() => setTextoSeguir('')} rielPool={rielVisible ? rielPool : null} />
                     ) : (
                         /* Renderizado Kanban para Llamadas (v7): mismo lenguaje visual que
@@ -1915,7 +1566,7 @@ const Mazo = () => {
                             {/* Sección Especial: Mensajes de Leads sin Agenda */}
                             {unreadNoAgenda.length > 0 && (
                                 <div className="bg-rose-500/5 border border-rose-500/10 rounded-[2rem] p-6 space-y-4 shadow-xl shadow-rose-950/5">
-                                    <h2 className="text-sm font-black text-rose-450 uppercase tracking-widest pl-1 flex items-center gap-2">
+                                    <h2 className="text-sm font-black text-rose-400 uppercase tracking-widest pl-1 flex items-center gap-2">
                                         <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
                                         Mensajes pendientes de Leads sin Agenda ({unreadNoAgenda.length})
                                     </h2>
@@ -1933,7 +1584,7 @@ const Mazo = () => {
                                                     onClick={() => handleSelectLead(a)}
                                                     className={`p-4 rounded-2xl border transition-all cursor-pointer text-left flex flex-col gap-3 relative overflow-hidden group ${
                                                         isViewed
-                                                            ? 'bg-violet-650/10 border-violet-500/50 shadow-[0_0_15px_rgba(139,92,246,0.1)]'
+                                                            ? 'bg-violet-600/10 border-violet-500/50 shadow-[0_0_15px_rgba(139,92,246,0.1)]'
                                                             : 'bg-black/20 border-slate-900/60 hover:bg-slate-900/50 hover:border-slate-800'
                                                     }`}
                                                 >
@@ -1941,7 +1592,7 @@ const Mazo = () => {
                                                         <div className="flex items-center gap-3.5 min-w-0 flex-1">
                                                             <div className="min-w-0 space-y-1">
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="px-2 py-0.5 text-[8px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-450 border border-rose-500/20 rounded-md animate-pulse">
+                                                                    <span className="px-2 py-0.5 text-[8px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-md animate-pulse">
                                                                         Mensaje nuevo
                                                                     </span>
                                                                     <h4 className="text-sm font-black text-white leading-tight truncate">
@@ -2104,90 +1755,6 @@ const Mazo = () => {
                     onCambio={alCambiarLaFicha}
                 />
             )}
-
-            {/* Modal de Motivo / Razón de Cambio (Reemplazo de window.prompt) */}
-            <>
-                {reasonModal.show && (
-                    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in text-left">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5 relative"
-                        >
-                            <div className="flex justify-between items-start border-b border-slate-800/80 pb-4">
-                                <div className="space-y-1">
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-violet-400">
-                                        Closer Workflow
-                                    </span>
-                                    <h3 className="text-lg font-black text-white italic tracking-tight">
-                                        {reasonModal.title}
-                                    </h3>
-                                </div>
-                                <button
-                                    onClick={() => setReasonModal(prev => ({ ...prev, show: false }))}
-                                    className="text-slate-500 hover:text-white transition-colors p-1 cursor-pointer bg-transparent border-none"
-                                >
-                                    <X size={18} />
-                                </button>
-                            </div>
-
-                            <p className="text-xs text-slate-300 font-medium leading-relaxed">
-                                {reasonModal.description}
-                            </p>
-
-                            {reasonModal.actionType !== 'no_lead' && (
-                                <div className="space-y-2">
-                                    <textarea
-                                        rows={3}
-                                        value={reasonInput}
-                                        onChange={(e) => setReasonInput(e.target.value)}
-                                        placeholder={reasonModal.placeholder}
-                                        className="w-full px-4 py-3 bg-slate-950/60 border border-slate-800 rounded-2xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-violet-500 transition-all font-medium custom-scrollbar"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="flex items-center gap-3 pt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setReasonModal(prev => ({ ...prev, show: false }))}
-                                    className="flex-1 py-3 bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        if (reasonModal.requireText && !reasonInput.trim()) {
-                                            toast.error("Por favor ingresa un motivo");
-                                            return;
-                                        }
-                                        handleConfirmReason(reasonInput.trim());
-                                    }}
-                                    className="flex-1 py-3 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2 cursor-pointer border-none"
-                                >
-                                    <Check size={14} />
-                                    <span>{reasonModal.confirmText || 'Guardar'}</span>
-                                </button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </>
-
-            {/* Modal de Configuración de Seguimiento */}
-            <TriageFollowUpModal
-                show={followUpModal.show}
-                onClose={() => setFollowUpModal({ show: false, agendaId: null, leadName: '', newStatus: '', isSaleFollowUp: false })}
-                onConfirm={handleConfirmFollowUp}
-                onMarkLost={handleMarkLeadLost}
-                leadName={followUpModal.leadName}
-                newStatus={followUpModal.newStatus}
-                subtitle="Closer Workflow"
-                isSaleFollowUp={followUpModal.isSaleFollowUp}
-                loading={savingFollowUp}
-            />
 
             {/* Modal Nueva Agenda v7 (ovNew) */}
             <>
@@ -2378,7 +1945,7 @@ const Mazo = () => {
                                                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white"
                                             />
                                             {refSearchResults.length > 0 && (
-                                                <div className="max-h-40 overflow-y-auto bg-slate-950 border border-slate-800 rounded-xl divide-y divide-slate-850">
+                                                <div className="max-h-40 overflow-y-auto bg-slate-950 border border-slate-800 rounded-xl divide-y divide-slate-800">
                                                     {refSearchResults.map(l => (
                                                         <div
                                                             key={l.id}
@@ -2532,51 +2099,6 @@ const Mazo = () => {
                 />
             )}
 
-            {/* Modal de Celebración de Hitos (Pipeline de Confirmaciones v7) */}
-            <>
-                {celebration && (
-                    <div className="fixed inset-0 z-[1250] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                            transition={{ type: 'spring', damping: 22, stiffness: 220 }}
-                            className="w-full max-w-md bg-gradient-to-br from-violet-950 via-slate-900 to-slate-950 border border-violet-500/40 rounded-[2rem] p-10 text-center shadow-2xl shadow-violet-900/40"
-                        >
-                            <span className="text-6xl leading-none block mb-3">{celebration.emoji}</span>
-                            <h3 className="text-2xl font-black text-white tracking-tight">{celebration.title}</h3>
-                            <p className="text-sm text-slate-300 mt-3 leading-relaxed" dangerouslySetInnerHTML={{ __html: celebration.body }} />
-
-                            {celebration.bar && (
-                                <div className="mt-5">
-                                    <div className="h-2 rounded-full bg-black/40 border border-white/10 overflow-hidden">
-                                        <div
-                                            className="h-full rounded-full bg-gradient-to-r from-pink-500 to-violet-500"
-                                            style={{ width: `${Math.min(100, (celebration.bar.v / celebration.bar.t) * 100)}%` }}
-                                        />
-                                    </div>
-                                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mt-2">
-                                        {celebration.bar.label} · {celebration.bar.v} de {celebration.bar.t}
-                                    </p>
-                                </div>
-                            )}
-
-                            {celebration.next && (
-                                <div className="mt-5 text-[11px] font-black uppercase tracking-wider text-pink-300 bg-pink-500/10 border border-pink-500/30 rounded-xl px-4 py-3">
-                                    {celebration.next}
-                                </div>
-                            )}
-
-                            <button
-                                onClick={() => setCelebration(null)}
-                                className="mt-6 w-full py-3.5 bg-violet-600 hover:bg-violet-500 text-white rounded-2xl text-sm font-black uppercase tracking-wider transition-all cursor-pointer"
-                            >
-                                Seguir
-                            </button>
-                        </motion.div>
-                    </div>
-                )}
-            </>
         </div>
         </div>
     );

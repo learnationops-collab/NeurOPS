@@ -309,7 +309,7 @@ export default function FormsManagementPage() {
                                                 setEditingFormDate({ id: item.id, full_name: item.full_name, created_at: item.created_at });
                                                 setNewRegDate(formatToDatetimeLocal(item.created_at));
                                             }}
-                                            className="p-1 text-slate-450 hover:text-white hover:bg-slate-800 rounded transition-colors cursor-pointer border-none bg-transparent"
+                                            className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors cursor-pointer border-none bg-transparent"
                                             title="Editar fecha de registro"
                                         >
                                             <Edit className="w-3.5 h-3.5" />
@@ -321,7 +321,7 @@ export default function FormsManagementPage() {
                             <div className="flex items-center gap-2 mt-2 pt-2">
                                 <button 
                                     onClick={() => setSelectedForm(item)}
-                                    className="flex-1 text-center py-2 bg-slate-950/60 hover:bg-slate-900 border border-slate-850 hover:border-slate-700 rounded-xl text-[10px] font-bold uppercase tracking-wider text-slate-300 transition-all"
+                                    className="flex-1 text-center py-2 bg-slate-950/60 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl text-[10px] font-bold uppercase tracking-wider text-slate-300 transition-all"
                                 >
                                     Ver Respuestas
                                 </button>
@@ -448,7 +448,7 @@ export default function FormsManagementPage() {
                                         <p className="font-bold text-sm text-white">{formToMerge.full_name}</p>
                                         <p className="text-[10px] text-slate-500">ID: {formToMerge.id}</p>
                                     </div>
-                                    <div className="text-xs text-slate-400 space-y-1.5 border-t border-slate-850 pt-2.5">
+                                    <div className="text-xs text-slate-400 space-y-1.5 border-t border-slate-800 pt-2.5">
                                         <div className="flex items-center gap-2">
                                             <Instagram className="w-3 h-3 text-slate-500" />
                                             <span className="truncate">{formToMerge.instagram ? `@${formToMerge.instagram}` : 'N/A'}</span>
@@ -475,7 +475,7 @@ export default function FormsManagementPage() {
                                             <p className="font-bold text-sm text-white">{selectedDest.full_name}</p>
                                             <p className="text-[10px] text-slate-500">ID: {selectedDest.id}</p>
                                         </div>
-                                        <div className="text-xs text-slate-400 space-y-1.5 border-t border-slate-850/50 pt-2.5">
+                                        <div className="text-xs text-slate-400 space-y-1.5 border-t border-slate-800/50 pt-2.5">
                                             <div className="flex items-center gap-2">
                                                 <Instagram className="w-3 h-3 text-slate-500" />
                                                 <span className="truncate">{selectedDest.instagram ? `@${selectedDest.instagram}` : 'N/A'}</span>
@@ -491,7 +491,7 @@ export default function FormsManagementPage() {
                                         </div>
                                         <button 
                                             onClick={() => setSelectedDest(null)}
-                                            className="absolute bottom-2 right-2 text-[9px] uppercase font-bold text-slate-450 hover:text-white transition-all"
+                                            className="absolute bottom-2 right-2 text-[9px] uppercase font-bold text-slate-400 hover:text-white transition-all"
                                         >
                                             Cambiar
                                         </button>
@@ -507,7 +507,7 @@ export default function FormsManagementPage() {
                             {/* Buscador de Destino */}
                             {!selectedDest && (
                                 <div className="space-y-3">
-                                    <label className="text-xs font-bold text-slate-350 block">Buscar Lead Destino en el CRM:</label>
+                                    <label className="text-xs font-bold text-slate-300 block">Buscar Lead Destino en el CRM:</label>
                                     <div className="relative">
                                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                                         <input 
@@ -521,7 +521,7 @@ export default function FormsManagementPage() {
                                     </div>
                                     
                                     {/* Resultados de la busqueda */}
-                                    <div className="max-h-[220px] overflow-y-auto border border-slate-800 rounded-xl bg-slate-950/40 divide-y divide-slate-850">
+                                    <div className="max-h-[220px] overflow-y-auto border border-slate-800 rounded-xl bg-slate-950/40 divide-y divide-slate-800">
                                         {searchingDest ? (
                                             <div className="flex items-center justify-center py-6 gap-2 text-xs text-slate-500">
                                                 <Loader2 className="w-4 h-4 animate-spin text-primary" />
@@ -556,7 +556,7 @@ export default function FormsManagementPage() {
                                     <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
                                     <div>
                                         <p className="font-bold">¿Confirmas la fusión de leads?</p>
-                                        <p className="mt-1 text-slate-350 leading-relaxed">
+                                        <p className="mt-1 text-slate-300 leading-relaxed">
                                             Al confirmar, las respuestas del formulario del lead **{formToMerge.full_name}** se inyectarán en la ficha de **{selectedDest.full_name}**. Cualquier cita o reporte previo se transferirá. El perfil origen **{formToMerge.full_name}** será eliminado de forma definitiva del CRM para evitar duplicados.
                                         </p>
                                     </div>
@@ -573,7 +573,7 @@ export default function FormsManagementPage() {
                                     setDestinationSearch('');
                                     setDestinationResults([]);
                                 }}
-                                className="px-4 py-2 bg-slate-850 hover:bg-slate-800 text-slate-300 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border border-slate-800"
+                                className="px-4 py-2 bg-slate-800 hover:bg-slate-800 text-slate-300 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border border-slate-800"
                             >
                                 Cancelar
                             </button>
@@ -613,7 +613,7 @@ export default function FormsManagementPage() {
                                 </label>
                                 <input 
                                     type="datetime-local"
-                                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-850 rounded-xl text-white outline-none focus:border-indigo-500 text-xs font-semibold cursor-pointer"
+                                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white outline-none focus:border-indigo-500 text-xs font-semibold cursor-pointer"
                                     value={newRegDate}
                                     onChange={e => setNewRegDate(e.target.value)}
                                     required
@@ -621,18 +621,18 @@ export default function FormsManagementPage() {
                                 />
                             </div>
 
-                            <div className="flex gap-3 pt-4 justify-end border-t border-slate-850">
+                            <div className="flex gap-3 pt-4 justify-end border-t border-slate-800">
                                 <button 
                                     type="button"
                                     onClick={() => setEditingFormDate(null)}
-                                    className="px-4 py-2 bg-slate-850 hover:bg-slate-800 text-slate-300 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border border-slate-800 cursor-pointer"
+                                    className="px-4 py-2 bg-slate-800 hover:bg-slate-800 text-slate-300 rounded-xl font-bold text-xs uppercase tracking-wider transition-all border border-slate-800 cursor-pointer"
                                 >
                                     Cancelar
                                 </button>
                                 <button 
                                     type="submit"
                                     disabled={updatingDate}
-                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-550 disabled:opacity-50 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-lg shadow-indigo-600/20 cursor-pointer"
+                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-lg shadow-indigo-600/20 cursor-pointer"
                                 >
                                     {updatingDate && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                     Guardar

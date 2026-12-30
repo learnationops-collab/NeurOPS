@@ -123,25 +123,3 @@ def test_la_tabla_de_reportes_marca_el_que_llego_tarde(client, db, closer, make_
     por_dia = {x['date']: x for x in r.get_json()['reports']}
     assert (por_dia['2026-09-29']['late'], por_dia['2026-09-29']['sent_day']) == (True, '30/09')
     assert (por_dia['2026-09-30']['late'], por_dia['2026-09-30']['sent_day']) == (False, None)
-
-
-@freeze_time('2026-09-30 15:00:00')
-def test_mandar_el_de_ayer_desde_el_mazo_llega_a_discord_como_atrasado(
-        client, db, closer, auth_headers, monkeypatch):
-    import requests
-
-    from app.services.image_service import ImageService
-
-    monkeypatch.setenv('DISCORD_REPORTS_WEBHOOK', 'https://discord.test/webhook')
-    monkeypatch.setattr(ImageService, 'generate_closer_report_card', lambda datos: io.BytesIO(b'png'))
-    enviados = []
-    monkeypatch.setattr(requests, 'post', lambda url, **kw: enviados.append(kw) or
-                        type('R', (), {'status_code': 204})())
-
-    r = client.post('/api/closer/deck/daily-report', json={'date': '2026-09-29', 'slots': 5},
-                    headers=auth_headers(closer))
-
-    assert r.status_code == 200
-    assert CloserDailyReport.query.one().date == date(2026, 9, 29)
-    contenido = json.loads(enviados[0]['data']['payload_json'])['content']
-    assert 'enviado tarde, el 30/09' in contenido

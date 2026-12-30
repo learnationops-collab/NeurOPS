@@ -560,27 +560,6 @@ def test_el_closer_de_cada_alumno_sale_de_su_venta_mas_reciente(client, db, clos
     assert client.post(f'{BASE}/closers', json={'alumnos': 'x'}, headers=H).status_code == 400
 
 
-def test_el_mazo_viejo_tambien_avisa_la_momentum(client, db, make_user, auth_headers):
-    from unittest.mock import patch
-
-    from app.services import momentum_academia
-
-    closer = make_user(role='closer', username='mazo', email='mazo@neuro.com')
-    cliente = Client(full_name='Alumna', email='alumna@x.com')
-    db.session.add(cliente)
-    db.session.commit()
-    appt = Appointment(closer_id=closer.id, client_id=cliente.id, start_time=datetime(2026, 10, 1, 15), origin='Momentum',
-                       agenda_payload={'academia': {'reserva_id': 77}})
-    db.session.add(appt)
-    db.session.commit()
-
-    with patch.object(momentum_academia, 'avisar') as avisar:
-        r = client.post(f'/api/closer/deck/{appt.id}', json={'result': 'No Show'}, headers=auth_headers(closer))
-
-    assert r.status_code == 200, r.get_json()
-    assert avisar.call_args.args[1:3] == ('mazo', {'result': 'No Show'})
-
-
 # --- Su Google Calendar en la Agenda de la Academia ---------------------------------------------
 
 

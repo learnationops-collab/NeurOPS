@@ -1,6 +1,5 @@
 from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
-from app.api.errores import error_interno
 from app.agendas_v2 import sin_horario
 from app.services import segunda_llamada_opciones
 from app.services.closer_service import CloserService
@@ -203,89 +202,6 @@ def get_lead_stage(client_id):
     return jsonify(result), 200
 
 
-def _ocupado(appt, closer_id, inicio):
-    """409 si mover `appt` a `inicio` o pasársela a `closer_id` pisa algo ocupado (manual.asegurar_libre); None si no."""
-    from app.agendas_v2.manual import AgendaManualError, asegurar_libre
-
-    try:
-        asegurar_libre(appt, closer_id, inicio)
-    except AgendaManualError as e:
-        return jsonify({"error": e.mensaje, "codigo": e.codigo}), 409
-    return None
-
-
-@bp.route('/appointments/<int:id>', methods=['PATCH'])
-@login_required
-def update_appointment(id):
-    if current_user.role not in ['closer', 'admin', 'setter']:
-        return jsonify({"message": "Forbidden"}), 403
-    
-    appt = Appointment.query.get_or_404(id)
-    # Cualquier closer puede configurar cualquier lead, no solo el suyo asignado (decisión del
-    # usuario: bloquear por dueño solo generaba fricción sin necesidad real de aislamiento entre
-    # closers). Los setters siguen limitados a lo que ellos mismos agendaron.
-    if current_user.role not in ('admin', 'closer') and appt.setter_id != current_user.id:
-        return jsonify({"message": "Forbidden"}), 403
-
-    data = request.get_json() or {}
-    old_start_time = appt.start_time
-    if 'start_time' in data:
-        try:
-            # Format usually comes as ISO from frontend
-            nuevo_inicio = datetime.fromisoformat(data['start_time'].replace('Z', ''))
-        except ValueError:
-            return jsonify({"error": "Invalid date format"}), 400
-        if nuevo_inicio != old_start_time:
-            ocupado = _ocupado(appt, appt.closer_id, nuevo_inicio)
-            if ocupado:
-                return ocupado
-        appt.start_time = nuevo_inicio
-
-    db.session.commit()
-    if 'start_time' in data and old_start_time != appt.start_time:
-        from app.agendas_v2 import evento_sigue
-        evento_sigue.seguir(appt)
-
-    # Este endpoint reemplaza start_time EN LA MISMA fila (no crea una agenda nueva) sin dejar
-    # ningún rastro de la fecha anterior en ningún otro lado — se detectó revisando un caso real
-    # donde, tras reagendar desde un seguimiento, no había forma de saber cuál había sido la
-    # fecha original. Se deja el registro acá, después del commit, para no bloquear el
-    # reagendado si el log llegara a fallar.
-    if 'start_time' in data and old_start_time != appt.start_time:
-        from app.services.booking_service import BookingService
-        old_str = old_start_time.strftime('%d/%m/%Y %H:%M') if old_start_time else 'sin fecha'
-        new_str = appt.start_time.strftime('%d/%m/%Y %H:%M')
-        BookingService.log_lead_event(
-            appt.id, current_user.id, 'reschedule',
-            f"{current_user.username} reagendó la cita: {old_str} → {new_str}."
-        )
-
-    return jsonify({"message": "Agenda actualizada con éxito"}), 200
-
-@bp.route('/appointments/<int:id>', methods=['GET'])
-@login_required
-def get_appointment(id):
-    if current_user.role not in ['closer', 'admin', 'setter']:
-        return jsonify({"message": "Forbidden"}), 403
-    
-    appt = Appointment.query.get_or_404(id)
-    if current_user.role != 'admin' and appt.closer_id != current_user.id and appt.setter_id != current_user.id:
-        return jsonify({"message": "Forbidden"}), 403
-        
-    return jsonify({
-        "id": appt.id,
-        "lead_name": appt.client.full_name if appt.client else 'Sin Nombre',
-        "client_id": appt.client_id,
-        "person_uuid": appt.client.person_uuid if appt.client else None,
-        "start_time": appt.start_time.isoformat(),
-        "last_stage": appt.last_stage,
-        "result": appt.result,
-        "closer_result": appt.closer_result,
-        "is_rescheduled": appt.is_rescheduled,
-        "phone": appt.client.phone if appt.client else '',
-        "type": appt.origin or 'Manual'
-    }), 200
-
 @bp.route('/appointments', methods=['POST'])
 @login_required
 def create_appointment():
@@ -349,23 +265,6 @@ def create_appointment():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
-@bp.route('/appointments/<int:id>/process', methods=['POST'])
-@login_required
-def process_agenda(id):
-    # Reportar una agenda es del closer (la ficha tampoco deja al setter): setter y triage podían marcar
-    # «No Show» en la agenda de cualquier closer.
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-    data = request.get_json() or {}
-    if 'role' not in data:
-        data['role'] = 'closer' if current_user.role == 'closer' else 'setter'
-    try:
-        CloserService.process_agenda(current_user.id, id, data, is_admin=(current_user.role == 'admin'))
-        return jsonify({"message": "Agenda procesada"}), 200
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": str(e)}), 400
-
 # GET /stats («Tus Estadísticas» del closer) se retiró el 10/10/2026: su única pantalla,
 # closer/dashboard/StatisticsPage, estaba importada en App.jsx y ninguna ruta la dibujaba. Las
 # métricas del closer salen de `CloserService.get_comprehensive_stats`.
@@ -981,144 +880,6 @@ def get_daily_report_status():
     }), 200
 
 
-@bp.route('/deck/daily-report', methods=['POST'])
-@login_required
-def send_daily_report():
-    """Arma, guarda y envía a Discord el reporte diario del closer autenticado, calculado a
-    partir de sus agendas/ventas reales del día (ver CloserService.compute_daily_report_fields).
-    Reemplaza al botón "Enviar reporte al sistema" del mazo, que hasta ahora no llamaba a ningún
-    endpoint (ver bitácora). Los referidos ya no se piden manualmente (antes 2 inputs numéricos
-    en el frontend): se cuentan solos a partir de los referidos con datos reales que ya quedaron
-    registrados en el sistema ese día (ver CloserService.get_daily_activity_summary). Lo único
-    que el sistema no puede saber por sí solo es la reflexión diaria. Acepta `date` opcional
-    ('YYYY-MM-DD'): hoy o ayer, nada más (ver `_dia_reportable`). El reporte se guarda con la
-    fecha del día REPORTADO, no la del envío; reenviar el mismo día actualiza el reporte
-    existente en vez de duplicarlo (y reenvía a Discord)."""
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    data = request.get_json() or {}
-    day_local, hoy, error = _dia_reportable(current_user, data.get('date'))
-    if error:
-        return error
-
-    try:
-        computed = CloserService.compute_daily_report_fields(current_user.id, day_local)
-    except Exception as e:
-        return error_interno(e, 'Error al calcular el reporte')
-
-    # "Pedidos" no tiene ninguna señal automática confiable en el sistema (a diferencia de
-    # "Concretados": un referido real, con datos, que efectivamente entró como agenda) — se
-    # reporta el mismo número real en vez de inventar un "pedidos" que nadie está registrando,
-    # o dejarlo en 0 al lado de un número real (mismo criterio que 'slots': honesto antes que
-    # fabricado).
-    try:
-        activity = CloserService.get_daily_activity_summary(current_user.id, day_local)
-        referidos_reales = activity.get('referidos_capturados', 0)
-    except Exception:
-        referidos_reales = 0
-    computed['referrals_sourced'] = referidos_reales
-    computed['referrals_scheduled'] = referidos_reales
-    # 'slots' (cupos disponibles configurados ese día) es el único número de este reporte que
-    # no existe como señal persistida en ningún lado del sistema — a diferencia de todo lo demás
-    # acá, no se puede derivar de la Bandeja. Es el único campo que el closer completa a mano.
-    try:
-        computed['slots'] = int(data.get('slots') or 0)
-    except (TypeError, ValueError):
-        computed['slots'] = 0
-    computed['reflections'] = data.get('reflections') or None
-    computed['reflection_victory'] = (data.get('reflections') or {}).get('victory') if isinstance(data.get('reflections'), dict) else None
-    computed['reflection_opportunity'] = (data.get('reflections') or {}).get('opportunity') if isinstance(data.get('reflections'), dict) else None
-    computed['is_non_working_day'] = bool(data.get('is_non_working_day', False))
-
-    from app.models import CloserDailyReport
-    report = CloserDailyReport.query.filter_by(closer_id=current_user.id, date=day_local).first()
-    if report:
-        for key, val in computed.items():
-            setattr(report, key, val)
-    else:
-        report = CloserDailyReport(closer_id=current_user.id, date=day_local, **computed)
-        db.session.add(report)
-    # Cuándo se envió, a mano: el `onupdate` de la columna no corre si el reenvío no cambió ningún
-    # número, y es lo que la imagen de Discord y la dirección usan para decir "enviado el ...".
-    report.created_at = datetime.utcnow()
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return error_interno(e, 'Error al guardar el reporte')
-
-    try:
-        from app.api.public.closer import _trigger_closer_report_discord
-        _trigger_closer_report_discord(report)
-    except Exception as e:
-        print(f"[Daily Report Discord Error] {e}")
-
-    return jsonify({
-        "message": "Reporte del día enviado con éxito" if day_local == hoy else "Reporte de ayer enviado con éxito",
-        "report_id": report.id,
-        "date": day_local.isoformat(),
-        "late": day_local != hoy,
-    }), 200
-
-
-@bp.route('/deck/<int:appt_id>', methods=['POST'])
-@login_required
-def process_closer_card(appt_id):
-    if current_user.role not in ['closer', 'triage', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-        
-    appt = Appointment.query.get_or_404(appt_id)
-    # Cualquier closer puede procesar cualquier lead (decisión del usuario: bloquear por dueño
-    # no aportaba nada). Si el dueño actual ya no está activo, el lead se reasigna al closer que
-    # lo trabaja — para un dueño activo, se edita sin robárselo de su pipeline.
-    if current_user.role not in ('admin', 'closer', 'triage'):
-        return jsonify({"message": "Forbidden"}), 403
-    if current_user.role in ('closer', 'triage') and appt.closer_id != current_user.id:
-        from app.models import User
-        owner = User.query.get(appt.closer_id)
-        if owner and owner.is_active is False:
-            appt.closer_id = current_user.id
-
-    data = request.get_json() or {}
-
-    # El cuerpo vive en app/services/deck_escritura_service.py: la ficha unificada
-    # (`/api/ficha`) tiene que escribir exactamente lo mismo, incluidas la regla de
-    # `closer_processed` y los logs condicionales, y duplicarlo las haría divergir.
-    from app.services import motivo_estado_service
-    from app.services.deck_escritura_service import aplicar_cambios
-
-    # Marcar a mano «Reagendado», «No Show» o «Cancelado» pide el motivo (ADR-W066). La ficha los reporta por
-    # su propio guardado; acá solo llegan del mazo viejo, y si el estado no cambia no hay nada que explicar.
-    try:
-        motivo = motivo_estado_service.para_correccion(appt.closer_result, data.get('result'), data.get('motivo_estado'))
-    except motivo_estado_service.MotivoInvalido as e:
-        return jsonify({"message": str(e), "campo": "motivo_estado"}), 400
-    aplicar_cambios(appt, data, current_user)
-    if motivo:
-        motivo_estado_service.registrar(appt, current_user, data['result'], motivo)
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return error_interno(e, 'Error al guardar', clave='message')
-    # «No va a pagar» da de baja, y la baja se le avisa a la Academia (cierra el proceso, no corta
-    # el acceso): después del commit, igual que en la ficha (`_con_accesos_de_bajas`).
-    from app.services import academy_payment_status, momentum_academia
-    acceso = academy_payment_status.avisar_bajas()
-    # Una Momentum de la Academia: su resultado vuelve allá, igual que desde la ficha.
-    momentum_academia.avisar(appt, 'mazo', data, current_user)
-    # El resultado de la llamada a Discord, igual que desde la ficha (discord_avisos/resultado.py).
-    from app.services.discord_avisos import resultado as aviso_resultado
-    aviso_resultado.avisar_resultado(appt, data, current_user)
-    respuesta = {"message": "Carta procesada con éxito", "id": appt.id}
-    if acceso:
-        respuesta['acceso_academia'] = acceso
-    return jsonify(respuesta), 200
-
-
 @bp.route('/deck/<int:appt_id>', methods=['DELETE'])
 @login_required
 def delete_deck_appointment(appt_id):
@@ -1134,20 +895,6 @@ def delete_deck_appointment(appt_id):
     if not ok:
         return jsonify({"error": error}), 400
     return jsonify({"message": "Agenda eliminada correctamente"}), 200
-
-
-@bp.route('/team-members', methods=['GET'])
-@login_required
-def get_team_members():
-    if current_user.role not in ['closer', 'setter', 'triage', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    from app.models import User
-    members = User.query.filter(
-        User.role.in_(['closer', 'setter']),
-        or_(User.is_active == True, User.is_active == None)
-    ).order_by(User.username.asc()).all()
-    return jsonify([{"id": u.id, "username": u.username, "role": u.role, "email": u.email} for u in members]), 200
 
 
 @bp.route('/deck/referrals/manual', methods=['POST'])
@@ -1172,120 +919,6 @@ def create_manual_referral():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
-
-
-@bp.route('/sales/<int:sale_id>', methods=['PUT'])
-@login_required
-def update_closer_sale(sale_id):
-    """Corrección de una venta ya declarada, desde el historial del cliente en el mazo.
-
-    Hasta ahora el closer que se equivocaba en el monto o el tipo de pago tenía que pedirle a
-    Operaciones que lo corrigiera (el único endpoint de edición vivía en el panel de admin). Se
-    permite editar, **no borrar**: dar de baja una venta sigue siendo exclusivo de admin.
-
-    `enviar_webhook` (default **false**) decide si la corrección se reenvía a la automatización
-    de n8n. Va apagado por defecto a propósito: corregir un typo no debería volver a disparar los
-    mensajes al cliente que la automatización manda al registrar una venta — el closer lo prende
-    solo cuando la corrección sí tiene que salir hacia afuera."""
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    from app.models import FinancialSale
-    sale = FinancialSale.query.get_or_404(sale_id)
-    if current_user.role != 'admin':
-        propios = {e.strip().lower() for e in CloserService._resolve_sale_identifiers(current_user) if e}
-        if (sale.email_vendedor or '').strip().lower() not in propios:
-            return jsonify({"message": "Solo podés corregir tus propias ventas"}), 403
-    data = request.get_json() or {}
-
-    CAMPOS = {
-        'tipo_pago': str, 'metodo_pago': str, 'monto': float, 'segundo_pago': str,
-        'examen': str, 'estado': str, 'nombre_cliente': str, 'mail_cliente': str,
-        'telefono': str, 'instagram': str, 'setter': str
-    }
-    cambios = {}
-    for campo, tipo in CAMPOS.items():
-        if campo not in data:
-            continue
-        valor = data[campo]
-        if tipo is float:
-            try:
-                valor = float(valor or 0)
-            except (TypeError, ValueError):
-                return jsonify({"error": f"'{campo}' tiene que ser un número"}), 400
-        else:
-            valor = (valor or '').strip()
-        anterior = getattr(sale, campo)
-        if anterior != valor:
-            cambios[campo] = {'antes': anterior, 'despues': valor}
-            setattr(sale, campo, valor)
-
-    if 'date' in data and data['date']:
-        try:
-            sale.date = datetime.fromisoformat(str(data['date']).replace('Z', ''))
-            cambios['date'] = {'despues': sale.date.isoformat()}
-        except ValueError:
-            return jsonify({"error": "Fecha inválida (se espera ISO 'YYYY-MM-DD' o 'YYYY-MM-DDTHH:MM')"}), 400
-
-    if not cambios:
-        return jsonify({"message": "No hubo cambios que guardar", "sale": sale.to_dict()}), 200
-    contacto = {k: cambios[k]['despues'] for k in ('nombre_cliente', 'mail_cliente', 'telefono', 'instagram')
-                if k in cambios}
-    if contacto:
-        # Lo que se muestra de la venta sale de su persona: corregir es corregirla a ella (`persona_de_venta`,
-        # el mismo criterio que la ficha). La copia se sigue escribiendo hasta la Etapa 2c.
-        from app.services.persona_de_venta import DatoDeOtraPersona, corregir_persona_de_venta
-        try:
-            corregir_persona_de_venta(sale, contacto, modo='pago' if data.get('modo') == 'pago' else 'corregir',
-                                      usuario=current_user)
-        except DatoDeOtraPersona as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 409
-        except ValueError as e:
-            db.session.rollback()
-            return jsonify({"error": str(e)}), 400
-    if 'metodo_pago' in cambios:
-        # Una venta que deja de ser transferencia pierde a quién se le hizo (`transferencias_service`).
-        from app.services.transferencias_service import para_guardar
-        sale.transferido_a = para_guardar(sale.transferido_a, sale.metodo_pago)
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return error_interno(e, 'Error al guardar la venta')
-
-    # Traza en el historial del lead: quién tocó qué, para que una corrección no sea un cambio
-    # silencioso sobre un registro financiero.
-    try:
-        from app.models import Appointment
-        from app.services.booking_service import BookingService
-        detalle = ', '.join(f"{k}: {v.get('antes')!r} → {v.get('despues')!r}" for k, v in cambios.items())
-        appt = Appointment.query.filter_by(client_id=sale.client_id).order_by(Appointment.start_time.desc()).first() if sale.client_id else None
-        if appt:
-            BookingService.log_lead_event(
-                appt.id, current_user.id, 'sale_edited',
-                f"{current_user.username} corrigió la venta {sale.id}. {detalle}"
-            )
-    except Exception as log_err:
-        print(f"[Sale Edit Log Error] {log_err}")
-
-    webhook_enviado = False
-    if data.get('enviar_webhook') in (True, 'true', 'True', 1, '1', 'on'):
-        try:
-            # Reenvía el aviso de la venta a Discord (antes iba a n8n, ADR-W124).
-            from app.services.discord_avisos import venta as aviso_venta
-            aviso_venta.avisar_pago(sale.id)
-            webhook_enviado = True
-        except Exception as hook_err:
-            print(f"[Sale Edit Webhook Error] {hook_err}")
-
-    return jsonify({
-        "message": "Venta actualizada" + (" y reenviada a Discord" if webhook_enviado else ""),
-        "sale": sale.to_dict(),
-        "cambios": list(cambios.keys()),
-        "webhook_enviado": webhook_enviado
-    }), 200
 
 
 @bp.route('/unread-no-agenda', methods=['GET'])

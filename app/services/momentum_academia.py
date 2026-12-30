@@ -10,7 +10,7 @@ ese reporte a lo que la Academia entiende y se le avisa:
 - `resultado`: pago (declaró la venta) | plan (sigue con plan de pago, hoy no paga) | pensando (no cerró:
   sigue en seguimiento) | no_sigue («No va a pagar», descartado o «No sigue» en el reporte de la Momentum).
 
-El mazo viejo (POST /api/closer/deck/<id>) también avisa (`traducir('mazo', ...)`).
+El Reporte del día (reporte_dia/resultado.py) también avisa (`traducir('mazo', ...)`).
 En la Academia, «no sigue» da de baja el proceso del alumno.
 
 El pago en sí no viaja acá: llega como siempre por /api/v1/payments y convierte la seña.

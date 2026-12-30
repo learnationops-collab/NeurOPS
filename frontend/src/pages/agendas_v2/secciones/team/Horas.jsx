@@ -10,7 +10,7 @@ import Available from './Available';
 import { HorarioEditor } from './Horario';
 import { HUMO_PERSONA } from './comun';
 
-const TABS = [{ v: 'available', n: 'Available', icono: 'calendar' }, { v: 'schedule', n: 'Schedule', icono: 'clock' }];
+const TABS = [{ v: 'available', n: 'Disponibilidad', icono: 'calendar' }, { v: 'schedule', n: 'Horario', icono: 'clock' }];
 
 export default function Horas() {
     const { yo } = usePermisos();

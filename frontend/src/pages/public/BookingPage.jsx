@@ -55,7 +55,6 @@ const BookingPage = () => {
     const [eventInfo, setEventInfo] = useState(null);
     const [questions, setQuestions] = useState([]);
     const [availability, setAvailability] = useState([]);
-    const [closerName, setCloserName] = useState('');
 
     // Grouping availability by date (LOCAL USER TIMEZONE)
     const groupedAvailability = useMemo(() => {
@@ -113,7 +112,6 @@ const BookingPage = () => {
             setEventInfo(res.data.event);
             setQuestions(res.data.questions);
             setAvailability(res.data.availability);
-            setCloserName(res.data.closer_name);
 
             // Initial Data from URL Parameters
             const emailParam = searchParams.get('email');
@@ -360,7 +358,6 @@ const BookingPage = () => {
                         recognizedUser={recognizedUser}
                         setRecognizedUser={setRecognizedUser}
                         setCurrentStep={setCurrentStep}
-                        username={username}
                     />
                 )}
 

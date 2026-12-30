@@ -205,7 +205,7 @@ export default function Available({ solo = null }) {
                 <EmptyState action={<Button onClick={() => setOculto({})}>Mostrar todos</Button>}>Ocultaste a todos los closers.</EmptyState>
             );
         }
-        return <EmptyState>{solo ? 'Cargá tu horario para ver tu semana.' : 'Cargá horarios en People para ver la cobertura.'}</EmptyState>;
+        return <EmptyState>{solo ? 'Cargá tu horario para ver tu semana.' : 'Cargá horarios en Personas para ver la cobertura.'}</EmptyState>;
     }
     const { tz, dias, bloques, huecos, porDia, minH, maxH, hoyK, mAhora, kpi, sinLeer, sinGoogle } = cob;
     const conApi = !!almacen.adaptador.ocupacion, leyendo = conApi && google == null;

@@ -217,26 +217,6 @@ class InstallmentService:
         cuota.fecha_pago = (cuota.fecha_pago or datetime.utcnow()) if pagada else None
 
     @staticmethod
-    def get_plan_by_client(client_id, programa_code=None):
-        q = InstallmentPlan.query.filter_by(client_id=client_id)
-        if programa_code:
-            q = q.filter_by(programa_code=programa_code)
-        return q.order_by(InstallmentPlan.numero_cuota.asc()).all()
-
-    @staticmethod
-    def get_plan(appointment_id, programa_code=None):
-        """Compat: resuelve el cliente de la cita y devuelve SU plan completo (no solo lo
-        creado desde esta cita puntual), para que cualquier cita del mismo cliente vea el
-        mismo cronograma. Sin `programa_code`, devuelve las cuotas de TODOS los programas del
-        cliente (uso general: seguimiento de cobro / historial completo)."""
-        from app.models import Appointment
-        appt = Appointment.query.get(appointment_id)
-        if not appt or not appt.client_id:
-            return InstallmentPlan.query.filter_by(appointment_id=appointment_id) \
-                .order_by(InstallmentPlan.numero_cuota.asc()).all()
-        return InstallmentService.get_plan_by_client(appt.client_id, programa_code=programa_code)
-
-    @staticmethod
     def update_cuota(cuota, monto=None, fecha_vencimiento=None, estado=None):
         """Devuelve (cuota, ajustada): `ajustada` es la última cuota pendiente del mismo plan
         (client_id + programa_code) cuando `monto` cambia y esa última es una cuota DISTINTA

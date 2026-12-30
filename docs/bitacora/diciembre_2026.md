@@ -2158,3 +2158,10 @@
 
 ### 30/12/2026 · Reportes y Wins: los botones Grabación y Transcripción abren la llamada (ADR-W708)
 - Ya no terminan en el portal cuando falta la cookie de Work, y si la llamada se grabó con Fathom abren ese link ([notas_meet.py](../../app/api/notas_meet.py)).
+
+
+### 30/12/2026 · Auditoría: colores fuera del tema y código colgado del mazo
+- Las 29 clases de color que ningún tema traducía ya siguen el tema; 11 usaban tonos que no existen y no pintaban nada ([FormsManagementPage.jsx](../../frontend/src/pages/shared/FormsManagementPage.jsx), [AttributionModal.jsx](../../frontend/src/components/modals/AttributionModal.jsx)). [tailwind.css](../../frontend/src/temas/tailwind.css) baja de 931 a 279 líneas: solo lo que se usa.
+- El mazo del closer pierde unas 480 líneas que ningún botón abría: los carteles de motivo, de seguimiento y de celebración, con sus guardados. Abrir una ficha ya no pide la lista del equipo ni el plan de cuotas, que no se mostraban ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
+- Salen diez rutas del servidor que ya no llamaba ninguna pantalla ([closer.py](../../app/api/closer.py), [closer_followups.py](../../app/api/closer_followups.py), [comercial.py](../../app/api/comercial.py)).
+- Thalamus › Equipo dice Personas y Disponibilidad; Horarios dice Disponibilidad y Horario ([Team.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Team.jsx)).

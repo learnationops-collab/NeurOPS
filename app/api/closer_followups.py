@@ -150,40 +150,6 @@ def get_followups_goal():
     return jsonify(CloserFollowUpService.get_daily_goal_progress(_resolve_closer_id(), selected_date)), 200
 
 
-@bp.route('/followups/<int:appt_id>/schedule', methods=['POST'])
-@login_required
-def schedule_followup(appt_id):
-    if current_user.role not in ['closer', 'triage', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    appt = Appointment.query.get_or_404(appt_id)
-    # Cualquier closer puede programar seguimiento sobre cualquier lead (ver process_closer_card
-    # para el mismo criterio). Si el dueño quedó inactivo, se reasigna al closer que lo trabaja.
-    if current_user.role in ('closer', 'triage') and appt.closer_id != current_user.id:
-        from app.models import User
-        owner = User.query.get(appt.closer_id)
-        if owner and owner.is_active is False:
-            appt.closer_id = current_user.id
-
-    data = request.get_json() or {}
-    tipo = data.get('tipo')
-    if tipo not in TIPOS_SEGUIMIENTO:
-        return jsonify({"error": "tipo inválido"}), 400
-
-    CloserFollowUpService.schedule_followup(
-        appt,
-        tipo=tipo,
-        sub=data.get('sub') or '',
-        fecha_seguimiento=data.get('fecha_seguimiento'),
-        notes=data.get('notes'),
-        intento=data.get('intento'),
-        reminder_enabled=data.get('followup_reminder_enabled'),
-        reminder_time=data.get('followup_reminder_time')
-    )
-    db.session.commit()
-    return jsonify({"message": "Seguimiento programado", "id": appt.id}), 200
-
-
 @bp.route('/followups/cron/send-reminders', methods=['GET'])
 @require_cron_secret
 def cron_send_followup_reminders():

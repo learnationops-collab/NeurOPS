@@ -445,7 +445,7 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
  * `canal` / `onCanal`: la pestaña General · Anuncios · Inbound del tablero de setters, que vive en la
  * URL como el resto de los filtros (ver `DashboardComercial`). El de closers no la usa.
  */
-const Analizar = ({ datos, rol, irA, cargarNoCerradas = null, onAbrirFila = null, canal = null, onCanal = null, vsLabel = null,
+const Analizar = ({ datos, rol, irA, canal = null, onCanal = null, vsLabel = null,
     filtrado = false,
     fallo = false, onReintentar = null, filtros = null }) => {
     // El resumen que hay en mano puede ser todavía el del rol anterior: el `rol` de arriba cambia

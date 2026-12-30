@@ -43,7 +43,7 @@ import useEstadoGuardado from '../../hooks/useEstadoGuardado';
 import useTaparDatos from './components/taparDatos';
 import { leerCache } from '../../services/cacheDeVistas';
 import { corregirAgenda, eliminarAgenda as eliminarAgendaApi, getComparativas, getContexto, getResumen, getTabla, getVariabilidad, marcarAgendaDuplicada } from './comercialApi';
-import { getNoCerradas, sincronizarAcademia as sincronizarAcademiaApi } from './comercialApi';
+import { sincronizarAcademia as sincronizarAcademiaApi } from './comercialApi';
 import Finanzas, { TABS_FINANZAS } from './components/finanzas/Finanzas';
 import { MenuPeriodoFinanzas, guardarPeriodo, leerPeriodoGuardado, periodoDe } from './components/finanzas/comun';
 import './components/finanzas/finanzas.css';
@@ -370,7 +370,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     }, [paisDeUrl]);
 
     // Cada bloque espera solo SU pedido y, si falla, ofrece reintentar (ver `usePedidos`).
-    const { pedir, pedirCacheado, fallas } = usePedidos();
+    const { pedirCacheado, fallas } = usePedidos();
     const cargarContexto = useCallback((forzar = true) => pedirCacheado('contexto', 'comercial:contexto',
         () => getContexto(), setContexto, 'No se pudo abrir el dashboard comercial', { forzar }), [pedirCacheado]);
     useEffect(() => { cargarContexto(false); }, [cargarContexto]);
@@ -544,9 +544,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
 
     useEffect(() => { if (seccion === 'analizar') traerAnalizar(false); }, [seccion, traerAnalizar]);
 
-    // La lista de «No cerradas» del panel Cierre, del mismo período y alcance que el resumen. Se pide
-    // al abrir su modal, no con el resumen (ver `GET /comercial/cierres/no-cerradas`).
-    const cargarNoCerradas = useCallback(() => getNoCerradas(filtrosPaneles), [filtrosPaneles]);
     useEffect(() => { if (seccion === 'revisar') traerTabla(false); }, [seccion, traerTabla]);
 
     /**
@@ -977,7 +974,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && (
                         <Analizar datos={esperaIds ? null : resumen} rol={rol} irA={irADetalle}
                             fallo={fallas.resumen} onReintentar={cargarAnalizar}
-                            cargarNoCerradas={cargarNoCerradas} onAbrirFila={abrirFila} filtros={filtrosPaneles}
+                            filtros={filtrosPaneles}
                             filtrado={!!idsResumen}
                             canal={canal} onCanal={(c) => set({ canal: c })}
                             vsLabel={rangoVs ? textoRango(rangoVs) : contexto?.comparaciones?.find(c => c.key === compare)?.label} />

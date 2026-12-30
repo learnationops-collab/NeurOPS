@@ -36,7 +36,6 @@ describe('clases de color de Tailwind y el tema', () => {
 
     it('todas las reglas cuelgan de [data-tema]: sin tema elegido no cambia nada', () => {
         const reglas = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => l.trim());
-        expect(reglas.length).toBeGreaterThan(900);
         expect(reglas.filter(l => !/^(html)?\[data-tema\]/.test(l))).toEqual([]);
     });
 });

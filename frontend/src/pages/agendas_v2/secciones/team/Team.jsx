@@ -12,9 +12,9 @@ import Personas from './Personas';
 import { setTeam } from './comun';
 
 const TABS = [
-    { v: 'personas', n: 'People', icono: 'users' },
+    { v: 'personas', n: 'Personas', icono: 'users' },
     { v: 'grupos', n: 'Estrategias', icono: 'rayo' },
-    { v: 'available', n: 'Available', icono: 'calendar' },
+    { v: 'available', n: 'Disponibilidad', icono: 'calendar' },
 ];
 
 export default function Team() {

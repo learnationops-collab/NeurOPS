@@ -12,9 +12,7 @@ import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import './seguimientos-v7.css';
 
-// Payload del modal de seguimiento — compartido entre el click de una fila (`openLead`) y el
-// aviso hacia CloserWorkflowPage de a quién seguir primero (`onTopPending`, ver más abajo) para
-// no mantener el mapeo de campos en dos lugares.
+// Lo que necesita el modal de seguimiento al tocar una fila.
 const buildLeadPayload = (item, tipo) => ({
     id: item.id,
     client_id: item.client_id,
@@ -42,12 +40,10 @@ const buildLeadPayload = (item, tipo) => ({
 // `refreshKey` sube desde CloserWorkflowPage cada vez que una acción toca el mazo (resolver un
 // seguimiento, programar el siguiente, registrar una venta...). Sin esa señal, el panel se
 // quedaba con la lista vieja y el seguimiento recién hecho solo desaparecía al recargar la página.
-// `onTopPending` (opcional): a quién seguir primero, con la misma prioridad que ya usa esta
-// pestaña (cobros -> hot -> fríos) — lo consume "Tu siguiente paso" en CloserWorkflowPage.
 // Desde el 28/12/2026 (ADR-W694) acá quedan solo los cobros: las llamadas que no cerraron están en Sales Maximization ›
 // Calls, y a esto se llega desde Cash («Cuotas por vencer»).
 // `rielPool`: el nodo del riel derecho donde van las estadísticas (null con el riel cerrado).
-const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead, refreshKey = 0, onTopPending, rielPool = null }) => {
+const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead, refreshKey = 0, rielPool = null }) => {
     // Lo último que se vio de este día (cacheDeVistas): al volver a la pestaña se ve al instante, sin
     // esqueleto, y se actualiza en silencio por detrás.
     const recuerdo = leerCache(`closer:seguimientos:${selectedDate}`)?.datos;
@@ -108,33 +104,6 @@ const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead,
             .then(res => { guardarCache('closer:ganancias', res.data); setEarnings(res.data); })
             .catch(err => console.error('Error cargando estadísticas de ganancia potencial', err));
     }, [refreshKey]);
-
-    // A quién seguir primero, en el mismo orden de prioridad que ya define `TIPOS` (cobros -> hot
-    // -> fríos): primero lo asignado para hoy; si ya está todo resuelto, se busca en el pool sin
-    // fecha con una consulta liviana (un solo tipo, se usa solo el primer item).
-    useEffect(() => {
-        if (!onTopPending || loading) return;
-        const todayTipo = Object.keys(TIPOS).find(t => grouped[t]?.length > 0);
-        if (todayTipo) {
-            const item = grouped[todayTipo][0];
-            onTopPending({ item, tipo: todayTipo, source: 'today', payload: buildLeadPayload(item, todayTipo) });
-            return;
-        }
-        const poolTipo = Object.keys(TIPOS).find(t => poolCounts[t] > 0);
-        if (!poolTipo) {
-            onTopPending(null);
-            return;
-        }
-        let cancelled = false;
-        api.get(`/closer/followups/pool?tipo=${poolTipo}`)
-            .then(res => {
-                if (cancelled) return;
-                const item = (res.data.items || [])[0];
-                onTopPending(item ? { item, tipo: poolTipo, source: 'pool', payload: buildLeadPayload(item, poolTipo) } : null);
-            })
-            .catch(() => { if (!cancelled) onTopPending(null); });
-        return () => { cancelled = true; };
-    }, [grouped, poolCounts, loading, onTopPending]);
 
     // "Llamadas cerradas" abre el modal de seguimiento de cobro (segventa: deuda, plan de
     // cuotas, "¿qué pasó con el cobro?") — mismo modal que el resto de seguimientos.

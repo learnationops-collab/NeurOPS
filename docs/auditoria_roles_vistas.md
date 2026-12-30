@@ -190,3 +190,11 @@ Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las
 ## 16. Etapa 7: los nombres del dock (30/12/2026, ADR-W706)
 
 La misma sección se llama igual en todos los roles, y en español salvo lo que el equipo ya usa en inglés. La lista completa está en ADR-W706. Las secciones anteriores usan los nombres de antes.
+
+## 17. Etapa 8: temas y código colgado del mazo (30/12/2026)
+
+- **Temas (sección 8):** quedaban 29 clases sin traducción de las 91; ahora 0. De las 927 reglas que traducen colores, unas 660 eran de clases que ya no existen: se podaron.
+- **Mazo del closer:** los carteles de motivo, seguimiento y celebración no tenían quién los abriera desde que todo pasó a la ficha. `CloserWorkflowPage.jsx` baja de 2.592 a unas 2.110 líneas.
+- **Servidor:** diez rutas menos: editar, leer y procesar una agenda desde el mazo, guardar una tarjeta, enviar el reporte viejo, corregir una venta desde el mazo, lista del equipo, plan de cuotas por agenda, programar seguimiento y «No cerradas». La ficha y el Reporte tienen las suyas.
+- **Se queda:** «Cuotas por vencer» (`step=seguimientos&cobros=1`), que se abre desde Sales Maximization: marcar cobrable, pedir novedades y ver lo que vence no están en otro lado.
+- **Contador de navegación:** tiene datos desde el 28/12. Es poco para decidir qué secciones sacar; conviene mirarlo a mediados de enero.

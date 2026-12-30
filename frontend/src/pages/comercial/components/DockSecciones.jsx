@@ -90,9 +90,6 @@ const claseDeMarca = (m) => ['dock-marca', m.tipo && `dock-marca--${m.tipo}`, m.
 const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: elegirPropia, ariaLabel, antes = null, despues = null,
     // Desde el 07/12/2026 todos los docks muestran todos los nombres (Mario): solo el de la activa no se entendía.
     siempreNombres = true,
-    // Ya no hace nada (ADR-W488): Chats va en la isla de la derecha en todas las pantallas, también en Marketing.
-    // eslint-disable-next-line no-unused-vars
-    chatsEnIsla = false,
     // La sección de la app en la que se está (ADR-W462, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
     area = null }) => {
     const auth = useAuth();

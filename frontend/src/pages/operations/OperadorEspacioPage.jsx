@@ -185,7 +185,7 @@ const OperadorEspacioPage = () => {
                 {user?.marketing_app && <MarketingConservado visible={seccion === 'marketing'} />}
 
                 <div className="dc-shell dc-shell--embebido">
-                    <DockSecciones secciones={secciones} activa={seccion} chatsEnIsla={seccion === 'marketing'} area="operaciones"
+                    <DockSecciones secciones={secciones} activa={seccion} area="operaciones"
                         onElegir={(id) => { if (id !== seccion) irA(id); }}
                         ariaLabel="Secciones del espacio del operador"
                         despues={(

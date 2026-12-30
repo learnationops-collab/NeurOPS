@@ -179,7 +179,7 @@ const AttributionModal = ({ sale, onClose, onSuccess }) => {
                                 value={saleIg}
                                 onChange={(e) => setSaleIg(e.target.value.replace('@', '').trim())}
                                 placeholder="instagram_handle"
-                                className="w-full bg-slate-950 border border-slate-850 rounded-xl pl-7 pr-4 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-bold"
+                                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-7 pr-4 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-bold"
                             />
                         </div>
                         <button
@@ -239,7 +239,7 @@ const AttributionModal = ({ sale, onClose, onSuccess }) => {
                                 value={searchVal}
                                 onChange={(e) => setSearchVal(e.target.value)}
                                 placeholder="Nombre del cliente, correo o teléfono..."
-                                className="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-bold"
+                                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-bold"
                             />
                             <button
                                 onClick={handleSearchAgendas}
@@ -256,7 +256,7 @@ const AttributionModal = ({ sale, onClose, onSuccess }) => {
                             <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1">
                                 {searchResults.length > 0 ? (
                                     searchResults.map((agenda) => (
-                                        <div key={agenda.id} className="bg-slate-950/40 border border-slate-850 p-2.5 rounded-xl flex items-center justify-between hover:border-slate-700 transition-all">
+                                        <div key={agenda.id} className="bg-slate-950/40 border border-slate-800 p-2.5 rounded-xl flex items-center justify-between hover:border-slate-700 transition-all">
                                             <div className="text-[10px] space-y-0.5">
                                                 <p className="font-bold text-white uppercase tracking-tight">{agenda.lead}</p>
                                                 <p className="text-slate-500 uppercase font-bold">
@@ -299,7 +299,7 @@ const AttributionModal = ({ sale, onClose, onSuccess }) => {
                         </div>
 
                         {showCreateForm && (
-                            <form onSubmit={handleCreateAgenda} className="bg-slate-950/40 p-4 border border-slate-850 rounded-2xl space-y-4">
+                            <form onSubmit={handleCreateAgenda} className="bg-slate-950/40 p-4 border border-slate-800 rounded-2xl space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="space-y-1">
                                         <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Cliente / Lead</label>

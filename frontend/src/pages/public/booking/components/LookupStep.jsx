@@ -11,8 +11,7 @@ const LookupStep = ({
     handleLookupNext,
     recognizedUser,
     setRecognizedUser,
-    setCurrentStep,
-    username
+    setCurrentStep
 }) => {
     return (
         <div className="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
