@@ -28,6 +28,7 @@
 .wk .b.p{border-color:transparent!important;background:linear-gradient(135deg,var(--mg),var(--mg2));color:#020617}
 .wk .b.p:hover{filter:brightness(1.08)}
 .wk .b.g{border-color:transparent!important;color:var(--t2)}
+.wk .b.g.wa{color:var(--wat)}
 .wk .b.ic{width:44px;padding:0!important}
 .wk .pn{border:1px solid var(--bd);border-radius:12px;background:var(--el)}
 .wk .t2{color:var(--t2)}

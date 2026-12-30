@@ -10,7 +10,7 @@
   · DELETE /flujos/<id>                    → lo quita (se puede deshacer). · POST /flujos/<id>/volver lo trae de vuelta.
   · POST   /flujos/<id>/prender | /apagar  → programa lo que falta, o frena lo que no salió.
   · POST   /flujos/<id>/repetir            → {si}: «Todos los workshops».
-  · GET    /flujos/<id>/gente              → {gente, estimados: {paso: cuántos}}.
+  · GET    /flujos/<id>/gente              → {gente, estimados: {paso: cuántos}, abiertos: {paso: cuántos en las 24 h}}.
   · POST   /flujos/<id>/fuentes            → {etiqueta} | {talleres: [ids]} | {csv, t} | {volver: fuente}.
   · DELETE /flujos/<id>/fuentes/<fuente>   → la quita, con la gente que trajo solo ella.
   · PUT    /flujos/<id>/etiqueta           → {etiqueta}: con qué etiqueta queda su gente.
@@ -208,7 +208,7 @@ def flujo_gente(plan_id):
     from app.whatsapp import audiencia
     plan, _ = _plan(plan_id)
     grupos = flujo_doc.grupos()
-    return jsonify({'gente': audiencia.resumen(plan, grupos), 'estimados': flujo_doc.estimados(plan, grupos)})
+    return jsonify({'gente': audiencia.resumen(plan, grupos), **flujo_doc.estimados(plan, grupos)})
 
 
 @bp.route('/flujos/<int:plan_id>/fuentes', methods=['POST'])

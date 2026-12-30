@@ -66,7 +66,15 @@ export const comoSeVe = (texto, variables = {}) => (texto || '').replace(/\{(\w+
 export const contesta = (b) => (b.re && b.re.tx != null ? b.re : null);
 
 // --- Qué le falta ---
-export function revisar(f, clase, ficha, { conInvitacion } = {}) {
+/** Un mensaje común a todos solo les llega a los que escribieron hace menos de 24 h: a cuántos sería ahora, si ya se contó. */
+function sinPlantilla(p, { estimados = {}, abiertos = {} }) {
+    const [todos, hoy] = [estimados[p.id], abiertos[p.id]];
+    if (p.a !== 'todos' || !todos || hoy == null) return 'Solo le llega a quien ya respondió. En esta salida va una plantilla';
+    if (p.modo !== 'ahora') return `Solo le llega a quien escriba en las 24 h de antes: hoy serían ${miles(hoy)} de ${miles(todos)}. Para que llegue a todos va una plantilla`;
+    return hoy < todos ? `Hoy les llega a ${miles(hoy)} de ${miles(todos)}: el resto no escribió en las últimas 24 h` : '';
+}
+/** `cuentas`: {estimados, abiertos} por mensaje, de `useEditor`. */
+export function revisar(f, clase, ficha, { conInvitacion, cuentas = {} } = {}) {
     const van = enOrden(f.pasos, clase).filter((p) => p.on && !p.ya);
     const salida = [];
     van.forEach((p) => {
@@ -82,7 +90,7 @@ export function revisar(f, clase, ficha, { conInvitacion } = {}) {
         } else {
             if (!p.tx.trim()) pon(p.img ? 'La imagen necesita un texto' : 'Está vacío', true);
             const conPlantilla = f.pasos.some((q) => q.on && esPlantilla(q) && c >= momento(q, clase) && c - momento(q, clase) <= DIA * 6e4);
-            if (['todos', 'no'].includes(p.a)) pon('Solo le llega a quien ya respondió. En esta salida va una plantilla');
+            if (['todos', 'no'].includes(p.a)) { const t = sinPlantilla(p, cuentas); if (t) pon(t); }
             else if (!conPlantilla && !conInvitacion) pon('No hay una plantilla en las 24 h de antes: casi nadie lo recibe');
         }
         const malo = [...textoDe(p, fi).matchAll(/\{([^{}]*)\}/g)].find((m) => !VARIABLES.includes(m[1]));

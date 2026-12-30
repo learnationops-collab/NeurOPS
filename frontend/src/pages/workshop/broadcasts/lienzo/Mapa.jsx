@@ -49,8 +49,8 @@ function leidoDe(p, antes) {
     return { leido: `${parte(z.leyeron, z.llegaron)}% lo leyó`, leidoTip: `${miles(z.leyeron)} de ${miles(z.llegaron)} lo leyeron|${p.ya ? 'En esta clase' : `En la clase del ${dia(antes.f)}`}` };
 }
 
-/** `inicial`: el mensaje que se abre al entrar. `suma`: la salida a la que se le está por sumar una plantilla. */
-export default function Mapa({ ed, inicial, suma, irPaso }) {
+/** `inicial`: el mensaje que se abre al entrar. `ver`: el que se pide abrir desde «para revisar»; `visto()` avisa que ya está. `suma`: la salida a la que se le está por sumar una plantilla. */
+export default function Mapa({ ed, inicial, suma, ver, visto, irPaso }) {
     const { f, texto } = ed;
     const { clase, fichas, irA } = useBc();
     const { historia } = useWk();
@@ -76,6 +76,7 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
         porVer.current = que === 're' ? `${p}~${b}` : p;
         if (V.tam().w < 700) setLista(false);
     }, [V, cerrarFlotantes]);
+    useEffect(() => { if (ver) { abrir('msg', ver); visto(); } }, [ver, visto, abrir]);
     const cerrarPanel = useCallback(() => setSel(null), []);
     const abrirMenu = useCallback((sal, x, y, xy) => { setHora(null); setSel(null); setMenu({ sal, x, y, xy }); }, []);
 

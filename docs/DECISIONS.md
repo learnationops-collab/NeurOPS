@@ -6344,3 +6344,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Se prenden los recordatorios de 24 h y 1 h (ADR-W313, W629). «Agendó» y «No vino» quedan apagados. El de 24 h no sale a quien agendó con menos de 24 h: le llegaría pegado al primer mensaje.
 - **Qué se pierde (nombrado):** en Instagram la foto va sin texto y no hay plantillas. El link de la foto es público para quien lo tenga, como el de las del broadcast.
 - **Consecuencias:** migración `e3b8d5f1a746` (dos columnas en `aut_seguimientos`). Los recordatorios valen para lo que se agenda desde que se prendieron, también para las llamadas de los closers.
+
+## ADR-W713: los avisos de un flujo del Workshop llevan al mensaje y dicen a cuántos les llega
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Workshop › Broadcasts (`EditorFlujo.jsx`, `Mapa.jsx`, `revisar.js`, `useEditor.js`, `flujo_doc.estimados`). **Extiende** ADR-W688 y W707.
+- **Contexto:** probando el editor con un flujo de prueba, «1 para revisar» no hacía nada al tocarlo. El aviso de las 24 h decía «solo le llega a quien ya respondió», sin decir a cuántos: con dos personas en la lista y ninguna con la ventana abierta, «Programar» mostraba «2 personas» y no le iba a llegar a nadie.
+- **Decisión:** «N para revisar» es un botón: abre el mensaje con el problema y, tocándolo de nuevo, el siguiente. El aviso cuenta quién escribió en las últimas 24 h: «Hoy les llega a 0 de 2». Si les llega a todos y sale al programar, no hay aviso. Si sale otro día, dice cuántos serían hoy. Se vuelve a contar al entrar a «Programar».
+- **Qué se pierde:** nada. No frena la programación: sigue siendo un aviso.
+- **Consecuencias:** sin migración. `GET /flujos/<id>/gente` suma `abiertos`.

@@ -94,7 +94,9 @@ function Quien({ p, ed }) {
     const titulos = [...new Set([...pasos.filter((q) => !suyos.has(q.id)).flatMap((q) => respuestas(q).map((b) => b.t)).filter(Boolean), ...(p.a === 'tocaron' && p.av ? [p.av] : [])])];
     const con = pasos.some((q) => q.id !== p.id && tieneRespuestas(q));
     const ops = [['todos|', 'A todos', Users], ...(con || p.a === 'no' ? [['no|', 'No respondieron', Clock]] : []), ...titulos.map((t) => [`tocaron|${t}`, `Tocaron «${t}»`, Reply])];
-    const hoy = ed.estimados[p.id];
+    const [todos, abiertos] = [ed.estimados[p.id], ed.abiertos[p.id]];
+    // Un mensaje común que sale al programar les llega solo a los que escribieron en las últimas 24 h.
+    const hoy = todos == null ? '' : p.modo === 'ahora' && !esPlantilla(p) && abiertos != null && abiertos < todos ? `, hoy ${miles(abiertos)} de ${miles(todos)}` : `, hoy ${miles(todos)}`;
     const [porEtiqueta, setPorEtiqueta] = useState(false);
     const etiqueta = porEtiqueta || p.a === 'etiqueta';
     const elegir = (v) => {
@@ -106,7 +108,7 @@ function Quien({ p, ed }) {
     const excluir = (t) => ed.enPaso(p.id, (q) => { q.exc = q.exc.includes(t) ? q.exc.filter((x) => x !== t) : [...q.exc, t].slice(-10); });
     return (
         <>
-            <Plegable Icono={Users} titulo="A quién" resumen={`${aQuienDe(p)}${hoy != null ? `, hoy ${miles(hoy)}` : ''}`}>
+            <Plegable Icono={Users} titulo="A quién" resumen={`${aQuienDe(p)}${hoy}`}>
                 <Opciones nombre="A quién" ops={[...ops, ['etiqueta|', 'Con una etiqueta', Tag]]} valor={etiqueta ? 'etiqueta|' : `${p.a}|${p.a === 'tocaron' ? p.av : ''}`} onCambio={elegir} />
                 {etiqueta && <ElegirEtiquetas chicas puestas={p.a === 'etiqueta' && p.av ? [p.av] : []} tocar={(t) => ed.aQuien(p.id, 'etiqueta', t)} />}
             </Plegable>

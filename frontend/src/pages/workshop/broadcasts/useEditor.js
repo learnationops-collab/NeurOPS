@@ -21,7 +21,7 @@ export function useEditor(id) {
     const { F, clase, fichas, conInvitacion } = useBc();
     const { historia, acciones } = useWk();
     const f = F.flujos?.find((x) => x.id === id) || null;
-    const [estimados, setEstimados] = useState({});
+    const [cuentas, setCuentas] = useState({ estimados: {}, abiertos: {} });
 
     const deja = useCallback((d) => {
         if (!F.uno(id)) throw new Error('ya no está');
@@ -41,18 +41,19 @@ export function useEditor(id) {
 
     const { ficha } = fichas;
     const orden = useMemo(() => (f ? enOrden(f.pasos, clase) : []), [f, clase]);
-    const errores = useMemo(() => (f ? revisar(f, clase, ficha, { conInvitacion: f.principal && conInvitacion }) : []), [f, clase, ficha, conInvitacion]);
+    const errores = useMemo(() => (f ? revisar(f, clase, ficha, { conInvitacion: f.principal && conInvitacion, cuentas }) : []), [f, clase, ficha, conInvitacion, cuentas]);
     const sueltos = useMemo(() => new Set(f ? sinProgramar(f, clase).map((p) => p.id) : []), [f, clase]);
     const texto = useCallback((p) => textoDe(p, ficha(p.pl)), [ficha]);
 
     // A cuántos les llegaría cada mensaje: se vuelve a contar cuando cambia la gente o a quién va alguno.
     const cuenta = f && JSON.stringify([f.gente?.cargados, f.desc, f.pasos.map((p) => [p.id, p.a, p.av, p.exc])]);
     const { gente } = F;
+    const contar = useCallback(() => gente(id).then((r) => setCuentas({ estimados: r.estimados, abiertos: r.abiertos || {} })).catch(() => {}), [gente, id]);
     useEffect(() => {
         if (!cuenta) return undefined;
-        const reloj = setTimeout(() => gente(id).then((r) => setEstimados(r.estimados)).catch(() => {}), 1200);
+        const reloj = setTimeout(contar, 1200);
         return () => clearTimeout(reloj);
-    }, [cuenta, gente, id]);
+    }, [cuenta, contar]);
 
     const hacer = useMemo(() => {
         const pasos = () => F.uno(id)?.pasos || [];
@@ -177,5 +178,5 @@ export function useEditor(id) {
     }, [F, clase, enPaso, ficha, historia, id, mod, texto]);
 
     const encender = useMemo(() => ({ prender: () => prender(F, acciones, id), pausar: () => pausar(F, acciones, id) }), [F, acciones, id]);
-    return { f, id, orden, errores, sueltos, texto, estimados, mod, enPaso, ...encender, ...hacer };
+    return { f, id, orden, errores, sueltos, texto, ...cuentas, contar, mod, enPaso, ...encender, ...hacer };
 }

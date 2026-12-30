@@ -2195,3 +2195,7 @@
 - Se elige si el mensaje programado sale igual cuando el lead responde antes. Migración `e3b8d5f1a746`.
 - Plantilla `seguimiento_reagendar` enviada a Meta para su aprobación.
 - Prendidos los recordatorios automáticos de 24 h y 1 h antes de la llamada. El de 24 h no sale a quien agendó con menos de 24 h ([agenda_auto.py](../../app/automatizaciones/agenda_auto.py)).
+
+### 30/12/2026 · Workshop: los avisos de un flujo llevan al mensaje y dicen a cuántos les llega (ADR-W713)
+- «N para revisar» abre el mensaje que tiene el problema; tocándolo de nuevo, el siguiente ([EditorFlujo.jsx](../../frontend/src/pages/workshop/broadcasts/EditorFlujo.jsx)).
+- El aviso de las 24 h dice a cuántos les llega hoy («Hoy les llega a 0 de 2») y desaparece si les llega a todos ([revisar.js](../../frontend/src/pages/workshop/broadcasts/revisar.js), [flujo_doc.py](../../app/whatsapp/flujo_doc.py)).

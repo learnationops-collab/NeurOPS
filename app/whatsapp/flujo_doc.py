@@ -145,9 +145,12 @@ def grupos():
 
 
 def estimados(plan, grupos):
-    """{paso: a cuántos les llegaría ahora}, con la audiencia calculada una sola vez."""
-    contactos = taller_salida.base(plan, grupos)
-    return {uid_de(p): len(taller_salida.destinatarios(plan, p, grupos, contactos)) for p in plan.pasos if not p.lote}
+    """{estimados: {paso: a cuántos les tocaría ahora}, abiertos: {paso: cuántos de ellos escribieron en las últimas 24 h, los
+    únicos que reciben un mensaje común}}, con la audiencia calculada una sola vez."""
+    contactos, ahora = taller_salida.base(plan, grupos), datetime.utcnow()
+    van = {uid_de(p): taller_salida.destinatarios(plan, p, grupos, contactos) for p in plan.pasos if not p.lote}
+    return {'estimados': {uid: len(c) for uid, c in van.items()},
+            'abiertos': {uid: len(taller_salida.en_ventana(c, ahora)) for uid, c in van.items()}}
 
 
 # --- Guardar ----------------------------------------------------------------------------------------
