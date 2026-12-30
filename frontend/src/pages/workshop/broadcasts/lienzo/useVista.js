@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 
 const [MENOS, MAS] = [0.25, 1.5];
 const PANEL = 388;
+const BARRA = 74;   // lo que tapa la barra de abajo
 const entre = (n, a, b) => Math.max(a, Math.min(b, n));
 const guardadas = new Map();
 const chico = (w) => w < 700;
@@ -38,18 +39,19 @@ export function useVista(id, alMover) {
                 const z = entre(Math.min((w - 56) / x1, (h - 110) / (y1 - y0), 1), MENOS, MAS);
                 poner({ x: 28, y: Math.max(24, (h - 50 - (y1 - y0) * z) / 2) - y0 * z, z }, true);
             },
-            /** Corre lo justo para que se vea la tarjeta entera, sin que la tape el panel. */
-            enfocar: ([x, y, ancho, alto], conPanel, minimo = 0) => {
+            /** Corre lo justo para que se vea la tarjeta entera, sin que la tape el panel. `escribe`: 'abre' o 'crece', para escribir en
+             *  ella: a tamaño real y por encima de la barra; si crece y no entra, manda el pie, que es donde están las herramientas. */
+            enfocar: ([x, y, ancho, alto], conPanel, escribe) => {
                 const { w, h } = tam();
                 const v = { ...vista.current };
-                if (v.z < minimo) { v.x += x * (v.z - minimo); v.y += y * (v.z - minimo); v.z = minimo; }   // para escribir, a tamaño real
+                if (escribe && v.z < 1) { v.x += x * (v.z - 1); v.y += y * (v.z - 1); v.z = 1; }
                 const der = conPanel && !chico(w) ? PANEL : 20;
-                const abajo = conPanel && chico(w) ? h * 0.36 : h - 16;
+                const abajo = conPanel && chico(w) ? h * 0.36 : h - (escribe ? BARRA : 16);
                 const [an, al] = [ancho * v.z, alto * v.z];
                 if (v.x + x * v.z + an > w - der) v.x -= v.x + x * v.z + an - (w - der) + 20;
                 if (v.x + x * v.z < 14) v.x += 24 - (v.x + x * v.z);
                 if (v.y + y * v.z + al > abajo) v.y -= v.y + y * v.z + al - abajo;
-                if (v.y + y * v.z < 14) v.y += 14 - (v.y + y * v.z);
+                if (v.y + y * v.z < 14 && (escribe !== 'crece' || al <= abajo - 14)) v.y += 14 - (v.y + y * v.z);
                 poner(v, true);
             },
             /** De la pantalla al lienzo y al revés, contando desde la esquina del mapa. */

@@ -110,8 +110,12 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
         const caja = porVer.current && dib.cajas[porVer.current];
         if (!caja) return;
         porVer.current = null;
-        V.enfocar(caja, !!que, foco.current && escribe ? 1 : 0);
+        V.enfocar(caja, !!que, escribe && 'abre');
     });
+    // Al abrir los íconos o una propuesta la tarjeta crece: que se vean.
+    const cajaEscrita = useRef(null);
+    cajaEscrita.current = escribe && dib.cajas[escribe];
+    useLayoutEffect(() => { if (cajaEscrita.current) V.enfocar(cajaEscrita.current, true, 'crece'); }, [altoPie]);   // eslint-disable-line react-hooks/exhaustive-deps -- solo cuando cambian las herramientas
 
     const { hubo } = A;
     const hacer = useMemo(() => {

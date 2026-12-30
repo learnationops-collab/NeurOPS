@@ -2154,3 +2154,4 @@
 - El mapa muestra cada mensaje entero y se escribe en la tarjeta, con íconos, datos y «Mejorar» con Learnito ([EditarAqui.jsx](../../frontend/src/pages/workshop/broadcasts/lienzo/EditarAqui.jsx), [Herramientas.jsx](../../frontend/src/pages/workshop/broadcasts/Herramientas.jsx), [mejorar.py](../../app/whatsapp/mejorar.py)).
 - Cada mensaje dice cuántos lo leyeron la última vez que salió ([flujo_historial.py](../../app/whatsapp/flujo_historial.py)).
 - En vivo abre con qué parte del pico agendó y se compara con una de las últimas 6 clases ([Resultado.jsx](../../frontend/src/pages/workshop/vivo/Resultado.jsx), [workshop_sala_service.py](../../app/services/workshop_sala_service.py)).
+- Al escribir, el mapa pasa a tamaño real y deja a la vista los íconos y la propuesta de Learnito, que quedaban debajo de la barra ([useVista.js](../../frontend/src/pages/workshop/broadcasts/lienzo/useVista.js)).
