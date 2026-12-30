@@ -6323,3 +6323,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** si la persona ya tiene un pago del mismo programa y monto a menos de 7 días, se pregunta «¿Es el mismo?». Si es el mismo, se actualiza el reporte sin otro pago ni otra tarjeta, y el plan se calcula con lo cobrado de verdad; si es otro, se carga. Vale para «Resultado» y para «Agregar pago» del historial. La tarjeta se arma cuando la request terminó.
 - **Qué se pierde:** dos cuotas legítimas del mismo monto en la misma semana piden un clic más. Un pago reconocido como el mismo conserva el tipo con el que se cargó; si no coincide, se avisa.
 - **Consecuencias:** sin migración. `confirmDialog` admite una segunda respuesta (`altLabel`). El low ticket que vende triage no pregunta.
+
+## ADR-W711: «Reenviar aviso» en cada pago de la ficha
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Ficha › Historial › Pagos (`ReenviarAviso.jsx`, `ficha_pagos_service.reenviar_aviso`). Pedido de Mario.
+- **Contexto:** reenviar la tarjeta de una venta a Wins solo se podía desde Operaciones › Revisar › Ventas, con el rol de operador. Quien cierra no lo encontraba.
+- **Decisión:** el botón va en cada pago, al lado de «Subir comprobante», para quien puede corregirlo (permiso `cobrar`: dirección y closers). Pide confirmación y queda en la bitácora del lead. No toca el pago. El de Operaciones sigue.
+- **Qué se pierde:** nada; tocarlo dos veces publica dos mensajes.
+- **Consecuencias:** sin migración. Ruta nueva `POST /api/ficha/<agenda>/pago/<pago>/aviso`.

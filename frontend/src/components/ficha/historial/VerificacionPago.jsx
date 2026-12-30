@@ -9,7 +9,7 @@ import MotivoDelFallo from './MotivoDelFallo';
  *
  * El closer sube la evidencia (captura, PDF o CSV) y Learnito la lee: el pago queda «Verificado» o
  * «No cuadra» con el motivo. Sin archivo queda «Sin comprobante». El neto es el del comprobante o, si
- * no lo muestra, el estimado con la comisión promedio de la plataforma.
+ * no lo muestra, el estimado con la comisión promedio de la plataforma. `children`: otras acciones del pago.
  */
 
 export const ESTADOS_VERIFICACION = {
@@ -21,7 +21,7 @@ export const ESTADOS_VERIFICACION = {
 const ACEPTA = 'image/*,application/pdf,text/csv,.csv,.txt';
 const plata = (n) => `US$ ${Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const VerificacionPago = ({ verificacion: v, agendaId, pagoId, puedeEditar = false, onSubir, onQuitar }) => {
+const VerificacionPago = ({ verificacion: v, agendaId, pagoId, puedeEditar = false, onSubir, onQuitar, children = null }) => {
     const input = useRef(null);
     const [subiendo, setSubiendo] = useState(false);
     const [error, setError] = useState(null);
@@ -50,13 +50,14 @@ const VerificacionPago = ({ verificacion: v, agendaId, pagoId, puedeEditar = fal
                 <Chip color={estado.color} icon={estado.icono}>{estado.texto}</Chip>
                 {neto && <small className="t-cap mut num">{neto}</small>}
                 {puedeEditar && agendaId != null && (
-                    <>
+                    <span className="fila" style={{ gap: 'var(--s3)', flexWrap: 'wrap', alignItems: 'center' }}>
                         <input ref={input} type="file" accept={ACEPTA} hidden onChange={elegido} />
                         <LinkButton icon={<Paperclip />} disabled={subiendo} onClick={() => input.current?.click()}>
                             {subiendo ? 'Learnito está leyendo…' : (v.comprobantes.length ? 'Otro comprobante' : 'Subir comprobante')}
                         </LinkButton>
                         {subiendo && <span className="ln-spinner" aria-label="Leyendo el comprobante" />}
-                    </>
+                        {children}
+                    </span>
                 )}
             </span>
             {v.estado === 'unverified' && v.motivo && <small className="t-cap" style={{ color: 'var(--danger)' }}>{v.motivo}</small>}

@@ -364,6 +364,16 @@ def pago(appt_id, pago_id):
     return _ejecutar(appt_id, 'cobrar', partial(accion, pago_id=pago_id))
 
 
+@bp.route('/<int:appt_id>/pago/<int:pago_id>/aviso', methods=['POST'])
+def reenviar_aviso_de_pago(appt_id, pago_id):
+    """Reenvía a Ágora (Wins) la tarjeta de un pago del lead. Mismo permiso que corregirlo (ADR-W711)."""
+    from functools import partial
+
+    from app.services import ficha_pagos_service as pagos
+
+    return _ejecutar(appt_id, 'cobrar', partial(pagos.reenviar_aviso, pago_id=pago_id))
+
+
 @bp.route('/<int:appt_id>/evento', methods=['POST'])
 def crear_evento(appt_id):
     """Agrega a mano una fila al registro de eventos. Mismo permiso que reescribirlas y borrarlas."""

@@ -157,6 +157,7 @@ const RUTAS = {
     agregar_pago: (appt, p) => api.post(`/ficha/${appt}/pago`, p),
     corregir_pago: (appt, { pago_id: pagoId, ...cambios }) => api.patch(`/ficha/${appt}/pago/${pagoId}`, cambios),
     borrar_pago: (appt, p) => api.delete(`/ficha/${appt}/pago/${p.pago_id}`),
+    reenviar_aviso_pago: (appt, p) => api.post(`/ficha/${appt}/pago/${p.pago_id}/aviso`, {}),
     // El comprobante de un pago (ADR-W106): Learnito lo lee y el pago queda verificado o no.
     subir_comprobante: (appt, { pago_id: pagoId, archivo }) => {
         const datos = new FormData();

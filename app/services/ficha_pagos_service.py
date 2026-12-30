@@ -463,6 +463,16 @@ def _excluir_de_la_hoja(venta):
         db.session.add(ExcludedSale(marca_temporal=venta.marca_temporal))
 
 
+def reenviar_aviso(appt, datos, usuario, pago_id=None):
+    """Vuelve a publicar la tarjeta de este pago en Wins (Ágora). No toca el pago (ADR-W711)."""
+    from app.services.discord_avisos.venta import avisar_pago
+
+    pago = _venta_del_lead(appt, pago_id)
+    _anotar(appt, usuario, 'pago_avisado', f'reenvió a Ágora el aviso del pago #{pago.id}', _resumen(pago))
+    avisar_pago(pago.id)
+    return {'id': pago.id}
+
+
 def borrar(appt, datos, usuario, pago_id=None):
     """Borra un pago cargado por error. Si su venta queda vacía, `sale_service` la borra.
 

@@ -126,6 +126,7 @@ const Pagos = ({ pagos, ventas = [], programaDelCliente, vocabulario, puedeEdita
                     puedeEditar={puedeEditar && p.id != null}
                     onCorregir={(cambios) => onAccion?.('corregir_pago', { pago_id: p.id, ...cambios })}
                     onBorrar={() => onAccion?.('borrar_pago', { pago_id: p.id })}
+                    onReenviarAviso={() => onAccion?.('reenviar_aviso_pago', { pago_id: p.id })}
                     agendaId={agendaId}
                     onSubirComprobante={(archivo) => onAccion?.('subir_comprobante', { pago_id: p.id, archivo })}
                     onQuitarComprobante={(id) => onAccion?.('quitar_comprobante', { pago_id: p.id, comprobante_id: id })} />

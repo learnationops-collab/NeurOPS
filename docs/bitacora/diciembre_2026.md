@@ -2176,3 +2176,6 @@
 - Si ya hay un pago igual de esa semana, la ficha pregunta si es el mismo. Si lo es, actualiza el reporte y las cuotas sin cargar otro ([pago_repetido_service.py](../../app/services/pago_repetido_service.py), [fichaApi.js](../../frontend/src/components/ficha/fichaApi.js)).
 - La tarjeta sale cuando terminó de guardarse el plan de cuotas ([venta.py](../../app/services/discord_avisos/venta.py)).
 - Corregida la venta con la seña repetida: 50 pagados y una cuota de 1.450.
+
+### 30/12/2026 · Ficha: «Reenviar aviso» en cada pago (ADR-W711)
+- Si una venta no salió en Wins, se reenvía desde el pago, sin entrar como operador ([ReenviarAviso.jsx](../../frontend/src/components/ficha/historial/ReenviarAviso.jsx), [ficha_pagos_service.py](../../app/services/ficha_pagos_service.py)).
