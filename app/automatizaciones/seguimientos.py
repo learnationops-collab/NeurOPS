@@ -5,7 +5,9 @@
     (`escribir.enviar`): control del hilo y pausa del bot. Solo salen solos dentro de las 24 h: Meta permite
     HUMAN_AGENT únicamente a una persona que manda en el momento (ADR-W282). Si a la hora elegida ya pasaron,
     quedan como «Toca seguimiento» con su texto y la persona lo manda con un clic (`mandar_aviso`, ADR-W283).
-  · La condición se mira al momento de mandar: si el lead escribió después de que se programó, se cancela.
+  · La condición se mira al momento de mandar: si el lead escribió después de que se programó, se cancela, salvo que
+    lo hayan programado para que salga igual (`aunque_responda`).
+  · En WhatsApp también se programa una plantilla para un día y una hora (`programar_plantilla.py`, ADR-W712).
   · Lo que Instagram rechaza (ventana cerrada, error de Meta) queda en `error` con el motivo, a la vista.
 """
 import logging
@@ -22,7 +24,7 @@ POR_VUELTA = 50
 logger = logging.getLogger(__name__)
 
 
-def programar(contacto, autor_id, horas, ahora, texto=None, audio=None, url_audio=None, pausar=True):
+def programar(contacto, autor_id, horas, ahora, texto=None, audio=None, url_audio=None, pausar=True, aunque_responda=False):
     try:
         horas = float(horas)
     except (TypeError, ValueError):
@@ -40,7 +42,7 @@ def programar(contacto, autor_id, horas, ahora, texto=None, audio=None, url_audi
     s = AutSeguimiento(contacto_id=contacto.id, autor_id=autor_id, texto=None if audio else texto.strip(),
                        audio_id=audio.id if audio else None, url_audio=url_audio,
                        nombre_audio=audio.name if audio else None, pausar=pausar,
-                       enviar_en=enviar_en)
+                       enviar_en=enviar_en, aunque_responda=aunque_responda)
     db.session.add(s)
     db.session.flush()
     return s
@@ -49,7 +51,8 @@ def programar(contacto, autor_id, horas, ahora, texto=None, audio=None, url_audi
 def resumen(s, vigente=False):
     return {'id': s.id, 'texto': s.texto, 'audio': s.nombre_audio, 'estado': s.estado, 'detalle': s.detalle,
             'enviar_en': s.enviar_en.isoformat() + 'Z', 'autor': s.autor.username if s.autor else None,
-            'cadencia': s.cadencia, 'vigente': vigente}
+            'cadencia': s.cadencia, 'vigente': vigente, 'plantilla': (s.plantilla or {}).get('nombre'),
+            'aunque_responda': bool(s.aunque_responda)}
 
 
 def _del_equipo_despues(contacto_ids):
@@ -181,6 +184,26 @@ def cancelar(s, ahora, detalle='Lo canceló el equipo'):
     _cerrar(s, AutSeguimiento.CANCELADO, ahora, detalle)
 
 
+def _con_plantilla(s, contacto, ahora):
+    """Manda la plantilla programada y cierra el seguimiento. Devuelve 1 si salió."""
+    from app.automatizaciones import programar_plantilla
+    sid = s.id
+    _cerrar(s, AutSeguimiento.ENVIADO, ahora)  # antes de mandar: queda guardado junto con el mensaje, no puede salir dos veces
+    try:
+        motivo = programar_plantilla.mandar(s, contacto, ahora)
+        if motivo:
+            _cerrar(s, AutSeguimiento.CANCELADO, ahora, motivo)
+        return 0 if motivo else 1
+    except AccionInvalida as error:
+        detalle = str(error)
+    except Exception as error:
+        logger.exception(f'[MOTOR IG] Plantilla programada {sid}')
+        detalle = f'No se pudo mandar: {error}'
+    db.session.rollback()
+    _cerrar(db.session.get(AutSeguimiento, sid), AutSeguimiento.ERROR, ahora, detalle)
+    return 0
+
+
 def mandar_vencidos(motor):
     """Lo que llama el reloj: manda (o cancela) los seguimientos que ya tocan. Devuelve cuántos salieron."""
     ahora = motor.ahora
@@ -190,8 +213,10 @@ def mandar_vencidos(motor):
     enviados = 0
     for s in vencidos:
         contacto = db.session.get(IgContacto, s.contacto_id)
-        if contacto.ultimo_entrante_en and contacto.ultimo_entrante_en > s.creado_en:
+        if not s.aunque_responda and contacto.ultimo_entrante_en and contacto.ultimo_entrante_en > s.creado_en:
             _cerrar(s, AutSeguimiento.CANCELADO, ahora, 'Respondió antes: no hizo falta')
+        elif s.plantilla:
+            enviados += _con_plantilla(s, contacto, ahora)
         elif escribir.ventana(contacto, ahora) in ('humana', 'instagram') and not _es_whatsapp(contacto):
             _a_aviso(s, contacto, ahora)
         else:

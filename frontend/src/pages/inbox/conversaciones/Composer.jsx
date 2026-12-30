@@ -12,6 +12,7 @@ import { useLearnito } from '../../../sesion/LearnitoContext';
 import LearnitoLead from './LearnitoLead';
 import { inboxApi } from '../api';
 import Audios from './Audios';
+import { BotonImagen, MandarImagen, imagenDe } from './Imagen';
 import { borradorDe, guardarBorrador } from './borradores';
 import MenuRayo, { NuevaRapida } from './MenuRayo';
 import ModalFlujo from './ModalFlujo';
@@ -114,6 +115,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     const [texto, setTexto] = useState(() => borradorDe(contacto.id));
     const [rayo, setRayo] = useState(false);
     const [audios, setAudios] = useState(false);
+    const [imagen, setImagen] = useState(null); // la foto elegida o pegada, para verla antes de mandarla
     const [nueva, setNueva] = useState(false);
     const [paso, setPaso] = useState(null);
     const [programar, setProgramar] = useState(false);
@@ -207,6 +209,19 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     };
     const enviarAudio = (a) => enviar({ audio_id: a.id }, `🎤 ${a.nombre}`);
     const puedeEnviar = ventana.estado !== 'cerrada';
+    // La foto se lleva lo escrito como texto solo en WhatsApp; en Instagram sale sola y lo escrito queda en la caja.
+    const enviarImagen = (cuerpo, rotulo) => {
+        setImagen(null);
+        if (esWhatsapp(contacto)) { setTexto(''); setDeGuia(null); guardarBorrador(contacto.id, ''); }
+        onEnviar(conMarca({ ...cuerpo, pausar }), rotulo);
+    };
+    const alPegar = (e) => {
+        const foto = modo === 'chat' && imagenDe(e.clipboardData?.files);
+        if (!foto) return;
+        e.preventDefault();
+        if (puedeEnviar) setImagen(foto);
+        else toast('Pasaron las 24 h: la imagen se puede mandar cuando el lead vuelva a escribir', 'error');
+    };
     // Abre Learnito (el mismo cerebro de siempre) con el contexto del lead. Lo escrito en la caja va como lo que se
     // quiere saber. Con otro lead, o con la conversación agotada, arranca otra conversación de Learnito.
     const preguntarALearnito = async (intencion, pedido) => {
@@ -252,8 +267,9 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                     <span className="cv-comp-tools">
                         <IconButton size="sm" label="Respuestas rápidas, variables y pasos del flujo" data-tip="Respuestas rápidas y pasos|O escribí /" pressed={rayo} icon={<Zap size={15} />} onClick={() => setRayo((r) => !r)} />
                         <IconButton size="sm" label="Audios" data-tip="Audios del equipo" icon={<Mic size={15} />} onClick={() => setAudios(true)} />
-                        <IconButton size="sm" label="Seguimiento si no responde" data-tip="Seguimiento|Sale solo si no responde en el tiempo que elijas" icon={<AlarmClock size={15} />}
-                            disabled={ventana.estado === 'cerrada'} onClick={() => setProgramar(true)} />
+                        <BotonImagen disabled={!puedeEnviar} onElegir={setImagen} />
+                        <IconButton size="sm" label="Seguimiento si no responde" data-tip={esWhatsapp(contacto) ? 'Programar un mensaje|Un texto, un audio o una plantilla para el día y la hora que elijas' : 'Seguimiento|Sale solo si no responde en el tiempo que elijas'} icon={<AlarmClock size={15} />}
+                            disabled={ventana.estado === 'cerrada' && !esWhatsapp(contacto)} onClick={() => setProgramar(true)} />
                         {learnito && (
                             <LearnitoLead contacto={contacto} ocupado={preguntando || learnito.enviando} borrador={texto} onElegir={preguntarALearnito} />
                         )}
@@ -279,7 +295,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
             {modo === 'tarea' ? <FormTarea contacto={contacto} yo={yo} onHecho={() => { setModo('chat'); onCambio(); }} /> : (
                 <div className="cv-comp-fila">
                     <TextArea value={texto} onChange={(e) => { setTexto(e.target.value); if (!e.target.value) setDeGuia(null); }} aria-label={modo === 'nota' ? 'Nota interna' : 'Mensaje'}
-                        onKeyDown={alTeclear}
+                        onKeyDown={alTeclear} onPaste={alPegar}
                         placeholder={modo === 'nota' ? 'Nota para el equipo… @Nombre le avisa' : 'Escribir…  / para atajos'} />
                 </div>
             )}
@@ -292,9 +308,13 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                 </p>
             )}
             {audios && <Audios onCerrar={() => setAudios(false)} onMandar={puedeEnviar ? (a) => { enviarAudio(a); setAudios(false); } : null} />}
+            {imagen && (
+                <MandarImagen archivo={imagen} conTexto={esWhatsapp(contacto)} textoInicial={texto.startsWith('/') ? '' : texto}
+                    onCerrar={() => setImagen(null)} onMandar={enviarImagen} />
+            )}
             {programar && (
-                <ProgramarSeguimiento contacto={contacto} textoInicial={texto.startsWith('/') ? '' : texto} pausar={pausar}
-                    onCerrar={() => setProgramar(false)} onHecho={() => { setProgramar(false); setTexto(''); guardarBorrador(contacto.id, ''); onCambio(); }} />
+                <ProgramarSeguimiento contacto={contacto} textoInicial={texto.startsWith('/') ? '' : texto} pausar={pausar} agendaId={llamada?.id}
+                    onCerrar={() => setProgramar(false)} onHecho={(usoTexto) => { setProgramar(false); if (usoTexto) { setTexto(''); guardarBorrador(contacto.id, ''); } onCambio(); }} />
             )}
             {nueva && <NuevaRapida onCerrar={() => setNueva(false)} onCreada={() => { setNueva(false); toast('Respuesta rápida guardada'); }} />}
             {paso && (

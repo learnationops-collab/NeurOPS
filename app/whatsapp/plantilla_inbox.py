@@ -43,6 +43,10 @@ def disponibles(contacto=None):
     return sorted(filter(None, map(_forma, plantillas)), key=lambda p: p['nombre'])
 
 
+def completa(forma, contacto):
+    return forma['texto'].replace('{{1}}', _primer_nombre(contacto.nombre))
+
+
 def mandar(contacto, autor_id, nombre, idioma, ahora):
     """Manda la plantilla y la deja en el chat. Devuelve el `IgMensaje`."""
     if not es_whatsapp(contacto.igsid):
@@ -56,7 +60,7 @@ def mandar(contacto, autor_id, nombre, idioma, ahora):
                                           [primer] if elegida['con_nombre'] else None)
     except ErrorDeEnvio as error:
         raise AccionInvalida(f'WhatsApp no la aceptó: {error}')
-    texto = elegida['texto'].replace('{{1}}', primer)
+    texto = completa(elegida, contacto)
     mensaje = IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
                         texto=texto, enviado_en=ahora, autor_id=autor_id,
                         contenido={'plantilla': {'nombre': nombre, 'idioma': idioma, 'botones': elegida['botones']}})

@@ -40,9 +40,30 @@ def url_publica_de(audio_id):
     return f'{base}/api/inbox-publico/audios/{_firmador().dumps(audio_id)}'
 
 
+@bp.route('/imagenes', methods=['POST'])
+def subir_imagen():
+    """Una foto para mandar por el chat (multipart `file`, JPG o PNG de hasta 5 MB) → {id, url}. Meta la baja de su link
+    público (`whatsapp/archivos.py`). Sale después, con `imagen_id` en `/escribir` (ADR-W712)."""
+    from app.whatsapp import archivos
+    try:
+        a = archivos.guardar(request.files.get('file'), current_user.id, ('image/jpeg', 'image/png'), 'Va una imagen JPG o PNG')
+    except archivos.ArchivoInvalido as e:
+        return jsonify({'message': str(e)}), e.codigo
+    db.session.commit()
+    return jsonify({'id': a.id, 'url': archivos.url_publica(a.id)}), 201
+
+
+def _url_imagen(imagen_id):
+    """El link de una foto subida por el chat, o None si no existe."""
+    from app.models.whatsapp import WaArchivo
+    from app.whatsapp import archivos
+    a = db.session.get(WaArchivo, str(imagen_id))
+    return archivos.url_publica(a.id) if a and a.tipo.startswith('image/') else None
+
+
 @bp.route('/conversaciones/<int:contacto_id>/escribir', methods=['POST'])
 def escribir_al_lead(contacto_id):
-    """`texto` o `audio_id`; `guia`, el paso de la Guía que se mandó (`fase:paso:opción`). Devuelve el mensaje
+    """`texto`, `audio_id` o `imagen_id` (en WhatsApp, con `texto` de leyenda); `guia`, el paso de la Guía que se mandó (`fase:paso:opción`). Devuelve el mensaje
     como lo muestra el chat. `agenda`: la llamada abierta en Confirmaciones, que queda contactada (ADR-W656)."""
     datos = request.get_json(silent=True) or {}
     audio = None
@@ -50,6 +71,9 @@ def escribir_al_lead(contacto_id):
         audio, error = audio_para_enviar(datos['audio_id'])
         if error:
             return error
+    url_imagen = _url_imagen(datos['imagen_id']) if datos.get('imagen_id') else None
+    if datos.get('imagen_id') and not url_imagen:
+        return jsonify({'message': 'Esa imagen ya no está: volvé a elegirla'}), 404
     try:
         with servicio.con_motor() as motor:
             contacto = db.session.get(IgContacto, contacto_id)
@@ -59,7 +83,7 @@ def escribir_al_lead(contacto_id):
                                       url_audio=url_publica_de(audio.id) if audio else None,
                                       nombre_audio=audio.name if audio else None,
                                       pausar=datos.get('pausar', True) is not False,
-                                      guia=guia.clave_valida(datos.get('guia')))
+                                      guia=guia.clave_valida(datos.get('guia')), url_imagen=url_imagen)
             # La casilla «Seguimiento» del chat (ADR-W255): sin tocarla no viene y decide la regla de las 12 h.
             if isinstance(datos.get('seguimiento'), bool):
                 mensaje.seguimiento = datos['seguimiento']

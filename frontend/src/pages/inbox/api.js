@@ -80,7 +80,10 @@ export const inboxApi = {
     rechazarPropuesta: (pid, respuesta) => api.post(`/inbox/propuestas/${pid}/rechazar`, { respuesta }).then(datos),
     // La pregunta a Learnito con el contexto del lead (ADR-W150): `pedido` es lo escrito en la caja, si hay.
     preguntaLearnito: (cid, pedido, intencion) => api.get(`/inbox/conversaciones/${cid}/learnito`, { params: { pedido, intencion } }).then(datos),
-    // Seguimiento condicional: `{ horas, texto | audio_id, pausar }`; sale si el lead no respondió.
+    // Una foto para el chat (multipart `file`) → { id, url }; se manda con `escribir` y `imagen_id` (ADR-W712).
+    subirImagen: (form) => api.post('/inbox/imagenes', form).then(datos),
+    // Seguimiento condicional: `{ horas, texto | audio_id, pausar }`; sale si el lead no respondió. En WhatsApp también
+    // `{ plantilla: { nombre, idioma, agenda? }, enviar_en }`. `aunque_responda`: sale igual (ADR-W712).
     programarSeguimiento: (cid, cuerpo) => api.post(`/inbox/conversaciones/${cid}/seguimientos`, cuerpo).then(datos),
     cancelarSeguimiento: (sid) => api.delete(`/inbox/seguimientos/${sid}`).then(datos),
     // El programado que pasó las 24 h: lo manda la persona, en el momento (ADR-W283).

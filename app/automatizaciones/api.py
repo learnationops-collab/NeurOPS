@@ -36,7 +36,7 @@ ACCIONES_DEL_SETTER = {'inbox.mover_en_flujo', 'inbox.bot_de_conversacion', 'inb
                        'inbox.poner_etiqueta', 'inbox.sacar_etiqueta', 'inbox.guardar_mensajes',
                        'inbox.marcar_leido', 'inbox.marcar_resuelta', 'inbox.cerrar_varias','inbox.asignar_conversacion', 'inbox.mover_etapa', 'inbox.corregir_variable',
                        'inbox.crear_nota', 'inbox.crear_tarea', 'inbox.cambiar_tarea',
-                       'inbox.crear_rapida', 'inbox.borrar_rapida', 'inbox.subir_audio', 'inbox.borrar_audio',
+                       'inbox.crear_rapida', 'inbox.borrar_rapida', 'inbox.subir_audio', 'inbox.borrar_audio', 'inbox.subir_imagen',
                        'inbox.mover_fase', 'inbox.marcar_canal', 'inbox.anotar_cita', 'inbox.etiquetar_varias',
                        'inbox.publicar_guia', 'inbox.proponer_guia', 'inbox.simular_embudo',
                        'inbox.cambiar_actividad', 'inbox.marcar_seguimiento', 'inbox.abrir_en_instagram',

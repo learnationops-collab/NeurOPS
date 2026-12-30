@@ -6331,3 +6331,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el botón va en cada pago, al lado de «Subir comprobante», para quien puede corregirlo (permiso `cobrar`: dirección y closers). Pide confirmación y queda en la bitácora del lead. No toca el pago. El de Operaciones sigue.
 - **Qué se pierde:** nada; tocarlo dos veces publica dos mensajes.
 - **Consecuencias:** sin migración. Ruta nueva `POST /api/ficha/<agenda>/pago/<pago>/aviso`.
+
+## ADR-W712: en el chat se mandan imágenes, y en WhatsApp se programa una plantilla para un día y una hora
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Inbox (`app/automatizaciones/programar_plantilla.py`, `seguimientos.py`, `escribir.py`, `api_escribir.py`; `conversaciones/Imagen.jsx`, `ElegirPlantilla.jsx`, `Seguimientos.jsx`). **Extiende** ADR-W282, W295 y W685.
+- **Contexto:** Dari confirma las llamadas desde Work y dejó el WhatsApp de su teléfono. Ahí mandaba imágenes y programaba los recordatorios del día siguiente. En Work el chat mandaba texto y audios, y el reloj programaba solo dentro de las 24 h del último mensaje del lead. Los recordatorios los mandaba a mano, uno por uno.
+- **Decisión:**
+  - **Imágenes:** un botón en la caja, o pegarla. Se ve antes de mandarla; en WhatsApp puede llevar un texto. Se guarda en `wa_archivos` y Meta la baja de su link público. Lo que no es JPG o PNG, o pasa los 5 MB, se convierte en el navegador.
+  - **Programar:** el reloj, en WhatsApp, suma «Plantilla» con día y hora, hasta 30 días. Sale aunque hayan pasado las 24 h. Desde Confirmar se completa con los datos de la llamada al salir, no al programarla.
+  - **Si responde antes** se elige: no se manda (como hasta ahora) o se manda igual.
+  - La plantilla que habla del día de la llamada no sale si la llamada se canceló, se reagendó o ya empezó.
+  - Se prenden los recordatorios de 24 h y 1 h (ADR-W313, W629). «Agendó» y «No vino» quedan apagados.
+- **Qué se pierde (nombrado):** en Instagram la foto va sin texto y no hay plantillas. El link de la foto es público para quien lo tenga, como el de las del broadcast.
+- **Consecuencias:** migración `e3b8d5f1a746` (dos columnas en `aut_seguimientos`). Los recordatorios valen para lo que se agenda desde que se prendieron, también para las llamadas de los closers.

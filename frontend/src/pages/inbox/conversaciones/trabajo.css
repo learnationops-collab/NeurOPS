@@ -126,6 +126,8 @@
 .thalamus.inbox .cv-seg>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thalamus.inbox .cv-seg--error{color:var(--danger)}
 .thalamus.inbox .cv-seg-form{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.thalamus.inbox .cv-prog-cuando{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--text-muted)}
+.thalamus.inbox .cv-imagen-vista{display:block;max-width:100%;max-height:min(420px,50dvh);margin:0 auto;border-radius:12px;object-fit:contain}
 
 /* Mejoras del chat (17/11/2026): envío al instante, borradores, teclado, panel derecho con Learnito, vista previa del «/» */
 .thalamus.inbox .cv-pendiente{opacity:.75}

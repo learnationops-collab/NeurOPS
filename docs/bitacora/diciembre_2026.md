@@ -2188,3 +2188,9 @@
 ### 30/12/2026 · Auditoría: los colores con transparencia se ven
 - Fondos suaves, bordes y sombras del color del tema (`bg-primary/20` y similares) no pintaban nada en reservas, Formularios, reporte de errores, botones y ventanas ([tailwind.config.cjs](../../frontend/tailwind.config.cjs)).
 - Los ejemplos de los campos de reservas pasan al 70 % para que se lean ([FormInput.jsx](../../frontend/src/pages/public/booking/components/FormInput.jsx)).
+
+### 30/12/2026 · Chat: imágenes, y mensajes de WhatsApp programados para un día y una hora (ADR-W712)
+- El chat manda imágenes, con el botón o pegándolas ([Imagen.jsx](../../frontend/src/pages/inbox/conversaciones/Imagen.jsx), [escribir.py](../../app/automatizaciones/escribir.py)).
+- El reloj del chat, en WhatsApp, programa una plantilla para el día y la hora que se elijan, aunque hayan pasado las 24 h ([programar_plantilla.py](../../app/automatizaciones/programar_plantilla.py), [ElegirPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/ElegirPlantilla.jsx)).
+- Se elige si el mensaje programado sale igual cuando el lead responde antes. Migración `e3b8d5f1a746`.
+- Plantilla `seguimiento_reagendar` enviada a Meta para su aprobación.

@@ -63,7 +63,9 @@ def ventana(contacto, ahora, usuario_id=None):
     return 'humana' if human_agent_aprobado(usuario_id) else 'instagram'
 
 
-def cuerpo_de(texto=None, url_audio=None):
+def cuerpo_de(texto=None, url_audio=None, url_imagen=None):
+    if url_imagen:
+        return {'attachment': {'type': 'image', 'payload': {'url': url_imagen}}}
     if url_audio:
         return {'attachment': {'type': 'audio', 'payload': {'url': url_audio}}}
     texto = (texto or '').strip()
@@ -100,20 +102,27 @@ def _por_whatsapp(contacto, cuerpo, ahora):
     try:
         cliente, telefono = cliente_de(contacto.igsid), telefono_de(contacto.igsid)
         if 'attachment' in cuerpo:
-            return cliente.audio(telefono, cuerpo['attachment']['payload']['url'])
+            url = cuerpo['attachment']['payload']['url']
+            if cuerpo['attachment']['type'] == 'image':
+                return cliente.imagen(telefono, url, cuerpo.get('leyenda'))
+            return cliente.audio(telefono, url)
         return cliente.texto(telefono, cuerpo['text'])
     except ErrorDeEnvio as error:
         raise AccionInvalida(f'WhatsApp no lo aceptó: {error}')
 
 
 def enviar(motor, contacto, autor_id, texto=None, url_audio=None, nombre_audio=None, pausar=True, guia=None,
-           a_mano=True):
+           a_mano=True, url_imagen=None):
     """Manda el mensaje del equipo y lo deja en la conversación. Devuelve el `IgMensaje`. `pausar=False`
     deja al bot seguir (la casilla del chat). `guia`: el paso de la Guía que se mandó (ADR-W197).
-    `a_mano=False` (un seguimiento programado): nunca con HUMAN_AGENT."""
+    `a_mano=False` (un seguimiento programado): nunca con HUMAN_AGENT. `url_imagen`: una foto; en WhatsApp lleva el
+    `texto` como leyenda, Instagram no la tiene (ADR-W712)."""
     from app.whatsapp.cliente import es_whatsapp
     if es_whatsapp(contacto.igsid):
-        cuerpo = marca_agenda.marcar(cuerpo_de(texto, url_audio), contacto)
+        cuerpo = cuerpo_de(texto, url_audio, url_imagen)
+        if url_imagen and (texto or '').strip():
+            cuerpo['leyenda'] = cuerpo_de(texto)['text']
+        cuerpo = marca_agenda.marcar(cuerpo, contacto)
         mid = _por_whatsapp(contacto, cuerpo, motor.ahora)
         if pausar:  # WhatsApp no manda ecos: la pausa va acá, una vez que salió
             motor.pausar(contacto, CORTADA_POR_ECO)
@@ -126,7 +135,7 @@ def enviar(motor, contacto, autor_id, texto=None, url_audio=None, nombre_audio=N
         raise AccionInvalida(PROGRAMADO_FUERA)
     if estado == 'instagram':
         raise AccionInvalida(SOLO_INSTAGRAM)
-    cuerpo = marca_agenda.marcar(cuerpo_de(texto, url_audio), contacto)
+    cuerpo = marca_agenda.marcar(cuerpo_de(texto, url_audio, url_imagen), contacto)
     if pausar:
         motor.pausar(contacto, CORTADA_POR_ECO)
     ya = _ya_entregado(contacto, cuerpo, motor.ahora)
@@ -157,7 +166,11 @@ def _ya_entregado(contacto, cuerpo, ahora):
 
 
 def _guardar(contacto, mid, cuerpo, autor_id, nombre_audio, guia, ahora):
-    texto_visible = cuerpo.get('text') or f'🎤 {nombre_audio or "Audio"}'
+    if (cuerpo.get('attachment') or {}).get('type') == 'image':
+        texto_visible = cuerpo.get('leyenda') or ''
+        cuerpo = {**cuerpo, 'adjuntos': [cuerpo['attachment']]}  # el chat y la fila lo leen de ahí, como lo que manda el lead
+    else:
+        texto_visible = cuerpo.get('text') or f'🎤 {nombre_audio or "Audio"}'
     mensaje = IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
                         texto=texto_visible, contenido=cuerpo, enviado_en=ahora, autor_id=autor_id,
                         guia=guia)

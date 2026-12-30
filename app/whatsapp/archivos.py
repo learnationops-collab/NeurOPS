@@ -31,22 +31,36 @@ def _es_lo_que_dice(tipo, datos):
     return datos[4:8] == b'ftyp' if tipo == 'video/mp4' else datos.startswith(FIRMAS[tipo])
 
 
+class ArchivoInvalido(ValueError):
+    def __init__(self, mensaje, codigo=400):
+        super().__init__(mensaje)
+        self.codigo = codigo
+
+
+def guardar(f, autor_id, tipos=tuple(TIPOS), pide='Va una imagen JPG o PNG, un video MP4 o un PDF'):
+    """Valida el archivo subido y lo deja en la sesión (sin commit). Devuelve el `WaArchivo`."""
+    tipo = (f.mimetype or '').lower() if f else ''
+    if tipo not in tipos:
+        raise ArchivoInvalido(pide)
+    datos = f.read(TIPOS[tipo] + 1)
+    if len(datos) > TIPOS[tipo]:
+        raise ArchivoInvalido(f'El archivo pasa los {TIPOS[tipo] // MB} MB que acepta WhatsApp', 413)
+    if not datos or not _es_lo_que_dice(tipo, datos):
+        raise ArchivoInvalido('El archivo está dañado o no es lo que dice ser')
+    a = WaArchivo(id=secrets.token_hex(16), tipo=tipo, nombre=(f.filename or '')[:200] or None, size=len(datos), data=datos,
+                  autor_id=autor_id)
+    db.session.add(a)
+    return a
+
+
 @bp.route('/archivos', methods=['POST'])
 @login_required
 @broadcast_taller_required
 def subir_archivo():
-    f = request.files.get('file')
-    tipo = (f.mimetype or '').lower() if f else ''
-    if tipo not in TIPOS:
-        return jsonify({'message': 'Va una imagen JPG o PNG, un video MP4 o un PDF'}), 400
-    datos = f.read(TIPOS[tipo] + 1)
-    if len(datos) > TIPOS[tipo]:
-        return jsonify({'message': f'El archivo pasa los {TIPOS[tipo] // MB} MB que acepta WhatsApp'}), 413
-    if not datos or not _es_lo_que_dice(tipo, datos):
-        return jsonify({'message': 'El archivo está dañado o no es lo que dice ser'}), 400
-    a = WaArchivo(id=secrets.token_hex(16), tipo=tipo, nombre=(f.filename or '')[:200] or None, size=len(datos), data=datos,
-                  autor_id=current_user.id)
-    db.session.add(a)
+    try:
+        a = guardar(request.files.get('file'), current_user.id)
+    except ArchivoInvalido as e:
+        return jsonify({'message': str(e)}), e.codigo
     db.session.commit()
     return jsonify({'id': a.id, 'url': f'/api/whatsapp/archivos/{a.id}', 'tipo': a.tipo, 'nombre': a.nombre}), 201
 

@@ -48,8 +48,19 @@ def _de_instagram(mensaje):
     return None
 
 
+def _foto_nuestra(mensaje):
+    """El link de la foto que mandó el equipo desde el chat (ADR-W712), o None."""
+    contenido = mensaje.contenido if isinstance(mensaje.contenido, dict) else {}
+    adjunto = contenido.get('attachment')
+    if mensaje.direccion != IgMensaje.SALIENTE or not isinstance(adjunto, dict) or adjunto.get('type') != 'image':
+        return None
+    return (adjunto.get('payload') or {}).get('url')
+
+
 def medio(mensaje):
     """{tipo, media_id, leyenda, nombre} (el de Instagram, con `url_origen`) o None."""
+    if _foto_nuestra(mensaje):
+        return None  # la sirve Work, no hay nada que bajar de Meta
     original = _whatsapp(mensaje)
     tipo = original.get('type')
     datos = original.get(tipo) if tipo in TIPOS else None
@@ -60,6 +71,9 @@ def medio(mensaje):
 
 def para_chat(mensaje, contacto_id):
     """Lo que ve el chat del medio: sin el id de Meta, con la ruta que lo baja."""
+    nuestra = _foto_nuestra(mensaje)
+    if nuestra:
+        return {'tipo': 'image', 'leyenda': mensaje.contenido.get('leyenda'), 'nombre': None, 'url': nuestra}
     datos = medio(mensaje)
     if datos is None:
         return None

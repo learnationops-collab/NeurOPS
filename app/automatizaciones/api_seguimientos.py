@@ -4,7 +4,7 @@ from flask import jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.automatizaciones import seguimientos, servicio
+from app.automatizaciones import programar_plantilla, seguimientos, servicio
 from app.automatizaciones.acciones import AccionInvalida
 from app.automatizaciones.api import bp
 from app.automatizaciones.api_escribir import audio_para_enviar, url_publica_de
@@ -13,11 +13,21 @@ from app.automatizaciones.modelos import AutSeguimiento, IgContacto
 
 @bp.route('/conversaciones/<int:contacto_id>/seguimientos', methods=['POST'])
 def programar_seguimiento(contacto_id):
-    """`horas` y `texto` o `audio_id`; `pausar` como al escribir a mano."""
+    """`horas` y `texto` o `audio_id`; `pausar` como al escribir a mano. Con `plantilla` ({nombre, idioma, agenda?}) y
+    `enviar_en` (ISO), una plantilla de WhatsApp para ese momento. `aunque_responda`: sale igual si el lead escribe antes."""
     contacto = db.session.get(IgContacto, contacto_id)
     if contacto is None:
         return jsonify({'message': 'Not found'}), 404
     datos = request.get_json(silent=True) or {}
+    aunque_responda = datos.get('aunque_responda') is True
+    if datos.get('plantilla'):
+        try:
+            s = programar_plantilla.programar(contacto, current_user, datos['plantilla'], datos.get('enviar_en'),
+                                              servicio.ahora(), aunque_responda)
+        except AccionInvalida as e:
+            return jsonify({'message': str(e)}), 400
+        db.session.commit()
+        return jsonify(seguimientos.resumen(s)), 201
     audio = None
     if datos.get('audio_id'):
         audio, error = audio_para_enviar(datos['audio_id'])
@@ -27,7 +37,7 @@ def programar_seguimiento(contacto_id):
         s = seguimientos.programar(contacto, current_user.id, datos.get('horas'), servicio.ahora(),
                                    texto=datos.get('texto'), audio=audio,
                                    url_audio=url_publica_de(audio.id) if audio else None,
-                                   pausar=datos.get('pausar', True) is not False)
+                                   pausar=datos.get('pausar', True) is not False, aunque_responda=aunque_responda)
     except AccionInvalida as e:
         return jsonify({'message': str(e)}), 400
     db.session.commit()

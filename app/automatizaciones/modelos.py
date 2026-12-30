@@ -315,6 +315,10 @@ class AutSeguimiento(db.Model):
     # (el último mensaje del lead cuando tocó). Un paso sale una sola vez por silencio. Los del chat, sin esto.
     cadencia = db.Column(db.String(120), nullable=True, index=True)
     ciclo = db.Column(db.DateTime, nullable=True)
+    # Un mensaje programado con plantilla de WhatsApp (ADR-W712): {nombre, idioma, agenda_id?, fecha?}. `fecha`: habla del
+    # día de esa llamada. En `texto` queda cómo se veía al programarlo.
+    plantilla = db.Column(db.JSON, nullable=True)
+    aunque_responda = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     autor = db.relationship('User', foreign_keys=[autor_id])
 

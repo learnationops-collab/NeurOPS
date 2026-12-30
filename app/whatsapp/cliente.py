@@ -91,6 +91,9 @@ class ClienteWhatsapp:
     def audio(self, telefono, url):
         return self.mandar(telefono, {'type': 'audio', 'audio': {'link': url}})
 
+    def imagen(self, telefono, url, leyenda=None):
+        return self.mandar(telefono, {'type': 'image', 'image': {'link': url, **({'caption': leyenda} if leyenda else {})}})
+
     def plantilla(self, telefono, nombre, idioma, parametros=None, encabezado=None):
         """`encabezado`: {type: image|video|document, link, filename?} de una plantilla que lleva un archivo arriba."""
         plantilla, componentes = {'name': nombre, 'language': {'code': idioma}}, []
