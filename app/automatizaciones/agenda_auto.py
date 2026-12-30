@@ -248,6 +248,11 @@ def _candidatas(desde, momento):
             .order_by(Appointment.start_time).all())
 
 
+def agendo_encima(appt):
+    """Agendó con menos de 24 h: el recordatorio de 24 h le llegaría pegado al primer mensaje (ADR-W712)."""
+    return bool(appt.created_at and appt.start_time and appt.created_at > appt.start_time - timedelta(hours=24))
+
+
 def _toca(appt, tipo, momento):
     inicio = appt.start_time
     # Cancelada o reagendada: la marca Confirmación en `closer_result`; `result` casi nunca la trae (ADR-W630).
@@ -256,6 +261,8 @@ def _toca(appt, tipo, momento):
     if tipo == 'agendo':
         return not appt.is_rescheduled and inicio > momento
     if tipo == 'r24':
+        if agendo_encima(appt):
+            return False
         return inicio - timedelta(hours=24) <= momento < inicio - timedelta(hours=2)
     if tipo == 'r1':
         return inicio - timedelta(hours=1) <= momento < inicio

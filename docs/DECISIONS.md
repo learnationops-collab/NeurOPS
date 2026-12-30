@@ -6341,6 +6341,6 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Programar:** el reloj, en WhatsApp, suma «Plantilla» con día y hora, hasta 30 días. Sale aunque hayan pasado las 24 h. Desde Confirmar se completa con los datos de la llamada al salir, no al programarla.
   - **Si responde antes** se elige: no se manda (como hasta ahora) o se manda igual.
   - La plantilla que habla del día de la llamada no sale si la llamada se canceló, se reagendó o ya empezó.
-  - Se prenden los recordatorios de 24 h y 1 h (ADR-W313, W629). «Agendó» y «No vino» quedan apagados.
+  - Se prenden los recordatorios de 24 h y 1 h (ADR-W313, W629). «Agendó» y «No vino» quedan apagados. El de 24 h no sale a quien agendó con menos de 24 h: le llegaría pegado al primer mensaje.
 - **Qué se pierde (nombrado):** en Instagram la foto va sin texto y no hay plantillas. El link de la foto es público para quien lo tenga, como el de las del broadcast.
 - **Consecuencias:** migración `e3b8d5f1a746` (dos columnas en `aut_seguimientos`). Los recordatorios valen para lo que se agenda desde que se prendieron, también para las llamadas de los closers.

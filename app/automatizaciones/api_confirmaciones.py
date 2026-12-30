@@ -50,6 +50,8 @@ def _recordatorio(appt, tipo, conf, envio, ahora):
     desde = _desde(conf)
     if (appt.result or '') in agenda_auto.CERRADAS or (desde and appt.created_at and appt.created_at < desde):
         return {**base, 'estado': 'no_aplica'}
+    if tipo == 'r24' and agenda_auto.agendo_encima(appt):
+        return {**base, 'estado': 'pasado'}
     return {**base, 'estado': 'pasado' if a and a < ahora - timedelta(hours=1) else 'programado'}
 
 

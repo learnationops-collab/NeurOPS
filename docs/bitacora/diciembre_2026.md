@@ -2194,3 +2194,4 @@
 - El reloj del chat, en WhatsApp, programa una plantilla para el día y la hora que se elijan, aunque hayan pasado las 24 h ([programar_plantilla.py](../../app/automatizaciones/programar_plantilla.py), [ElegirPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/ElegirPlantilla.jsx)).
 - Se elige si el mensaje programado sale igual cuando el lead responde antes. Migración `e3b8d5f1a746`.
 - Plantilla `seguimiento_reagendar` enviada a Meta para su aprobación.
+- Prendidos los recordatorios automáticos de 24 h y 1 h antes de la llamada. El de 24 h no sale a quien agendó con menos de 24 h ([agenda_auto.py](../../app/automatizaciones/agenda_auto.py)).
