@@ -241,6 +241,7 @@ def resumen_sin_verificar(filas):
 CLAVES_POR_NOMBRE = (
     # Antes que nadie: «Andrés Aguilar» es el closer, y «Andres» a secas es Andy, de Fulfillment.
     ('aguilar', 'aguilar'),
+    ('lautaro', 'lautaro'),
     ('elias', 'elias'),
     ('paula', 'paula'),
     ('jeancarlo', 'jeancarlo'),

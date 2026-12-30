@@ -2199,3 +2199,7 @@
 ### 30/12/2026 · Workshop: los avisos de un flujo llevan al mensaje y dicen a cuántos les llega (ADR-W713)
 - «N para revisar» abre el mensaje que tiene el problema; tocándolo de nuevo, el siguiente ([EditorFlujo.jsx](../../frontend/src/pages/workshop/broadcasts/EditorFlujo.jsx)).
 - El aviso de las 24 h dice a cuántos les llega hoy («Hoy les llega a 0 de 2») y desaparece si les llega a todos ([revisar.js](../../frontend/src/pages/workshop/broadcasts/revisar.js), [flujo_doc.py](../../app/whatsapp/flujo_doc.py)).
+
+### 30/12/2026 · Lautaro entra como closer
+- Tiene cuenta de closer en Work (entra con Google) y ficha en Team. Dato en producción: se sumó al Segmento C, tercero después de Andy y Dari (cada horario va al primero de la lista que esté libre); recibe leads cuando cargue su horario, conecte Google Calendar y confirme su WhatsApp.
+- Cobra el 10 % de sus ventas, sin sueldo base ([commission_service.py](../../app/services/commission_service.py), [comision_tasas_service.py](../../app/services/comision_tasas_service.py), [nomina_service.py](../../app/services/nomina_service.py), [finance.py](../../app/api/public/finance.py)). Las cuotas de sus ventas las cobra Marlon.

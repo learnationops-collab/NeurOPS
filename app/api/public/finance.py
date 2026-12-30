@@ -142,6 +142,8 @@ MIEMBROS_VARIABLES = [
     {'name': 'Marlon',      'role': 'Director de Ventas',  'salary_type': 'variable', 'payment_method': 'Mercury'},
     # Closer desde diciembre de 2026, sin sueldo base (Mario, 24/12/2026, ADR-W640).
     {'name': 'Aguilar',     'alta': 'Andrés Aguilar', 'role': 'Closer', 'salary_type': 'variable', 'payment_method': 'Mercury'},
+    # Closer desde el 30/12/2026, sin sueldo base.
+    {'name': 'Lautaro',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
 ]
 
 
