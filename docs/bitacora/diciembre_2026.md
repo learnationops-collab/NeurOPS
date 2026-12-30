@@ -2168,3 +2168,6 @@
 
 ### 30/12/2026 · Ficha: «Avisar en Ágora» al declarar una venta (ADR-W709)
 - La casilla ya no dice Discord, y destildarla pide confirmación: sin ella la venta no sale en Wins ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx)). Mismo nombre en la 2ª llamada y en «Reenviar aviso».
+
+### 30/12/2026 · Formularios: el botón «Vincular Lead» se vuelve a ver
+- En modo claro era texto blanco sobre fondo claro ([FormsManagementPage.jsx](../../frontend/src/pages/shared/FormsManagementPage.jsx)).

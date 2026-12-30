@@ -330,7 +330,7 @@ export default function FormsManagementPage() {
                                         setFormToMerge(item);
                                         setMergeModalOpen(true);
                                     }}
-                                    className="flex-1 text-center py-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 hover:border-primary/50 rounded-xl text-[10px] font-bold uppercase tracking-wider text-primary-foreground text-primary transition-all flex items-center justify-center gap-1.5"
+                                    className="flex-1 text-center py-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 hover:border-primary/50 rounded-xl text-[10px] font-bold uppercase tracking-wider text-primary transition-all flex items-center justify-center gap-1.5"
                                 >
                                     <Link2 className="w-3.5 h-3.5" />
                                     Vincular Lead
