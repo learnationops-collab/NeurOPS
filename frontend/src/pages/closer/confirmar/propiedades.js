@@ -2,7 +2,7 @@
 // cada pregunta del formulario que respondieron los leads del tablero (`f:<pregunta>`).
 import { parseUtcIso, splitLocalDateTime } from '../../../utils/datetime';
 import { ETAPAS_CONFIRMACION, etapaDeConfirmacion } from './etapas';
-import { COUNTRY_CODES } from '../../public/booking/constants';
+import { COUNTRY_CODES } from './codigosPais';
 import { ES_PREGUNTA_DECISOR, decideSolo } from '../../../utils/decisorFormulario';
 
 export const PROPIEDADES_AGENDA = [

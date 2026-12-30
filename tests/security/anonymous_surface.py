@@ -38,17 +38,10 @@ PUBLICAS_POR_DISENO = frozenset({
     ('GET', '/api/public/assistant-form'),
     ('GET', '/api/agendas-v2/publico/gracias/<gracias_id>'),
     ('GET', '/api/agendas-v2/publico/videos/<video_id>'),
-    ('POST', '/api/public/book'),
-    # Pagina publica de reservas (BookingPage): el visitante carga el evento con sus preguntas y horarios y
-    # comprueba si ya lo conocemos por email o Instagram para precargar el formulario. La comprobacion solo
-    # devuelve las respuestas de la encuesta a un usuario o a un sistema con secreto, no a un anonimo.
-    ('GET', '/api/public/funnel/<string:utm_source>'),
+    # ¿Ya lo conocemos? A un anónimo solo le devuelve el id (docs/api_publica_clientes.md).
     ('POST', '/api/public/clients/check'),
     ('POST', '/api/public/job-applications'),
     ('POST', '/api/public/landing-session'),
-    ('GET', '/api/public/slots'),
-    ('POST', '/api/public/submit-lead'),
-    ('POST', '/api/public/submit-survey'),
     ('POST', '/api/public/workshop-lead'),
     ('GET', '/api/public/workshop-lead/replay-config'),
     # Contador de prueba social de la landing: devuelve SOLO totales (total y ultimas 24 h).

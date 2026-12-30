@@ -6352,3 +6352,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** «N para revisar» es un botón: abre el mensaje con el problema y, tocándolo de nuevo, el siguiente. El aviso cuenta quién escribió en las últimas 24 h: «Hoy les llega a 0 de 2». Si les llega a todos y sale al programar, no hay aviso. Si sale otro día, dice cuántos serían hoy. Se vuelve a contar al entrar a «Programar».
 - **Qué se pierde:** nada. No frena la programación: sigue siendo un aviso.
 - **Consecuencias:** sin migración. `GET /flujos/<id>/gente` suma `abiertos`.
+
+## ADR-W714: se retira la página de reservas vieja y sus links abren Thalamus
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** reservas (`pages/public/LinkViejoDeReserva.jsx`, `api/public/__init__.py`). Pedido de Santi.
+- **Contexto:** `/book/<evento>` es anterior a Agendas 2.0. Las dos únicas agendas con su marca («Funnel: …») son del 10/02/2026. No se midió si alguien abre un link viejo y se va sin reservar.
+- **Decisión:** se borran la página y las rutas que solo usaba (`funnel`, `submit-lead`, `submit-survey`, `slots`, `book` y `setter/booking-link`). Los links viejos redirigen: `workshop` a Workshop, `Elias` a Setting con el código de Elías, y `vsl` y cualquier otro a YouTube con `?o=vsl` (la agenda queda con fuente VSL).
+- **Qué se pierde:** el setter o el closer que iba dentro de un link viejo (`/book/<id>/<evento>`, `<evento>-<usuario>`) no se conserva.
+- **Consecuencias:** sin migración. Las tablas de eventos, preguntas y respuestas quedan, y la ficha las sigue mostrando. `POST /api/public/clients/check` sigue: está documentada para consultarla desde afuera.

@@ -16,7 +16,7 @@ import SetterEspacioPage from './pages/setter/SetterEspacioPage';
 import CloserWorkflowPage from './pages/closer/CloserWorkflowPage';
 import OpsRuta from './pages/operations/OpsRuta';
 import ConflictosPage from './pages/conflictos/ConflictosPage';
-import BookingPage from './pages/public/BookingPage';
+import LinkViejoDeReserva from './pages/public/LinkViejoDeReserva';
 import PixelTracker from './components/common/PixelTracker';
 import BugReportWidget from './components/feedback/BugReportWidget';
 import CentroDeAvisos from './components/avisos/CentroDeAvisos';
@@ -135,8 +135,8 @@ function App() {
             <Route path="/cortex" element={<ProtectedRoute><CortexPage /></ProtectedRoute>} />
             <Route path="/inicio" element={<Navigate to="/portal?elegir=1" replace />} />
             <Route path="/vistas" element={<Navigate to="/portal?elegir=1" replace />} />
-            <Route path="/book/:setter_id/:event_slug" element={<BookingPage />} />
-            <Route path="/book/:event_slug" element={<BookingPage />} />
+            <Route path="/book/:setter_id/:event_slug" element={<LinkViejoDeReserva />} />
+            <Route path="/book/:event_slug" element={<LinkViejoDeReserva />} />
             <Route path="/politica-de-privacidad" element={<PrivacyPolicyPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/eliminacion-de-datos" element={<PrivacyPolicyPage />} />

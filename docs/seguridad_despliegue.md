@@ -113,7 +113,7 @@ en unos minutos."}`. Si la base falla, deja pasar y lo anota con `[LIMITE]` en e
 | Ruta | Límite |
 |---|---|
 | `POST /api/auth/login` | solo los **fallidos**: 20 por IP y 8 por usuario cada 15 min. Se corta antes de mirar la clave. Con un usuario que no existe se calcula igual un hash, para que la respuesta tarde lo mismo |
-| `POST /api/public/submit-lead`, `submit-survey`, `book`, `clients/check`, `workshop-lead` | 30 por IP cada 10 min |
+| `POST /api/public/clients/check`, `workshop-lead` | 30 por IP cada 10 min |
 | `POST /api/public/job-applications`, `assistant-applications` | 120 por IP cada 10 min (postean en cada pregunta) |
 | `POST /api/public/landing-session` | 300 por IP cada 10 min (un latido cada ~15 s) |
 | `POST /api/v1/metrics/track-visit` | 120 por IP cada 10 min |
@@ -127,7 +127,7 @@ son holgados. `RATE_LIMIT_ENABLED=0` en Railway lo apaga.
 
 - `POST /api/workshop/interaction|plantilla-sent` son webhooks públicos por diseño: hoy aceptan datos de cualquiera.
   Protegerlos con un secreto exige configurarlo en quien los llama; los decoradores y el modo de migración ya existen.
-- `POST /api/public/clients/check` (pagina de reservas) le dice a un anónimo si un email o un Instagram es un cliente
+- `POST /api/public/clients/check` le dice a un anónimo si un email o un Instagram es un cliente
   conocido, y su `id` (desde el 26/10/2026 ya no devuelve nombre, teléfono ni Instagram). Que la existencia se pueda
   consultar exige rehacer la experiencia de la reserva (verificar al visitante).
 - No hay forma de revocar un JWT antes de que venza (24 h).

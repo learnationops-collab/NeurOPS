@@ -93,25 +93,6 @@ class ReportImageService:
             raise e
 
     @staticmethod
-    def generate_client_card(data):
-        render_data = {
-            "client_name": data.get('client_name', 'CLIENTE').upper(),
-            "closer_name": data.get('closer_name', 'N/A'),
-            "date_str": data.get('date_str', ''),
-            "time_str": data.get('time_str', ''),
-            "lead_source": data.get('source', 'DESCONOCIDO').upper(),
-            "client_phone": data.get('client_phone', 'N/A'),
-            "client_ig": data.get('client_ig', 'N/A'),
-            "count": data.get('count', '0')
-        }
-        return ReportImageService._render_and_capture(
-            'templates/reports/agenda_report.html',
-            render_data,
-            (800, 600),
-            'agenda'
-        )
-
-    @staticmethod
     def _recortar_abajo(buf, margen=30):
         """Saca el fondo que sobra abajo: la captura es de alto fijo y el contenido no."""
         from PIL import Image, ImageChops

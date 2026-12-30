@@ -2203,3 +2203,7 @@
 ### 30/12/2026 · Lautaro entra como closer
 - Tiene cuenta de closer en Work (entra con Google) y ficha en Team. Dato en producción: se sumó al Segmento C, tercero después de Andy y Dari (cada horario va al primero de la lista que esté libre); recibe leads cuando cargue su horario, conecte Google Calendar y confirme su WhatsApp.
 - Cobra el 10 % de sus ventas, sin sueldo base ([commission_service.py](../../app/services/commission_service.py), [comision_tasas_service.py](../../app/services/comision_tasas_service.py), [nomina_service.py](../../app/services/nomina_service.py), [finance.py](../../app/api/public/finance.py)). Las cuotas de sus ventas las cobra Marlon.
+
+### 30/12/2026 · Se retira la página de reservas vieja (ADR-W714)
+- Los links `/book/…` abren la agenda de Thalamus que corresponde ([LinkViejoDeReserva.jsx](../../frontend/src/pages/public/LinkViejoDeReserva.jsx)). No se borró ningún dato.
+- Salen la página, seis rutas del servidor y el aviso con imagen de Discord que solo usaba ella ([public/__init__.py](../../app/api/public/__init__.py), [booking_avisos.py](../../app/services/booking_avisos.py)).

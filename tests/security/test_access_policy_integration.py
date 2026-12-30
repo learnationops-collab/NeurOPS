@@ -148,12 +148,10 @@ def test_un_operator_tambien_puede_crear_ventas_desde_la_app_sin_el_secreto(clie
 
 # --- Lo publico sigue publico -------------------------------------------------------------------
 
-def test_las_paginas_publicas_de_reservas_siguen_abiertas_a_un_anonimo(client, db):
-    funnel = client.get('/api/public/funnel/un-evento-que-no-existe')
+def test_las_rutas_publicas_siguen_abiertas_a_un_anonimo(client, db):
     comprobar = client.post('/api/public/clients/check', json={})
     contador = client.get('/api/public/workshop-lead/stats')
 
-    assert funnel.status_code not in (401, 403)
     assert comprobar.status_code == 400  # la vista corrio y pide email o instagram
     assert contador.status_code == 200
     assert set(contador.get_json()) == {'total', 'ultimas_24h'}  # solo totales

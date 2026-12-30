@@ -329,22 +329,4 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
         expect(escribir).toHaveBeenCalledWith(window.location.origin + '/agendas-v2/agenda/setting/llamada?o=k3x9p2');
     });
 
-    it('"Mis links de agendamiento" trae los de Agendas 2.0 y también los de los eventos viejos', async () => {
-        // El botón "Links de Agendamiento" de la pestaña Historial (que se fue el 10/10/2026) daba los
-        // links de los eventos viejos (/book/<slug>): siguen al alcance, en el mismo panel.
-        api.get.mockImplementation((ruta) => Promise.resolve({
-            data: ruta === '/setter/agendas-links'
-                ? { links: [{ funnel: 'Setting', evento: 'Llamada', ruta: '/agendas-v2/agenda/setting/llamada?o=ana' }] }
-                : ruta === '/setter/booking-link'
-                    ? [{ id: 1, name: 'Grupo viejo', links: [{ id: 9, name: 'Evento viejo', url: 'https://x.test/book/viejo' }] }]
-                    : { total: 0 },
-        }));
-        await montar('/setter/deck?step=agendas');
-        await abrirSesion('Tu sesión: Ana Setter, 3 guías nuevas');
-
-        await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: 'Mis links de agendamiento' })); });
-
-        expect(screen.getByRole('menuitem', { name: 'Setting · Llamada' })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: 'Grupo viejo · Evento viejo' })).toBeInTheDocument();
-    });
 });

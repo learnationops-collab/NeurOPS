@@ -205,38 +205,6 @@ class GoogleService:
             return []
 
     @staticmethod
-    def create_event(user_id, appointment):
-        """Evento simple de 60 minutos, sin Meet (agendas manuales y reprogramaciones de NeurOPS)."""
-        service = GoogleService.get_service(user_id)
-        if not service:
-            return None
-
-        inicio = appointment.start_time  # UTC sin zona
-        fin = inicio + datetime.timedelta(minutes=60)
-        client_name = appointment.client.full_name or appointment.client.email
-        closer_name = appointment.closer.username if appointment.closer else 'Equipo'
-        event = {
-            'summary': f'{client_name} y {closer_name}',
-            'location': 'Google Meet / Zoom',
-            'description': f"Tipo: {getattr(appointment, 'appointment_type', getattr(appointment, 'origin', 'Primera agenda'))}",
-            'start': {'dateTime': inicio.isoformat() + 'Z'},
-            'end': {'dateTime': fin.isoformat() + 'Z'},
-            'reminders': {
-                'useDefault': False,
-                'overrides': [{'method': 'email', 'minutes': 24 * 60}, {'method': 'popup', 'minutes': 10}],
-            },
-        }
-        if appointment.client.email:
-            event['attendees'] = [{'email': appointment.client.email}]
-
-        try:
-            evt = service.events().insert(calendarId=GoogleService._calendario(user_id), body=event).execute()
-            return evt.get('id')
-        except Exception as e:  # noqa: BLE001  (la agenda ya está guardada; el evento es accesorio)
-            current_app.logger.warning(f'[GOOGLE] No se pudo crear el evento del usuario #{user_id}: {e}')
-            return None
-
-    @staticmethod
     def crear_evento_con_meet(user_id, inicio_utc, fin_utc, titulo, descripcion, invitado_email=None, otros_invitados=None,
                               disponible=False, calendar_id=None):
         """Crea el evento en el calendario elegido del usuario, con link de Google Meet, e invita a
@@ -245,8 +213,7 @@ class GoogleService:
         `disponible`: el evento queda marcado «Disponible» (agendas C/D, que un lead A/B puede tomar).
         `calendar_id`: otro calendario de la cuenta (la Momentum, en el de team@: agendas_v2/organizador.py).
 
-        inicio_utc/fin_utc: datetime UTC sin zona. Devuelve (event_id, link_de_meet). A diferencia de
-        create_event, NO se traga los errores: quien llama decide que hacer si Google falla."""
+        inicio_utc/fin_utc: datetime UTC sin zona. Devuelve (event_id, link_de_meet). NO se traga los errores: quien llama decide que hacer si Google falla."""
         import uuid
 
         service = GoogleService.get_service(user_id)

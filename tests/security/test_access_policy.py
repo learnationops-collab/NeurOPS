@@ -76,12 +76,12 @@ def test_lo_publico_por_diseno_no_esta_en_la_tabla():
     assert PUBLICAS_POR_DISENO.isdisjoint(POLITICA)
 
 
-def test_las_tres_rutas_que_parecian_expuestas_son_publicas_por_diseno():
+def test_las_dos_rutas_que_parecian_expuestas_son_publicas_por_diseno():
     from tests.security.anonymous_surface import PUBLICAS_POR_DISENO
 
-    # El funnel y la comprobacion de cliente de la pagina de reservas y el contador de la landing (solo
-    # totales): protegerlas rompe el embudo de reservas y la prueba social de la landing.
-    assert {('GET', '/api/public/funnel/<string:utm_source>'), ('POST', '/api/public/clients/check'),
+    # La comprobacion de cliente y el contador de la landing (solo
+    # totales): protegerlas rompe a quien la consulta de afuera y la prueba social de la landing.
+    assert {('POST', '/api/public/clients/check'),
             ('GET', '/api/public/workshop-lead/stats')} <= PUBLICAS_POR_DISENO
 
 
@@ -166,10 +166,6 @@ def test_options_no_se_bloquea_para_no_romper_los_preflight_de_cors(app, db):
 
 
 @pytest.mark.parametrize('metodo,ruta', [
-    ('POST', '/api/public/book'),
-    ('POST', '/api/public/submit-lead'),
-    ('GET', '/api/public/slots'),
-    ('GET', '/api/public/funnel/mi-evento'),
     ('POST', '/api/public/clients/check'),
     ('GET', '/api/public/workshop-lead/stats'),
     ('POST', '/api/auth/login'),
