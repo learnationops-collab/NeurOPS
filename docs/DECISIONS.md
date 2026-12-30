@@ -6288,3 +6288,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Quedan igual:** Marketing en inglés (ADR-W498), Sales Maximization, Inbox, Workshop y Producción.
 - **Qué se pierde:** la costumbre. En closer y triage «Reporte» ahora es el reporte del día, y antes «Reportes» eran las llamadas.
 - **Consecuencias:** cambian solo los rótulos: los ids, los links, los permisos y el dock guardado de cada persona siguen iguales.
+
+## ADR-W707: los mensajes del Workshop se escriben en el mapa, y «En vivo» abre con el resultado contra otra clase
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Workshop › Broadcasts y En vivo (`broadcasts/lienzo/`, `broadcasts/Herramientas.jsx`, `vivo/Resultado.jsx`, `app/whatsapp/mejorar.py`, `flujo_historial.ultimas`, `workshop_sala_service`). Pedido de Mario en la reunión del 28/12, elegido por Santi sobre `docs/mockups/workshop-ux/`.
+- **Contexto:** 10 de los 13 mensajes de texto del flujo del 03/01 no entraban en los 7 renglones de la tarjeta: había que abrir cada uno para leerlo. No se veía cómo le había ido antes a un mensaje, y En vivo mostraba cantidades sueltas, sin decir si la clase fue mejor o peor que otra.
+- **Decisión:**
+  - **Editor.** La tarjeta muestra el texto entero y se escribe ahí mismo, con íconos, datos y «Mejorar». El alto se mide con la letra real. «Textos completos» se apaga para ver el flujo resumido. En pantallas angostas se sigue escribiendo en el panel.
+  - **Mejorar.** Learnito (Sonnet) propone una versión más corta, más cercana o más clara. No cambia nada hasta tocar «Usar esta», y se deshace. El servidor descarta una versión que pierda o agregue un dato entre llaves.
+  - **Cómo le fue.** Se reconoce el mismo mensaje en otra clase por el nombre. Con menos de 20 personas no se muestra porcentaje.
+  - **En vivo.** El titular es qué parte del pico agendó. Se compara con la clase anterior o con otra de las últimas 6, y en vivo la sala se compara a la misma altura. «Vinieron» pasa a «Pico en la sala», que es lo que el número siempre fue.
+- **Descartado:** editor al costado (B) y lista con vista de teléfono (C): los dos separan el texto del recorrido.
+- **Qué se pierde:** el mapa queda más alto. La cifra de repitientes sale de arriba y queda en el filtro de la lista. Un mensaje al que se le cambia el nombre pierde su historia.
+- **Consecuencias:** sin migración. Cada «Mejorar» es una llamada a Claude y queda en el registro de uso (`workshop_mejorar_mensaje`). Los íconos son parte del mensaje de WhatsApp: la pantalla sigue sin emojis.

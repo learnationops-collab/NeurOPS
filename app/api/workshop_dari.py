@@ -156,7 +156,7 @@ def dari_en_vivo(evento_id):
 @login_required
 @broadcast_taller_required
 def dari_sala(evento_id):
-    return jsonify(sala.sala(_evento(evento_id))), 200
+    return jsonify(sala.sala(_evento(evento_id), con=request.args.get('con', type=int))), 200
 
 
 @bp.route('/dari/turnos', methods=['GET'])
@@ -180,7 +180,7 @@ def _anotar_sala(evento_id, accion, error):
     except Exception as e:
         db.session.rollback()
         return error_interno(e, error)
-    return jsonify(sala.sala(evento)), 200
+    return jsonify(sala.sala(evento, con=request.args.get('con', type=int))), 200
 
 
 @bp.route('/dari/<int:evento_id>/pitch', methods=['POST'])

@@ -1,14 +1,16 @@
 // El mapa de un flujo: los mensajes, qué sigue a cada uno y lo que contesta cada botón. Todo se toca o se arrastra; el panel de
 // la derecha edita lo elegido.
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { GitBranch, List, Maximize, Minus, Plus, Undo2 } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { FileText, GitBranch, List, Maximize, Minus, Plus, Undo2 } from 'lucide-react';
 import { toast } from '../../../../components/standard';
 import { useWk } from '../../contexto';
 import { Boton } from '../../piezas';
 import { rama } from '../arbol';
 import { useBc } from '../contexto';
 import { bordes, dibujar, linea } from '../mapa.js';
-import { contesta, diaHora, fechaDe, lapso, miles, momento } from '../revisar';
+import { alCargarLetra } from '../renglones';
+import { contesta, dia, diaHora, esPlantilla, fechaDe, lapso, miles, momento } from '../revisar';
+import { POCOS, parte, useUltimas } from '../useUltimas';
 import Elegir from './Elegir';
 import { Hora, Lista, MenuSumar, lugarDeMenu } from './Flotantes';
 import { PanelBoton, PanelRespuesta } from './PanelBoton';
@@ -24,6 +26,29 @@ function tomadas(pasos) {
     return salidas;
 }
 
+const COMPACTO = 'wk_textos_compactos';
+const PANEL_ABAJO = '(max-width:960px)';   // el mismo corte que mapa.css: ahí el texto se escribe en el panel
+
+function usePanelAbajo() {
+    const [si, setSi] = useState(() => window.matchMedia(PANEL_ABAJO).matches);
+    useEffect(() => {
+        const mq = window.matchMedia(PANEL_ABAJO);
+        const mirar = () => setSi(mq.matches);
+        mq.addEventListener('change', mirar);
+        return () => mq.removeEventListener('change', mirar);
+    }, []);
+    return si;
+}
+
+/** Lo que va al pie de la tarjeta: cuántos lo leyeron, si fueron suficientes. */
+function leidoDe(p, antes) {
+    const e = p.env || {};
+    const leyeron = (e.leido || 0) + (e.respondio || 0);
+    const z = p.ya ? { llegaron: leyeron + (e.entregado || 0), leyeron } : antes;
+    if (!z || z.llegaron < POCOS) return null;
+    return { leido: `${parte(z.leyeron, z.llegaron)}% lo leyó`, leidoTip: `${miles(z.leyeron)} de ${miles(z.llegaron)} lo leyeron|${p.ya ? 'En esta clase' : `En la clase del ${dia(antes.f)}`}` };
+}
+
 /** `inicial`: el mensaje que se abre al entrar. `suma`: la salida a la que se le está por sumar una plantilla. */
 export default function Mapa({ ed, inicial, suma, irPaso }) {
     const { f, texto } = ed;
@@ -34,6 +59,13 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
     const [hora, setHora] = useState(null);      // {id, x, y}
     const [elige, setElige] = useState(suma ? { m: 'nuevo', sal: suma } : null);   // {m: 'nuevo'|'cambia', sal, xy, pid}
     const [lista, setLista] = useState(false);
+    const [completo, setCompleto] = useState(() => localStorage.getItem(COMPACTO) !== '1');
+    const [altoPie, setAltoPie] = useState(36);   // lo que ocupan las herramientas de la tarjeta que se escribe
+    const [letra, setLetra] = useState(0);
+    const enPanel = usePanelAbajo();
+    const ultimas = useUltimas(clase.id);
+    const foco = useRef(false);
+    useEffect(() => alCargarLetra(() => setLetra((n) => n + 1)), []);
     const porVer = useRef(inicial || suma?.p || null);
 
     const cerrarFlotantes = useCallback(() => { setMenu(null); setHora(null); }, []);
@@ -60,20 +92,25 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
             vacio: (sal, e, xy) => { const c = V.mapa.current.getBoundingClientRect(); abrirMenu(sal, e.clientX - c.left, e.clientY - c.top - 24, xy); },
         },
     });
-    const dib = useMemo(() => dibujar(f.pasos, texto, A.movido), [f.pasos, texto, A.movido]);
-    dibujo.current = dib;
     const toma = useMemo(() => tomadas(f.pasos), [f.pasos]);
 
     // Lo elegido puede ya no estar: se deshizo, lo quitaron o cambió la plantilla.
     const p = sel && f.pasos.find((x) => x.id === sel.p);
     const b = p && sel.b && p.bt.find((x) => x.id === sel.b);
     const que = !p ? null : b && sel.que === 're' && contesta(b) ? 're' : b && sel.que !== 'msg' ? 'btn' : 'msg';
+    const escribe = que === 'msg' && !enPanel && !p.ya && !esPlantilla(p) ? p.id : null;   // la tarjeta que se escribe en el mapa
+
+    const dib = useMemo(() => dibujar(f.pasos, texto, A.movido, { completo, edita: escribe && { id: escribe, alto: altoPie } }),
+        [f.pasos, texto, A.movido, completo, escribe, altoPie, letra]);   // eslint-disable-line react-hooks/exhaustive-deps -- `letra`: volver a medir con la letra cargada
+    dibujo.current = dib;
+    const { enPaso } = ed;
+    const edicion = useMemo(() => escribe && { foco, alMedir: setAltoPie, onCambio: (tx) => enPaso(escribe, (q) => { q.tx = tx; }, 'tx') }, [escribe, enPaso]);
 
     useLayoutEffect(() => {
         const caja = porVer.current && dib.cajas[porVer.current];
         if (!caja) return;
         porVer.current = null;
-        V.enfocar(caja, !!que);
+        V.enfocar(caja, !!que, foco.current && escribe ? 1 : 0);
     });
 
     const { hubo } = A;
@@ -82,6 +119,7 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
         const lugar = (e, dx, dy) => { const [c, r] = [V.mapa.current.getBoundingClientRect(), e.currentTarget.getBoundingClientRect()]; return [r.right - c.left + dx, r.top - c.top + dy]; };
         return {
             abrir: toque((id) => abrir('msg', id)),
+            escribir: toque((id) => { foco.current = true; abrir('msg', id); }),
             boton: toque((id, bid) => abrir('btn', id, bid)),
             respuesta: toque((id, bid) => abrir('re', id, bid)),
             cambiar: toque((id) => { cerrarFlotantes(); setElige({ m: 'cambia', pid: id }); }),
@@ -91,7 +129,7 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
     }, [V, abrir, abrirMenu, cerrarFlotantes, hubo]);
 
     const sumar = (k, { sal, xy }) => {
-        if (k === 'plantilla') { setMenu(null); setElige({ m: 'nuevo', sal, xy }); } else abrir('msg', ed.agregar(k, sal, { xy }));
+        if (k === 'plantilla') { setMenu(null); setElige({ m: 'nuevo', sal, xy }); } else { foco.current = true; abrir('msg', ed.agregar(k, sal, { xy })); }
     };
     const elegir = (nombre) => {
         const e = elige;
@@ -141,7 +179,8 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
                     <Inicio personas={n ? `${miles(n)} personas` : 'Se elige después'} etiqueta={f.aud} hay={f.pasos.length > 0} abrir={() => hubo() || irPaso(1)} sumar={(e) => hacer.sumar(null, e)} />
                     {dib.mensajes.map((m) => (
                         <Mensaje key={m.p.id} m={m} cuando={cuando(m.p)} enClase={fechaDe(momento(m.p, clase)) === clase.fecha} elegido={que && sel.p === m.p.id ? (que === 'btn' ? sel.b : que === 'msg' ? 'msg' : '') : ''}
-                            avisos={ed.errores.find((e) => e.id === m.p.id)?.t || ''} suelto={ed.sueltos.has(m.p.id)} ficha={m.p.pl ? fichas.ficha(m.p.pl) : null} toma={toma[m.p.id]} hacer={hacer} />
+                            avisos={ed.errores.find((e) => e.id === m.p.id)?.t || ''} suelto={ed.sueltos.has(m.p.id)} ficha={m.p.pl ? fichas.ficha(m.p.pl) : null} toma={toma[m.p.id]} hacer={hacer}
+                            {...leidoDe(m.p, ultimas(m.p))} edicion={escribe === m.p.id ? edicion : null} />
                     ))}
                     {dib.respuestas.map((r) => <Respuesta key={r.id} r={r} elegida={que === 're' && sel.p === r.p.id && sel.b === r.b.id} sigue={toma[r.p.id].has(r.b.id)} hacer={hacer} />)}
                     {dib.uniones.map((u) => <Union key={u.id} u={u} tiempo={tiempo(u)} fijo={f.pasos.find((x) => x.id === u.id).ya} hacer={hacer} />)}
@@ -153,6 +192,7 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
                 <Boton tono="g" Icono={Minus} etiqueta="Alejar" onClick={() => { cerrarFlotantes(); V.zoom(1 / 1.2); }} /><span ref={V.numero} className="zz" />
                 <Boton tono="g" Icono={Plus} etiqueta="Acercar" onClick={() => { cerrarFlotantes(); V.zoom(1.2); }} /><i />
                 <Boton tono="g" Icono={Maximize} onClick={() => { cerrarFlotantes(); setSel(null); V.verTodo(bordes(dib.cajas)); }}>Ver todo</Boton>
+                <Boton tono="g" Icono={FileText} aria-pressed={completo} data-tip="Textos completos|Apagado, cada mensaje muestra hasta 7 renglones" onClick={() => { cerrarFlotantes(); localStorage.setItem(COMPACTO, completo ? '1' : '0'); setCompleto(!completo); }}>Textos completos</Boton>
                 <Boton tono="g" Icono={GitBranch} disabled={!f.pasos.length} onClick={() => { cerrarFlotantes(); ed.ordenar(); }}>Ordenar</Boton><i />
                 <Boton tono="g" Icono={Undo2} disabled={!historia.hayAtras} data-tip="Deshacer|Ctrl Z" onClick={historia.deshacer}>Deshacer</Boton>
             </div>
@@ -161,7 +201,7 @@ export default function Mapa({ ed, inicial, suma, irPaso }) {
             {hp && !hp.ya && <Hora key={hp.id} h={hora} tam={tam} p={hp} antes={antes} siguen={rama(f.pasos, hp.id).size - 1} clase={clase} correr={ed.correr} cerrar={cerrarFlotantes} />}
             {que && !elige && (
                 <aside key={`${sel.p}|${que}|${sel.b || ''}`} className="pan sc" aria-label="Configuración" data-deshace>
-                    {que === 'msg' && <PanelMensaje p={p} ed={ed} hacer={{ cerrar: cerrarPanel, boton: (bid) => abrir('btn', p.id, bid), plantilla: () => { cerrarFlotantes(); setElige({ m: 'cambia', pid: p.id }); }, programar: () => irPaso(2), abrir: (id) => abrir('msg', id) }} />}
+                    {que === 'msg' && <PanelMensaje p={p} ed={ed} antes={ultimas(p)} aca={enPanel} hacer={{ cerrar: cerrarPanel, boton: (bid) => abrir('btn', p.id, bid), plantilla: () => { cerrarFlotantes(); setElige({ m: 'cambia', pid: p.id }); }, programar: () => irPaso(2), abrir: (id) => abrir('msg', id) }} />}
                     {que === 'btn' && <PanelBoton p={p} b={b} ed={ed} hacer={{ cerrar: cerrarPanel, volver: () => abrir('msg', p.id), contestar: (bid) => contestar(p.id, bid), sumar: (bid) => sumarDesde(p.id, bid), abrir: (id) => abrir('msg', id), elegido: (bid) => abrir('btn', p.id, bid) }} />}
                     {que === 're' && <PanelRespuesta p={p} b={b} ed={ed} hacer={{ cerrar: cerrarPanel, volver: (bid) => abrir(bid ? 'btn' : 'msg', p.id, bid) }} />}
                 </aside>

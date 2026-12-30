@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { AlertTriangle, Check, ChevronDown, Clock, ExternalLink, Pencil, Plus, Reply, Users } from 'lucide-react';
 import { Ico } from '../../piezas';
 import { NO, SIG } from '../arbol';
+import EditarAqui from './EditarAqui';
 import { ESTADO_PLANTILLA, TIPOS, contesta, esPlantilla } from '../revisar';
 
 function Salida({ de, ya, dice, onClick, style }) {
@@ -20,13 +21,15 @@ export function Inicio({ personas, etiqueta, hay, abrir, sumar }) {
     );
 }
 
-/** `m`: lo que da `dibujar`. `elegido`: '' | 'msg' | el id del botón abierto. `toma`: las salidas que ya llevan a algo. */
-export const Mensaje = memo(function Mensaje({ m, cuando, enClase, elegido, avisos, suelto, ficha, toma, hacer }) {
+/** `m`: lo que da `dibujar`. `elegido`: '' | 'msg' | el id del botón abierto. `toma`: las salidas que ya llevan a algo.
+ *  `leido` y `leidoTip`: cómo le fue. `edicion`: lo que necesita `EditarAqui` si se escribe en la tarjeta. */
+export const Mensaje = memo(function Mensaje({ m, cuando, enClase, elegido, avisos, suelto, ficha, toma, leido, leidoTip, edicion, hacer }) {
     const { p } = m;
     const pl = esPlantilla(p);
     const [estado, IcoEstado] = ficha ? ESTADO_PLANTILLA[ficha.st] : ['', p.pl ? AlertTriangle : Plus];
     const clases = ['tj', elegido === 'msg' && 'on', !p.on && 'no', pl && 'tp', enClase && 'cl'].filter(Boolean).join(' ');
     const abrir = () => hacer.abrir(p.id);
+    const dato = leido && <span className="tj-l" data-tip={leidoTip}>{leido}</span>;
     return (
         <article className={clases} data-n={p.id} style={{ left: m.x, top: m.y, height: m.alto }}>
             <button type="button" className="tj-h" onClick={abrir}>
@@ -38,15 +41,16 @@ export const Mensaje = memo(function Mensaje({ m, cuando, enClase, elegido, avis
             {p.ya ? <span className="hd k-ya">{cuando}</span> : <button type="button" className="hd" aria-label={`Cambiar la hora: ${cuando}`} onClick={(e) => hacer.hora(p.id, e)}>{cuando}<Ico de={Pencil} s /></button>}
             {pl && <button type="button" className={`tj-p${p.pl ? '' : ' falta'}`} disabled={p.ya} data-tip={estado || undefined} onClick={() => hacer.cambiar(p.id)}><Ico de={IcoEstado} s /><b className="el">{p.pl || 'Elegir plantilla'}</b><Ico de={ChevronDown} s /></button>}
             {p.img && <img src={`/api/whatsapp/archivos/${p.img}`} alt="" draggable={false} />}
-            {m.globo > 0 && <button type="button" className="tj-t" style={{ height: m.globo }} onClick={abrir}><span style={{ WebkitLineClamp: m.renglones }}>{m.texto || 'Escribí el mensaje…'}</span></button>}
+            {edicion ? <EditarAqui p={p} alto={m.globo} {...edicion} />
+                : m.globo > 0 && <button type="button" className="tj-t" style={{ height: m.globo }} onClick={() => hacer.escribir(p.id)}><span style={{ WebkitLineClamp: m.renglones }}>{m.texto || 'Escribí el mensaje…'}</span></button>}
             {p.bt.map((b) => (
                 <div key={b.id} className={`tj-b${elegido === b.id ? ' on' : ''}${b.t ? '' : ' falta'}`}>
                     <button type="button" onClick={() => hacer.boton(p.id, b.id)}><Ico de={b.tipo === 'link' ? ExternalLink : Reply} s /><span className="el">{b.t || 'Botón sin texto'}</span></button>
                     {b.tipo === 'resp' && <Salida de={`${p.id}|${b.id}`} ya={!!contesta(b) || toma.has(b.id)} dice="Qué pasa cuando lo tocan" onClick={(e) => (contesta(b) ? hacer.respuesta(p.id, b.id) : hacer.sumar({ p: p.id, b: b.id }, e))} />}
                 </div>
             ))}
-            {m.pide && <div className="tj-s">No responde<Salida de={`${p.id}|${NO}`} ya={toma.has(NO)} dice="Agregar si no responde" onClick={(e) => hacer.sumar({ p: p.id, b: NO }, e)} /></div>}
-            <div className={`tj-s${m.pide ? ' ab' : ''}`}>Siguiente paso<Salida de={`${p.id}|${SIG}`} ya={toma.has(SIG)} dice="Agregar siguiente paso" onClick={(e) => hacer.sumar({ p: p.id, b: SIG }, e)} /></div>
+            {m.pide && <div className="tj-s">{dato}No responde<Salida de={`${p.id}|${NO}`} ya={toma.has(NO)} dice="Agregar si no responde" onClick={(e) => hacer.sumar({ p: p.id, b: NO }, e)} /></div>}
+            <div className={`tj-s${m.pide ? ' ab' : ''}`}>{!m.pide && dato}Siguiente paso<Salida de={`${p.id}|${SIG}`} ya={toma.has(SIG)} dice="Agregar siguiente paso" onClick={(e) => hacer.sumar({ p: p.id, b: SIG }, e)} /></div>
         </article>
     );
 });

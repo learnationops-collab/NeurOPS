@@ -12,6 +12,7 @@ import Escribir from '../Escribir';
 import { Plegable } from '../partes';
 import { ESTADO_PLANTILLA, aQuienDe, contesta, diaHora, esPlantilla, miles, momento, tieneRespuestas } from '../revisar';
 import { subirArchivo } from '../useFichas';
+import AntesLeFue from './AntesLeFue';
 import ComoLeFue from './ComoLeFue';
 import Cuando from './Cuando';
 
@@ -36,7 +37,8 @@ function Datos({ p, ed }) {
     });
 }
 
-function Texto({ p, ed }) {
+/** La imagen y, si no se escribe en la tarjeta (`aca`), el texto. */
+function Texto({ p, ed, aca }) {
     const [subiendo, setSubiendo] = useState(false);
     const subir = (e) => {
         const archivo = e.target.files?.[0];
@@ -45,15 +47,15 @@ function Texto({ p, ed }) {
         setSubiendo(true);
         subirArchivo(archivo).then((r) => ed.enPaso(p.id, (q) => { q.img = r.id; })).catch((x) => toast(mensajeDe(x, 'No se pudo subir la imagen'), 'error')).finally(() => setSubiendo(false));
     };
+    const sumar = !p.img && <label className="b sm2 sub"><Ico de={Image} s />{subiendo ? 'Subiendo…' : 'Imagen'}<input type="file" accept="image/png,image/jpeg" disabled={subiendo} aria-label="Agregar imagen" onChange={subir} /></label>;
     return (
         <>
             {p.img && (
                 <div className="k-img"><img src={`/api/whatsapp/archivos/${p.img}`} alt="La imagen del mensaje" />
                     <Boton Icono={Trash2} etiqueta="Quitar imagen" onClick={() => ed.enPaso(p.id, (q) => { q.img = ''; })} /></div>
             )}
-            <Escribir etiqueta="Texto del mensaje" pide="Escribí el mensaje…" valor={p.tx} onCambio={(tx) => ed.enPaso(p.id, (q) => { q.tx = tx; }, 'tx')}>
-                {!p.img && <label className="b sm2 sub"><Ico de={Image} s />{subiendo ? 'Subiendo…' : 'Imagen'}<input type="file" accept="image/png,image/jpeg" disabled={subiendo} aria-label="Agregar imagen" onChange={subir} /></label>}
-            </Escribir>
+            {aca ? <Escribir etiqueta="Texto del mensaje" pide="Escribí el mensaje…" valor={p.tx} onCambio={(tx) => ed.enPaso(p.id, (q) => { q.tx = tx; }, 'tx')}>{sumar}</Escribir>
+                : sumar && <div>{sumar}</div>}
         </>
     );
 }
@@ -115,8 +117,9 @@ function Quien({ p, ed }) {
     );
 }
 
-/** `hacer`: {cerrar, boton(id), plantilla(), programar(), abrir(id)}. */
-export default function PanelMensaje({ p, ed, hacer }) {
+/** `antes`: cómo le fue la última vez. `aca`: el texto se escribe en el panel (teléfono) y no en la tarjeta.
+ *  `hacer`: {cerrar, boton(id), plantilla(), programar(), abrir(id)}. */
+export default function PanelMensaje({ p, ed, antes, aca, hacer }) {
     const { clase, fichas } = useBc();
     const pl = esPlantilla(p);
     const ficha = pl ? fichas.ficha(p.pl) : null;
@@ -140,8 +143,9 @@ export default function PanelMensaje({ p, ed, hacer }) {
                     <button type="button" className="elp" onClick={hacer.plantilla}><Ico de={IcoEstado} s className={color} /><span><b className="el">{p.pl || 'Elegir plantilla'}</b><small>{estado}</small></span><em>{p.pl ? 'Cambiar' : 'Elegir'}</em></button>
                     <Datos p={p} ed={ed} />
                 </>
-            ) : <Texto p={p} ed={ed} />}
+            ) : <Texto p={p} ed={ed} aca={aca} />}
             <Botones p={p} ed={ed} abrirBoton={hacer.boton} />
+            <AntesLeFue p={p} z={antes} />
             <Plegable Icono={Clock} titulo="Cuándo" resumen={p.modo === 'ahora' ? 'Al programar' : diaHora(momento(p, clase))}>
                 <Cuando p={p} clase={clase} cambiar={(f) => ed.enPaso(p.id, f, 'cuando')} />
             </Plegable>

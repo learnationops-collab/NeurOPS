@@ -1,6 +1,7 @@
 """Cómo le fue a cada envío de una clase (ADR-W688): los pasos de todos sus flujos, también de los que se quitaron, y las
 tandas de la invitación. Solo lee."""
 from app import db
+from app.models import WorkshopEvent
 from app.models.whatsapp import WaEnvio, WaRespuestaBoton
 from app.models.whatsapp_campana import WaCampanaTanda
 from app.models.whatsapp_taller import WaPasoTaller, WaPlanTaller
@@ -8,6 +9,7 @@ from app.whatsapp import audiencia, flujo_doc, taller
 
 LLEGO = (WaEnvio.ENTREGADO, WaEnvio.LEIDO, WaEnvio.RESPONDIO)
 LEYO = (WaEnvio.LEIDO, WaEnvio.RESPONDIO)
+POCOS = 20   # con menos personas que esto un porcentaje no dice nada
 CAMPOS = ('enviados', 'llegaron', 'leyeron', 'respondieron', 'tocaron', 'bajas', 'fallaron', 'en_cola')
 
 
@@ -30,6 +32,29 @@ def resultados(lotes, botones):
         fila['respondieron'] += n if estado == WaEnvio.RESPONDIO else 0
         fila['tocaron'] += n if dijo and dijo in botones.get(lote, ()) else 0
         fila['bajas'] += n if dijo and audiencia.es_baja(dijo) else 0
+    return salida
+
+
+def clave(p):
+    """Cómo se reconoce el mismo mensaje en otra clase: al copiarse conserva el nombre."""
+    return f"{'m' if p.tipo == 'mensaje' else 'p'}|{(p.nombre or p.plantilla or 'Mensaje').strip().lower()}"
+
+
+def ultimas(evento):
+    """{clave: {f, dice, llegaron, leyeron, respondieron}}: cómo le fue a cada mensaje la última vez que salió en una clase
+    anterior. Si esa vez fueron pocos, vale la última con gente suficiente."""
+    filas = (db.session.query(WaPasoTaller, WorkshopEvent.date)
+             .join(WaPlanTaller, WaPlanTaller.id == WaPasoTaller.plan_id)
+             .join(WorkshopEvent, WorkshopEvent.id == WaPlanTaller.event_id)
+             .filter(WorkshopEvent.date < evento.date, WaPasoTaller.lote.isnot(None), WaPasoTaller.estado == WaPasoTaller.LANZADO)
+             .order_by(WorkshopEvent.date.desc(), WaPasoTaller.id.desc()).limit(300).all())
+    cuentas, salida = resultados([p.lote for p, _ in filas], {}), {}
+    for p, fecha in filas:
+        z, k = cuentas[p.lote], clave(p)
+        if not z['llegaron'] or (k in salida and (salida[k]['llegaron'] >= POCOS or z['llegaron'] < POCOS)):
+            continue
+        dice = (p.mensaje or {}).get('texto') if p.tipo == 'mensaje' else p.plantilla
+        salida[k] = {'f': fecha.isoformat(), 'dice': dice or '', **{c: z[c] for c in ('llegaron', 'leyeron', 'respondieron')}}
     return salida
 
 

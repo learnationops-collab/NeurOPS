@@ -39,9 +39,10 @@ export function useVista(id, alMover) {
                 poner({ x: 28, y: Math.max(24, (h - 50 - (y1 - y0) * z) / 2) - y0 * z, z }, true);
             },
             /** Corre lo justo para que se vea la tarjeta entera, sin que la tape el panel. */
-            enfocar: ([x, y, ancho, alto], conPanel) => {
+            enfocar: ([x, y, ancho, alto], conPanel, minimo = 0) => {
                 const { w, h } = tam();
                 const v = { ...vista.current };
+                if (v.z < minimo) { v.x += x * (v.z - minimo); v.y += y * (v.z - minimo); v.z = minimo; }   // para escribir, a tamaño real
                 const der = conPanel && !chico(w) ? PANEL : 20;
                 const abajo = conPanel && chico(w) ? h * 0.36 : h - 16;
                 const [an, al] = [ancho * v.z, alto * v.z];
@@ -67,8 +68,17 @@ export function useVista(id, alMover) {
             else { const a = vista.current; hacer.poner({ ...a, x: a.x - (e.shiftKey ? e.deltaY : e.deltaX), y: a.y - (e.shiftKey ? 0 : e.deltaY) }); }
             mover.current?.();
         };
+        // Al escribir abajo de todo el navegador desplaza la caja para mostrar el cursor: se pasa a la vista.
+        const corrido = () => {
+            const { scrollLeft: dx, scrollTop: dy } = nodo;
+            if (!dx && !dy) return;
+            nodo.scrollTo(0, 0);
+            const a = vista.current;
+            hacer.poner({ ...a, x: a.x - dx, y: a.y - dy });
+        };
         nodo.addEventListener('wheel', rueda, { passive: false });
-        return () => nodo.removeEventListener('wheel', rueda);
+        nodo.addEventListener('scroll', corrido);
+        return () => { nodo.removeEventListener('wheel', rueda); nodo.removeEventListener('scroll', corrido); };
     }, [hacer, id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
     return useMemo(() => ({ mapa, lienzo, numero, vista, ...hacer }), [hacer]);   // eslint-disable-line react-hooks/exhaustive-deps

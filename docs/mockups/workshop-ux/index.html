@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workshop: editor de mensajes y En vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--mg:#FF3FA4;--mg2:#FF6AD5;--ok:#5fe0b4;--wat:#F0C878;--t2:rgba(255,255,255,.72);--bd:rgba(255,255,255,.14);--el:rgba(255,255,255,.06);--el2:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#fff;font:500 14px/1.45 Montserrat,'Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums;background:#05082D linear-gradient(135deg,#020617,#0A0E3D 50%,#05082D) fixed}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none;font-weight:600}p,li{font-weight:500}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left;touch-action:manipulation}
+:focus-visible{outline:3px solid #7d97ff;outline-offset:2px}a{color:#fff}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.f{display:flex;align-items:center;gap:8px}.fw{flex-wrap:wrap}.sp{flex:1}.col{display:grid;gap:12px;align-content:start}.t2{color:var(--t2)}.sm{font-size:12.5px}.ok{color:var(--ok)}.wa{color:var(--wat)}
+.big{font-size:32px;font-weight:600;line-height:1.05;letter-spacing:-.02em}
+/* barra del mockup */
+.bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:#020617;border-bottom:1px solid var(--bd)}
+.sg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(2,6,23,.45)}
+.sg button{min-height:38px;padding:0 13px;border-radius:7px;color:var(--t2);font-weight:600}.sg button:hover{color:#fff;background:var(--el)}
+.sg button[aria-pressed=true]{background:rgba(255,255,255,.2);color:#fff}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.38);border-radius:10px;font-weight:600;transition:background .18s}
+.b:hover{background:var(--el2)}.b.p{border-color:transparent;background:linear-gradient(135deg,var(--mg),var(--mg2));color:#020617}.b.g{border-color:transparent;color:var(--t2)}
+.b:disabled{opacity:.55;cursor:default}.b[aria-pressed=true]{background:rgba(255,63,164,.22);border-color:var(--mg)}
+#app{container-type:inline-size;margin:0 auto;padding:20px}
+#app.tel{width:390px;padding:12px;border-inline:1px solid var(--bd)}
+.cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}.cab h2{font-size:18px}
+/* mensaje */
+.gl{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:4px 12px 12px 12px;background:#005c4b;color:#e9edef;padding:11px 13px;font-size:14px;line-height:1.48}
+.gl .v{background:rgba(255,255,255,.16);border-radius:4px;padding:0 3px}
+textarea.gl{display:block;width:100%;border:0;resize:vertical;field-sizing:content;min-height:110px;box-shadow:0 0 0 2px var(--mg)}
+textarea::placeholder{color:rgba(233,237,239,.8)}
+.gl.pro{background:#1b2a6b;box-shadow:0 0 0 2px #8E9BFF}
+.wbt{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;padding:4px 12px;border-radius:9px;background:#1f2c33;color:#6fe3c4;font-weight:600}
+.wbt:hover{background:#2a3a43}.wbt[aria-expanded=true]{box-shadow:0 0 0 2px var(--mg)}
+.re{border-left:3px solid #6fe3c4;padding:4px 0 4px 11px}
+.ed{display:grid;gap:9px}.her{display:flex;flex-wrap:wrap;gap:6px}.her .b{padding:0 12px}
+.cajita{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-radius:12px;background:rgba(2,6,23,.55)}
+.em{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;font-size:22px}.em:hover{background:var(--el2)}
+.fue{display:grid;gap:8px}.fue .br{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.fue .br i{display:block;height:100%;border-radius:4px;background:var(--mg2)}
+.av{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:rgba(217,164,65,.14);color:var(--wat);font-weight:600}
+/* A */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.li{display:flex;align-items:flex-start;gap:34px;overflow:auto;padding:14px 14px 26px;border:1px solid var(--bd);border-radius:14px;background:rgba(2,6,23,.45) radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.3px) 0 0/24px 24px}
+.tj{position:relative;flex:0 0 300px;display:grid;gap:9px;padding:13px;border-radius:14px;background:#10164f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.tj.on{flex-basis:380px;box-shadow:inset 0 0 0 2px var(--mg)}
+.tj+.tj::before{content:"";position:absolute;left:-34px;top:36px;width:34px;height:2px;background:#8E9BFF}
+.tj>.gl{display:block;width:100%}.cor .tj:not(.on) .gl{max-height:92px;overflow:hidden}
+.lat{padding-top:4px}
+/* B */
+.conv{display:grid;grid-template-columns:210px minmax(0,1fr) 290px;gap:22px}
+.ind button{display:grid;width:100%;min-height:52px;padding:7px 11px;border-radius:9px;align-content:center}.ind button:hover{background:var(--el)}.ind button[aria-pressed=true]{background:rgba(255,63,164,.18)}
+.chat{display:grid;gap:10px;justify-items:start;align-content:start;padding:20px;border-radius:14px;background:#0b141a}
+.chat .bl{display:grid;gap:5px;width:min(480px,100%)}.chat .bl>button.gl{width:100%}.chat button.gl:hover,.tj button.gl:hover{background:#006b58}
+.chat .mio{justify-self:end;padding:9px 13px;border-radius:12px 4px 12px 12px;background:#1f2c33}
+.chat .dia{justify-self:center;padding:4px 12px;border-radius:8px;background:#1f2c33;font-size:12.5px}
+/* C */
+.mesa{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr);gap:22px}.mesa h3{font-size:15px}
+.ind .ba{height:5px;border-radius:3px;background:var(--mg2);margin-top:5px}
+/* comparar */
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.cmp article{display:grid;gap:10px;align-content:start}
+.cmp svg{width:100%;height:auto;border-radius:12px;background:#0b1038}.tag{padding:3px 9px;border-radius:99px;background:var(--mg);color:#020617;font-size:12px;font-weight:700}
+.sec{margin-top:34px;padding-top:22px;border-top:1px solid var(--bd);display:grid;gap:10px;max-width:980px}.sec li{margin-left:18px;list-style:disc}
+/* vivo */
+.fra{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.cif{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 26px;margin:22px 0}.cif>div{display:grid;gap:3px;align-content:start;padding-left:14px;border-left:3px solid var(--bd)}.cif>div.pr{border-color:var(--ok)}
+.viv{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px}
+.cv{position:relative;height:290px;margin:12px 34px 30px 0}.cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cv span{position:absolute;font-size:12px;white-space:nowrap}.cv .x{bottom:-24px;transform:translateX(-50%);color:var(--t2)}.cv .y{right:-32px;transform:translateY(-50%);color:var(--t2)}
+.igual{display:grid;place-content:center;text-align:center;gap:4px;min-height:120px;padding:14px;border:1px dashed rgba(255,255,255,.3);border-radius:12px;color:var(--t2)}
+.cam{position:relative}.mn{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:min(350px,88cqw);display:grid;gap:3px;padding:6px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:#0d1245;box-shadow:0 18px 44px rgba(2,6,23,.6)}
+.mr{display:grid;grid-template-columns:62px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:54px;padding:6px 11px;border-radius:8px}.mr:hover{background:var(--el2)}.mr[aria-pressed=true]{background:rgba(255,63,164,.2)}
+.mr .ba{height:8px;border-radius:4px;background:#8E9BFF}
+.lv{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:#C9183F;font-weight:700}
+@container (max-width:1050px){.conv{grid-template-columns:180px minmax(0,1fr)}.conv>.lat{grid-column:2}.mesa{grid-template-columns:180px minmax(0,1fr)}.mesa>.pp{grid-column:2}.mapa,.viv{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:700px){.cmp,.conv,.mesa{grid-template-columns:minmax(0,1fr)}.conv>.lat,.mesa>.pp{grid-column:auto}.cif{grid-template-columns:repeat(2,minmax(0,1fr))}.li{flex-direction:column;align-items:stretch;gap:24px;padding:10px}.tj,.tj.on{flex:none}.tj+.tj::before{left:28px;top:-24px;width:2px;height:24px}
+.ind{display:flex;overflow-x:auto;gap:4px}.ind button{flex:0 0 150px}.chat{padding:12px}.fra{font-size:22px}.cam .mn{left:0;right:auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav class="bar" id="bar"></nav><main id="app"></main>
+<script>
+window.addEventListener('error', function (e) { document.getElementById('app').textContent = 'El mockup falló: ' + e.message; });
+(() => {
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const P = { cara: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>', chispa: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>', dato: '<path d="M8 4c-3 0-1 7-4 8 3 1 1 8 4 8M16 4c3 0 1 7 4 8-3 1-1 8-4 8"/>', link: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', resp: '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 015 5v2"/>', ok: '<path d="M5 12l5 5L20 7"/>', ojo: '<path d="M12 8v5M12 16.5h.01M12 3l10 18H2z"/>', reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', gente: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2 .8 3.500 2.500 3.500 5.500"/>', aba: '<path d="M6 9l6 6 6-6"/>' };
+const ico = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const pct = (a, b) => Math.round(a / b * 100);
+// Los íconos que se insertan en un mensaje de WhatsApp van por código: son contenido, no adorno de la pantalla.
+const EMO = [0x1F447, 0x1F44B, 0x1F64C, 0x1F4AA, 0x1F525, 0x1F4DA, 0x1F9E0, 0x1F3AF, 0x23F0, 0x1F4C5, 0x1FA7A, 0x2705, 0x1F389, 0x1F605, 0x1F49C, 0x1F680].map(c => String.fromCodePoint(c));
+
+// Textos y resultados de ejemplo. `z`: la última vez que salió {f, env, ley, resp}.
+const MS = [
+  { id: 'a', n: 'Recordatorio', cu: 'Sáb 2, 09:00', a: 'A todos', ya: true, tx: 'Hola {nombre}, mañana es la clase en vivo a las {hora}\n\n¿Venís?', z: { f: '26 dic', env: 148, ley: 96, resp: 41 },
+    bt: [{ t: 'Sí, voy', re: 'Buenísimo {nombre}. Te aviso 15 minutos antes con el link' }, { t: 'No puedo', re: 'Gracias por avisar. ¿Te anoto para la próxima?' }] },
+  { id: 'b', n: 'Dolor', cu: 'Sáb 2, 16:00', a: 'Tocaron «Sí, voy»', tx: '¿Sentís que te olvidaste todo lo que estudiaste esta semana, {nombre}?\n\nHoras leyendo y subrayando, y en el simulacro aparece ese tema y no sale nada. Da bronca, y da miedo pensar que vas a tener que empezar todo de nuevo\n\nMañana en la clase te muestro cómo hacer que lo que estudiás se quede\n\nSi te pasó, tocá el botón y te leo', z: { f: '26 dic', env: 84, ley: 42, resp: 9 },
+    p: { corto: ['¿Sentís que te olvidaste lo que estudiaste esta semana, {nombre}?\n\nMañana te muestro cómo hacer que se quede\n\nSi te pasó, tocá el botón y te leo', '{nombre}, ¿leíste horas y en el simulacro no salió nada?\n\nMañana vemos cómo hacer que se quede. Si te pasó, tocá el botón'], cerca: ['{nombre}, te pregunto algo: ¿leíste toda la semana y sentís que no quedó nada?\n\nNo sos vos, es cómo se estudia. Mañana te muestro qué cambiar\n\nContame si te pasó, te leo'], claro: ['¿Estudiaste toda la semana y en el simulacro no te acordaste, {nombre}?\n\nMañana en la clase vas a ver cómo recordar lo que estudiás\n\nTocá el botón si te pasó'] },
+    bt: [{ t: 'Me pasa', re: 'Te entiendo {nombre}. Mañana arrancamos justo por ahí' }] },
+  { id: 'c', n: 'Caso de éxito', cu: 'Dom 3, 13:30', a: 'Tocaron «Sí, voy»', tx: 'Faltan 3 horas y media, {nombre}\n\nTe cuento de Lucía. Rindió dos veces y no pasó. Estudiaba leyendo todo, resumiendo y subrayando, y sentía que no le quedaba nada\n\nCambió los resúmenes por esquemas y empezó a preparar el ambiente antes de sentarse. En el tercer intento entró a la especialidad que quería\n\nHoy te muestro cómo lo hizo', z: { f: '19 dic', env: 6, ley: 4, resp: 1 },
+    p: { corto: ['Faltan 3 horas y media, {nombre}\n\nLucía rindió dos veces y no pasó. Cambió los resúmenes por esquemas y en el tercer intento entró\n\nHoy te muestro cómo lo hizo'], cerca: ['{nombre}, antes de la clase te quiero contar de Lucía\n\nRindió dos veces y no pasó. Pensaba que era ella, y era el método. En la tercera entró\n\nHoy te muestro qué cambió'], claro: ['La clase empieza en 3 horas y media, {nombre}\n\nLucía entró en su tercer intento cuando dejó de resumir y empezó a hacer esquemas\n\nHoy ves cómo se hace'] }, bt: [] },
+  { id: 'd', n: 'Link del Meet', cu: 'Dom 3, 16:45', a: 'Tocaron «Sí, voy»', tx: 'Ya podés entrar, {nombre}. En 15 minutos arrancamos y conviene guardarte el lugar', z: { f: '26 dic', env: 90, ley: 71, resp: 3 },
+    p: { corto: ['{nombre}, ya podés entrar. Arrancamos en 15 minutos'], cerca: ['Ya abrí la sala, {nombre}. Entrá tranqui que en 15 minutos arrancamos'], claro: ['La sala ya está abierta, {nombre}. La clase empieza en 15 minutos: tocá el botón para entrar'] }, bt: [{ t: 'Entrar a la clase', link: true }] },
+  { id: 'e', n: 'Mensaje nuevo', cu: 'Dom 3, 19:00', a: 'A todos', tx: '', z: null, p: { corto: ['Gracias por venir, {nombre}'], cerca: ['Gracias por venir, {nombre}'], claro: ['Gracias por venir, {nombre}'] }, bt: [] },
+];
+const MODOS = [['corto', 'Más corto'], ['cerca', 'Más cercano'], ['claro', 'Más claro']];
+
+const CL = {
+  '26': { f: '26 dic', pico: 64, pas: 118, pi: 46, pf: 24, ag: 32, min: [84, 104], c: [2, 4, 12, 18, 46, 51, 57, 55, 59, 62, 62, 62, 62, 59, 57, 55, 52, 52, 52, 48, 46, 34, 33, 28, 24, 23, 21, 20, 16, 15, 12, 11, 11, 10] },
+  '19': { f: '19 dic', pico: 73, pas: 102, pi: 50, pf: 37, ag: 14, min: [93, 103], c: [0, 17, 25, 30, 49, 52, 60, 65, 73, 71, 66, 64, 62, 59, 55, 56, 55, 55, 52, 52, 52, 51, 51, 42, 36, 29, 25, 22, 16, 14, 13, 11, 11, 11] },
+  '12': { f: '12 dic', pico: 63, pas: 102, pi: null, pf: null, ag: 12, min: null, c: [6, 14, 17, 26, 37, 46, 55, 56, 55, 57, 57, 63, 58, 51, 51, 53, 51, 51, 52, 50, 40, 25, 20, 17, 12, 11, 11, 10, 11, 11, 10, 7, 5, 0] },
+};
+const S = { v: 'cmp', tel: false, sel: 'b', her: '', ia: null, falla: false, full: true, boton: '', viv: 'fin', con: '19', menu: false, antes: {} };
+const M = id => MS.find(m => m.id === id);
+
+const rico = tx => esc(tx).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\{nombre\}/g, '<span class="v">Camila</span>').replace(/\{hora\}/g, '<span class="v">17:00</span>').replace(/\{(\w+)\}/g, '<span class="v">$1</span>');
+const B = (a, txt, o = {}) => `<button type="button" class="b ${o.c || ''}" data-a="${a}"${o.on != null ? ` aria-pressed="${o.on}"` : ''}${o.off ? ' disabled' : ''}>${o.i ? ico(o.i) : ''}${txt}</button>`;
+const seg = (nom, ops, val, ac) => `<div class="sg" role="group" aria-label="${nom}">${ops.map(([k, t]) => `<button type="button" data-a="${ac}:${k}" aria-pressed="${k === val}">${t}</button>`).join('')}</div>`;
+
+function fue(m, corto) {
+  const z = m.z;
+  if (!z) return `<p class="t2 sm">Todavía no se mandó nunca</p>`;
+  if (z.env < 20) return `<p class="t2 sm">El ${z.f} salió a ${z.env} personas: son pocas para sacar conclusiones</p>`;
+  if (corto) return `<p class="sm"><b>${pct(z.ley, z.env)}% lo leyó</b> <span class="t2">y ${pct(z.resp, z.env)}% respondió, el ${z.f}</span></p>`;
+  return `<div class="fue"><h3>Cómo le fue el ${z.f}</h3>${[['Lo leyeron', z.ley], ['Respondieron', z.resp]].map(([t, n]) => `<div><p class="f"><span>${t}</span><span class="sp"></span><b>${pct(n, z.env)}%</b><span class="t2 sm">${n} de ${z.env}</span></p><div class="br"><i style="width:${pct(n, z.env)}%"></i></div></div>`).join('')}</div>`;
+}
+const propuesta = m => { const l = m.p[S.ia.k]; return l[S.ia.n % l.length]; };
+function learnito(m) {
+  if (S.falla) return `<div class="av" role="alert">${ico('ojo')}<span>Learnito no respondió. Tu texto quedó igual.</span>${B('ia:' + S.ia.k, 'Probar de nuevo')}</div>`;
+  return `<p class="f sm">${ico('chispa')}<b>Propuesta de Learnito</b><span class="t2">${propuesta(m).length} letras, antes ${m.tx.length}</span></p><p class="gl pro">${rico(propuesta(m))}</p>
+    <div class="her">${B('usar', 'Usar esta', { c: 'p', i: 'ok' })}${B('otra', 'Probar otra')}${B('dejar', 'Dejar la mía', { c: 'g' })}</div>`;
+}
+const cajas = () => `${S.her === 'emo' ? `<div class="cajita" role="group" aria-label="Íconos">${EMO.map((e, i) => `<button type="button" class="em" data-a="emo:${i}" aria-label="Insertar ícono ${i + 1}">${e}</button>`).join('')}</div>` : ''}
+    ${S.her === 'dato' ? `<div class="cajita" role="group" aria-label="Datos">${['nombre', 'hora', 'fecha', 'meet', 'grupo'].map(d => B('dato:' + d, d)).join('')}</div>` : ''}`;
+function herramientas(m) {
+  const vacio = !m.tx.trim();
+  return `<div class="her">${B('her:emo', 'Íconos', { i: 'cara', on: S.her === 'emo' })}${B('her:dato', 'Datos', { i: 'dato', on: S.her === 'dato' })}${B('her:ia', 'Mejorar', { i: 'chispa', on: S.her === 'ia', off: vacio })}${S.antes[m.id] != null ? B('volver', 'Deshacer', { c: 'g' }) : ''}</div>
+    ${vacio ? '<p class="t2 sm">Para usar «Mejorar», escribí algo primero</p>' : ''}
+    ${cajas()}
+    ${S.her === 'ia' && !S.ia ? `<div class="cajita" role="group" aria-label="Cómo mejorarlo">${MODOS.map(([k, t]) => B('ia:' + k, t)).join('')}</div>` : ''}`;
+}
+const area = m => `<textarea class="gl" id="tx" aria-label="Texto de ${esc(m.n)}" maxlength="1024" placeholder="Escribí el mensaje…">${esc(m.tx)}</textarea>`;
+function editor(m) {
+  if (m.ya) return `<p class="gl">${rico(m.tx)}</p><p class="f ok sm">${ico('ok')}Ya salió: no se puede cambiar</p>`;
+  return `<div class="ed">${area(m)}${S.ia ? learnito(m) : herramientas(m)}</div>`;
+}
+function botones(m, chat) {
+  return m.bt.map((b, i) => {
+    const k = m.id + i, ab = S.boton === k;
+    const que = b.link ? 'Abre el Meet de la clase' : b.re;
+    return `<button type="button" class="wbt" data-a="bot:${k}" aria-expanded="${ab}">${ico(b.link ? 'link' : 'resp')}${esc(b.t)}</button>${ab && !chat ? `<div class="re sm"><p class="t2">${b.link ? 'Al tocarlo' : 'Contesta al toque'}</p><p>${rico(que)}</p></div>` : ''}`;
+  }).join('');
+}
+const datosDe = m => `<div class="col"><p class="f">${ico('reloj')}<span><span class="t2 sm">Cuándo</span><br>${m.cu}</span></p><p class="f">${ico('gente')}<span><span class="t2 sm">A quién</span><br>${m.a}</span></p></div>`;
+
+function verA() {
+  return `<div class="cab"><h2>Recordatorios del 3 de enero</h2><span class="sp"></span>${seg('Textos', [['si', 'Textos completos'], ['no', 'Compacto']], S.full ? 'si' : 'no', 'full')}</div>
+  <div class="mapa"><div class="li${S.full ? '' : ' cor'}" data-sc="li">${MS.map(m => {
+    const on = m.id === S.sel;
+    return `<article class="tj${on ? ' on' : ''}"><p class="f"><b>${m.n}</b><span class="sp"></span><span class="t2 sm">${m.cu}</span></p>
+      ${on ? editor(m) : `<button type="button" class="gl" data-a="sel:${m.id}" aria-label="Editar ${m.n}">${m.tx ? rico(m.tx) : 'Escribí el mensaje…'}</button>`}${botones(m)}${fue(m, true)}</article>`;
+  }).join('')}</div><aside class="lat col"><h3>${M(S.sel).n}</h3>${datosDe(M(S.sel))}${fue(M(S.sel))}</aside></div>`;
+}
+function verB() {
+  let d = '';
+  return `<div class="cab"><h2>Recordatorios del 3 de enero</h2><span class="t2">Como lo ve Camila en su WhatsApp</span></div><div class="conv"><nav class="ind" aria-label="Mensajes">${MS.map(m => `<button type="button" data-a="sel:${m.id}" aria-pressed="${m.id === S.sel}"><b>${m.n}</b><span class="t2 sm">${m.cu}</span></button>`).join('')}</nav>
+  <section class="chat" aria-label="Conversación">${MS.map(m => {
+    const dia = m.cu.split(',')[0], sep = dia !== d ? `<p class="dia">${dia} de enero</p>` : ''; d = dia;
+    const k = m.bt.findIndex((b, i) => S.boton === m.id + i), b = m.bt[k];
+    return `${sep}<div class="bl">${m.id === S.sel ? editor(m) : `<button type="button" class="gl" data-a="sel:${m.id}" aria-label="Editar ${m.n}">${m.tx ? rico(m.tx) : 'Escribí el mensaje…'}</button>`}${botones(m, true)}</div>${b ? `<p class="mio">${esc(b.t)}</p><div class="bl"><p class="gl">${b.link ? 'Se abre el Meet de la clase' : rico(b.re)}</p></div>` : ''}`;
+  }).join('')}</section><aside class="lat col"><h3>${M(S.sel).n}</h3>${datosDe(M(S.sel))}${fue(M(S.sel))}</aside></div>`;
+}
+function verC() {
+  const m = M(S.sel), puede = !m.ya && m.tx.trim();
+  const k = S.ia ? S.ia.k : 'corto', l = puede ? m.p[k][(S.ia ? S.ia.n : 0) % m.p[k].length] : '';
+  return `<div class="cab"><h2>Mejorar los mensajes</h2><span class="t2">El menos leído de los que se pueden cambiar es «Dolor»</span></div><div class="mesa"><nav class="ind" aria-label="Mensajes">${MS.map(x => { const q = x.z && x.z.env >= 20; return `<button type="button" data-a="sel:${x.id}" aria-pressed="${x.id === S.sel}"><b>${x.n}</b><span class="t2 sm">${q ? pct(x.z.ley, x.z.env) + '% lo leyó' : x.z ? 'Pocos envíos' : 'Sin enviar'}</span>${q ? `<div class="ba" style="width:${pct(x.z.ley, x.z.env)}%"></div>` : ''}</button>`; }).join('')}</nav>
+  <section class="col"><h3>El tuyo</h3>${m.ya ? editor(m) : `<div class="ed">${area(m)}<div class="her">${B('her:emo', 'Íconos', { i: 'cara', on: S.her === 'emo' })}${B('her:dato', 'Datos', { i: 'dato', on: S.her === 'dato' })}${S.antes[m.id] != null ? B('volver', 'Deshacer', { c: 'g' }) : ''}</div>${cajas()}</div>`}${botones(m)}${fue(m)}${datosDe(m)}</section>
+  <section class="col pp"><h3>La propuesta de Learnito</h3>${!puede ? `<p class="t2">${m.ya ? 'Este mensaje ya salió' : 'Escribí algo y acá aparece una propuesta'}</p>` : S.falla ? `<div class="av" role="alert">${ico('ojo')}<span>Learnito no respondió. Tu texto quedó igual.</span></div>` : `${seg('Cómo', MODOS, k, 'ia')}<p class="gl pro">${rico(l)}</p><p class="t2 sm">${l.length} letras, el tuyo tiene ${m.tx.length}</p><div class="her">${B('usar', 'Usar esta', { c: 'p', i: 'ok' })}${B('otra', 'Probar otra')}</div>`}</section></div>`;
+}
+
+const trazo = (c, hasta) => c.map((n, i) => [-15 + i * 5, n]).filter(([x]) => x <= hasta).map(([x, n], i) => `${i ? 'L' : 'M'}${((x + 15) / 165 * 1000).toFixed(0)} ${(200 - n / 80 * 200).toFixed(1)}`).join('');
+function verVivo() {
+  const vivo = S.viv === 'vivo', sinP = S.viv === 'sinp', ant = S.viv === 'primera' ? null : CL[S.con];
+  const h = vivo ? { ...CL['26'], ag: 9, pf: null } : sinP ? { ...CL['26'], pi: null, pf: null, min: null } : CL['26'];
+  const conv = pct(h.ag, h.pico), ca = ant && pct(ant.ag, ant.pico);
+  const vs = (t) => ant ? `<p class="t2 sm">${t}</p>` : '';
+  const falta = '<p class="big t2">Sin dato</p><p class="sm">El pitch no se marcó</p>';
+  const ph = (h.min || [])[0], pfin = vivo ? 90 : (h.min || [])[1];
+  const X = m => (m + 15) / 165 * 100;
+  return `<div class="cab">${vivo ? '<span class="lv">En vivo, min 90</span>' : `<h2>Clase del ${h.f}</h2>`}<span class="sp"></span>${ant ? `<div class="cam"><button type="button" class="b" data-a="menu" aria-expanded="${S.menu}">Comparar con <b>${ant.f}</b>${ico('aba')}</button>${S.menu ? `<div class="mn" role="group" aria-label="Elegir clase"><p class="t2 sm" style="padding:6px 11px">Agendaron, sobre el pico de personas</p>${['19', '12'].map(k => { const c = CL[k], q = pct(c.ag, c.pico); return `<button type="button" class="mr" data-a="con:${k}" aria-pressed="${k === S.con}"><b>${c.f}</b><span><span class="t2 sm">${c.ag} de ${c.pico}</span><div class="ba" style="width:${q}%"></div></span><b>${q}%</b></button>`; }).join('')}</div>` : ''}</div>` : ''}</div>
+  <p class="fra">${vivo ? `Van ${h.ag} agendas: ${conv}% del pico` : `Agendó el ${conv}% del pico: ${h.ag} de ${h.pico}`}</p>
+  <p class="t2" style="margin-top:4px">${ant ? `La clase del ${ant.f} ${vivo ? 'terminó en' : 'fue'} ${ca}%, con ${ant.ag} de ${ant.pico}` : 'Es la primera clase registrada: desde la próxima, acá se compara'}</p>
+  <div class="cif"><div><p class="t2">Pico en la sala</p><p class="big">${h.pico}</p>${vs(`${ant && ant.pico} el ${ant && ant.f}`)}</div>
+  <div><p class="t2">Llegaron al pitch</p>${h.pi == null ? falta : `<p class="big">${pct(h.pi, h.pico)}%</p><p class="sm">${h.pi} personas</p>${vs(ant && ant.pi != null ? `${pct(ant.pi, ant.pico)}% el ${ant.f}` : `El ${ant && ant.f} no se marcó`)}`}</div>
+  <div><p class="t2">${vivo ? 'Siguen en el pitch' : 'Se quedaron hasta el final del pitch'}</p>${h.pi == null ? falta : vivo ? `<p class="big">${pct(34, h.pi)}%</p><p class="sm">34 personas ahora</p>` : `<p class="big">${pct(h.pf, h.pi)}%</p><p class="sm">${h.pf} personas</p>`}${h.pi != null ? vs(ant && ant.pf != null ? `${pct(ant.pf, ant.pi)}% al final, el ${ant.f}` : `El ${ant && ant.f} no se marcó`) : ''}</div>
+  <div class="pr"><p class="t2">Agendaron</p><p class="big ok">${conv}%</p><p class="sm">${h.ag} personas</p>${vs(`${ca}% el ${ant && ant.f}`)}</div></div>
+  <div class="viv"><section><p class="f fw"><b>Personas en la sala</b><span class="sp"></span><span style="color:var(--mg2)">${vivo ? 'Hoy' : h.f}</span>${ant ? `<span style="color:#aab4ff">${ant.f}, punteada</span>` : ''}</p>
+  <div class="cv" role="img" aria-label="Personas en la sala minuto a minuto, pico de ${h.pico}"><svg viewBox="0 0 1000 200" preserveAspectRatio="none">${ph != null ? `<rect x="${X(ph) * 10}" y="0" width="${(X(pfin) - X(ph)) * 10}" height="200" fill="rgba(255,255,255,.13)"/>` : ''}<path d="M0 200H1000M0 100H1000M0 0H1000" stroke="rgba(255,255,255,.16)" vector-effect="non-scaling-stroke"/>${ant ? `<path d="${trazo(ant.c, 150)}" fill="none" stroke="#8E9BFF" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>` : ''}<path d="${trazo(h.c, vivo ? 90 : 150)}" fill="none" stroke="#FF3FA4" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+  ${ph != null ? `<span style="left:${X(ph)}%;top:4px;padding-left:5px">Pitch</span>` : ''}${[0, 30, 60, 90, 120].map(x => `<span class="x" style="left:${X(x)}%">min ${x}</span>`).join('')}<span class="y" style="top:0">80</span><span class="y" style="top:50%">40</span><span class="y" style="top:100%">0</span></div>
+  <p class="t2">Pasaron por la sala ${h.pas} personas en total, 21 ya habían venido a otra clase</p></section>
+  <aside class="col"><div class="igual"><b>Marcar pitch</b><span class="sm">Sin cambios</span></div><div class="igual"><b>Quién agendó y turnos libres</b><span class="sm">Sin cambios</span></div><div class="igual"><b>Lista de gente</b><span class="sm">Sin cambios, debajo de la curva</span></div></aside></div>`;
+}
+
+const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/>`;
+const DIB = { a: r(12, 30, 66, 80, '#005c4b') + r(92, 14, 96, 116, '#7a1c5b') + r(100, 24, 80, 66, '#00806a') + r(100, 96, 80, 9, '#8E9BFF') + r(202, 30, 66, 70, '#005c4b'), b: r(12, 14, 46, 116, '#1c2460') + r(72, 14, 130, 34, '#005c4b') + r(72, 54, 130, 50, '#00806a') + r(150, 110, 52, 18, '#33454f') + r(216, 14, 52, 116, '#1c2460'), c: r(12, 14, 46, 116, '#1c2460') + r(72, 30, 92, 74, '#00806a') + r(176, 30, 92, 74, '#34449c') + r(176, 112, 50, 16, '#FF3FA4') };
+const ALT = [
+  ['a', 'A. En el mapa', true, 'El mapa de hoy, con el texto entero. Tocás un mensaje y lo escribís ahí mismo.', 'No hay que aprender nada nuevo y se sigue viendo qué cuelga de qué.', 'Con textos largos el mapa ocupa más: por eso queda «Compacto».', 'Klaviyo muestra los resultados sobre cada tarjeta del recorrido.'],
+  ['b', 'B. La conversación', false, 'El flujo se lee de corrido, como en el teléfono del lead. Tocás un botón y ves qué le contesta.', 'Es la forma más clara de notar si un mensaje repite o corta el tono.', 'Cuando hay varios caminos, muestra uno por vez. El mapa haría falta igual.', 'Idea nuestra, a partir de la vista previa de Mensajes.'],
+  ['c', 'C. Tuyo y propuesta', false, 'Elegís el menos leído y al lado ya está la versión de Learnito.', 'Empuja a mejorar de una clase a la otra.', 'Llama a Learnito en cada mensaje que abrís y sirve para corregir, no para armar un flujo.', 'Intercom deja aceptar, deshacer o probar otra.'],
+];
+function verCmp() {
+  return `<div class="cab"><h2>Editor de mensajes: tres maneras de resolverlo</h2></div><p class="t2" style="max-width:820px;margin-bottom:22px">Lo usa quien arma los mensajes antes de la clase, y termina con un texto listo para salir. Hoy 10 de los 13 mensajes de texto del 3 de enero se ven cortados en el mapa. Las tres muestran el texto entero, los íconos, «Mejorar» y cómo le fue la última vez.</p>
+  <div class="cmp">${ALT.map(([k, t, rec, que, fav, con, ref]) => `<article><svg viewBox="0 0 280 144" aria-hidden="true">${DIB[k]}</svg><p class="f fw"><b style="font-size:17px">${t}</b>${rec ? '<span class="tag">Recomendada</span>' : ''}</p><p>${que}</p><p><b class="ok">A favor.</b> ${fav}</p><p><b class="wa">En contra.</b> ${con}</p><p class="t2 sm">${ref}</p><div>${B('v:' + k, 'Probar ' + k.toUpperCase(), { c: rec ? 'p' : '' })}</div></article>`).join('')}</div>
+  <section class="sec"><h2>En vivo: una sola propuesta</h2><p>Arriba de todo, qué parte del pico agendó, comparada con otra clase a elección. Cada cifra dice al lado cómo fue la vez anterior.</p><ul><li>Se agrega: porcentaje de agendas, de llegada al pitch y de permanencia.</li><li>Cambia de lugar: el total de gente y los que repiten pasan debajo de la curva.</li><li>Cambia de nombre: «vinieron» hoy es 118 en En vivo y 64 en Clases, para el mismo día. Acá son «pasaron por la sala» y «pico».</li></ul><div>${B('v:viv', 'Ver En vivo')}</div></section>
+  <section class="sec"><h2>De dónde sale</h2><ul><li><a href="https://help.klaviyo.com/hc/en-us/articles/115002779351">Klaviyo</a>: al tocar un mensaje muestra sus últimos 30 días, y se pueden ver los números sobre el mapa.</li><li><a href="https://www.intercom.com/help/en/articles/6955446-ai-features-available-in-the-inbox">Intercom</a>: la IA reescribe o cambia el tono, y la persona acepta, deshace o prueba otra vez.</li><li><a href="https://support.google.com/youtube/answer/9314414?hl=en">YouTube Studio</a>: compara cada resultado con lo habitual del canal y explica si está arriba o abajo.</li></ul><p class="t2 sm">Los totales y las curvas de las clases son reales. Los textos, los resultados de cada mensaje, las 9 agendas de «En vivo» y los 21 que repiten son de ejemplo.</p></section>`;
+}
+
+const VIS = { cmp: verCmp, a: verA, b: verB, c: verC, viv: verVivo };
+function pintar(foco) {
+  const app = document.getElementById('app'), bar = document.getElementById('bar');
+  const sc = {}; document.querySelectorAll('[data-sc]').forEach(x => { sc[x.dataset.sc] = [x.scrollLeft, x.scrollTop]; });
+  bar.innerHTML = `${seg('Vista', [['cmp', 'Comparar'], ['a', 'Editor A'], ['b', 'Editor B'], ['c', 'Editor C'], ['viv', 'En vivo']], S.v, 'v')}${seg('Ancho', [['no', 'Computadora'], ['si', 'Teléfono']], S.tel ? 'si' : 'no', 'tel')}${'abc'.includes(S.v) ? seg('Learnito', [['no', 'Learnito responde'], ['si', 'Learnito falla']], S.falla ? 'si' : 'no', 'falla') : S.v === 'viv' ? seg('Estado', [['fin', 'Terminada'], ['vivo', 'En vivo'], ['sinp', 'Pitch sin marcar'], ['primera', 'Primera clase']], S.viv, 'viv') : ''}`;
+  app.className = S.tel ? 'tel' : '';
+  app.innerHTML = VIS[S.v]();
+  document.querySelectorAll('[data-sc]').forEach(x => { if (sc[x.dataset.sc]) [x.scrollLeft, x.scrollTop] = sc[x.dataset.sc]; });
+  if (foco) { const b = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === foco); if (b) b.focus({ preventScroll: true }); }
+}
+let cursor = null;
+function meter(m, que) {
+  const [a, b] = cursor || [m.tx.length, m.tx.length];
+  const pre = m.tx.slice(0, a), pone = (pre && !/\s$/.test(pre) ? ' ' : '') + que;
+  S.antes[m.id] ??= m.tx; m.tx = pre + pone + m.tx.slice(b); cursor = [a + pone.length, a + pone.length];
+}
+const limpio = () => { S.her = ''; S.ia = null; cursor = null; };
+const AC = {
+  v: k => { S.v = k; S.menu = false; limpio(); }, tel: k => { S.tel = k === 'si'; }, falla: k => { S.falla = k === 'si'; }, full: k => { S.full = k === 'si'; },
+  sel: k => { S.sel = k; limpio(); }, her: k => { S.her = S.her === k ? '' : k; }, emo: i => meter(M(S.sel), EMO[+i]), dato: d => meter(M(S.sel), `{${d}}`),
+  ia: k => { S.ia = { k, n: 0 }; }, otra: () => { const o = S.ia || { k: 'corto', n: 0 }, l = M(S.sel).p[o.k]; const i = MODOS.findIndex(x => x[0] === o.k); S.ia = o.n + 1 < l.length ? { k: o.k, n: o.n + 1 } : { k: MODOS[(i + 1) % 3][0], n: 0 }; },
+  usar: () => { const m = M(S.sel); S.ia ??= { k: 'corto', n: 0 }; S.antes[m.id] = m.tx; m.tx = propuesta(m); limpio(); }, dejar: limpio,
+  volver: () => { const m = M(S.sel); m.tx = S.antes[m.id]; delete S.antes[m.id]; limpio(); }, bot: k => { S.boton = S.boton === k ? '' : k; },
+  viv: k => { S.viv = k; S.menu = false; }, menu: () => { S.menu = !S.menu; }, con: k => { S.con = k; S.menu = false; },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) { if (S.menu) { S.menu = false; pintar(); } return; }
+  const [k, v] = b.dataset.a.split(':'); AC[k](v); pintar(b.dataset.a);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.menu) { S.menu = false; pintar('menu'); } });
+const anotar = e => { if (e.target.id === 'tx') cursor = [e.target.selectionStart, e.target.selectionEnd]; };
+['keyup', 'pointerup', 'focusout'].forEach(t => document.addEventListener(t, anotar));
+// Al escribir no se redibuja, para no perder el cursor; solo cuando el texto pasa de vacío a tener algo.
+document.addEventListener('input', e => {
+  if (e.target.id !== 'tx') return;
+  const m = M(S.sel), era = !!m.tx.trim(); m.tx = e.target.value; anotar(e);
+  if (era !== !!m.tx.trim()) { const c = cursor; pintar(); const t = document.getElementById('tx'); t.focus(); t.setSelectionRange(c[0], c[1]); }
+});
+pintar();
+})();
+</script></body></html>

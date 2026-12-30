@@ -2149,3 +2149,8 @@
 - Closer y triage: «Reportes» es «Llamadas» y «Diario» es «Reporte» ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
 - Thalamus: Formularios, Equipo y Horarios. Talent: Postulaciones, Evaluar, Elegidos y Formularios. Portal: Finanzas. Operaciones: Revisar ([catalogos.js](../../frontend/src/pages/agendas_v2/core/catalogos.js), [HiringDashboardPage.jsx](../../frontend/src/pages/admin/hiring/HiringDashboardPage.jsx), [areas.js](../../frontend/src/utils/areas.js), [OperadorEspacioPage.jsx](../../frontend/src/pages/operations/OperadorEspacioPage.jsx)).
 - El dock general va sin números y con los nombres de cada espacio ([useDockNavigation.js](../../frontend/src/hooks/useDockNavigation.js)). Los links y el dock guardado de cada uno no cambian.
+
+### 30/12/2026 · Workshop: los mensajes se escriben en el mapa y En vivo compara con otra clase (ADR-W707)
+- El mapa muestra cada mensaje entero y se escribe en la tarjeta, con íconos, datos y «Mejorar» con Learnito ([EditarAqui.jsx](../../frontend/src/pages/workshop/broadcasts/lienzo/EditarAqui.jsx), [Herramientas.jsx](../../frontend/src/pages/workshop/broadcasts/Herramientas.jsx), [mejorar.py](../../app/whatsapp/mejorar.py)).
+- Cada mensaje dice cuántos lo leyeron la última vez que salió ([flujo_historial.py](../../app/whatsapp/flujo_historial.py)).
+- En vivo abre con qué parte del pico agendó y se compara con una de las últimas 6 clases ([Resultado.jsx](../../frontend/src/pages/workshop/vivo/Resultado.jsx), [workshop_sala_service.py](../../app/services/workshop_sala_service.py)).

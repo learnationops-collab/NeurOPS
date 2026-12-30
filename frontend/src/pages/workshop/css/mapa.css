@@ -124,3 +124,24 @@
 .wk.wk .pan .ti{padding:4px 6px!important;font-size:15px!important}
 .wk.wk .tj-h small{min-height:17px}
 .wk.wk .hd{top:32px}
+/* Escribir en la tarjeta, y lo que ayuda a escribir (ADR-W707). */
+.wk.wk .tj-t{overflow-wrap:anywhere}
+.wk.wk .tj textarea.tj-t{min-height:0;padding:10px 12px;border:0;border-radius:4px 12px 12px 12px;background:#005c4b;color:#e9edef;font-size:13px;line-height:18px;word-spacing:0;resize:none;overflow:auto;scrollbar-width:none;box-shadow:0 0 0 2px var(--mg);cursor:text;user-select:text}
+.wk.wk textarea.tj-t::placeholder{color:rgba(233,237,239,.8)}
+.wk.wk .tj-ed{cursor:default}
+.wk.wk .tj-ed>div{margin-bottom:10px}
+.wk .tj-l{margin-right:auto;padding-left:4px;color:#a9efd6}
+.wk .k-her{display:grid;gap:8px}
+.wk.wk .k-hb{gap:6px}
+.wk.wk .tj .k-her .b{min-height:36px;padding:0 8px!important;gap:5px}
+.wk.wk .k-her .b[aria-expanded=true]{background:rgba(255,63,164,.24);border-color:var(--mg)!important}
+.wk.wk .k-her .k-lis{border-style:solid!important}
+.wk .k-ico{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px;border-radius:10px;background:rgba(2,6,23,.5)}
+.wk.wk .k-ico button{display:grid;place-items:center;height:40px;border-radius:8px;font-size:20px;line-height:1}
+.wk.wk .k-ico button:hover{background:var(--el2)}
+.wk.wk .k-pro{padding:10px 12px;border-radius:4px 12px 12px 12px;background:#1b2a6b;box-shadow:inset 0 0 0 1.5px #8E9BFF;color:#fff;font-size:13px;line-height:18px;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.wk.wk .k-pro--va{color:var(--t2)}
+.wk .k-err{display:grid;gap:8px;font-size:12.5px}
+.wk .k-ant{display:grid;gap:9px}
+.wk .k-via{height:8px;margin-top:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.wk .k-via .br{height:8px}

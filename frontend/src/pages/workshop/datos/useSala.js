@@ -1,6 +1,6 @@
 // Los datos de «En vivo» (ADR-W652): quién está en la clase y, aparte porque tarda más, los horarios libres de los
 // closers. Con la sala abierta se piden cada 20 s, que es cada cuánto el servidor vuelve a mirar el Meet.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../../../services/api';
 import { ZONA_TALLER, mensajeDe } from './useWorkshopDari';
 
@@ -17,17 +17,22 @@ function useCada(pedir, cada) {
     }, [pedir, cada]);
 }
 
-/** `cerca`: la clase está por empezar o empezó, aunque la sala todavía no se haya abierto. */
-export function useSala(tallerId, cerca) {
+/** `cerca`: la clase está por empezar o empezó, aunque la sala todavía no se haya abierto. `con`: con qué clase se compara. */
+export function useSala(tallerId, cerca, con) {
     const [datos, setDatos] = useState(null);
     const [error, setError] = useState('');
-    const pedir = useCallback(() => api.get(`/workshop/dari/${tallerId}/sala`)
-        .then((r) => { setDatos(r.data); setError(''); })
-        .catch((e) => setError(mensajeDe(e, 'No se pudo leer la sala'))), [tallerId]);
+    const params = useMemo(() => (con ? { con } : {}), [con]);
+    const turno = useRef(0);   // la última que se pidió: una respuesta vieja no pisa la clase recién elegida
+    const pedir = useCallback(() => {
+        const mio = (turno.current += 1);
+        return api.get(`/workshop/dari/${tallerId}/sala`, { params })
+            .then((r) => { if (mio === turno.current) { setDatos(r.data); setError(''); } })
+            .catch((e) => { if (mio === turno.current) setError(mensajeDe(e, 'No se pudo leer la sala')); });
+    }, [tallerId, params]);
     useCada(pedir, cerca || datos?.minuto != null ? EN_VIVO : QUIETO);
     // Se anota en la clase que se está mirando, que puede ser la anterior.
     const id = datos?.taller?.id;
-    const anotar = (que, cuerpo) => api.post(`/workshop/dari/${id}/${que}`, cuerpo).then((r) => setDatos(r.data));
+    const anotar = (que, cuerpo) => api.post(`/workshop/dari/${id}/${que}`, cuerpo, { params }).then((r) => { turno.current += 1; setDatos(r.data); });
     return {
         datos, error,
         marcarPitch: (momento) => anotar('pitch', { momento }),

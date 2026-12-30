@@ -6,7 +6,7 @@ import { mensajeDe } from '../../datos/useWorkshopDari';
 import { Boton, Campo, Grupo, Ico, plural } from '../../piezas';
 import { useWk } from '../../contexto';
 import { useBc } from '../contexto';
-import { meterEn } from '../Escribir';
+import { meterEn } from '../Herramientas';
 import { ENCABEZADOS, datosDe } from '../revisar';
 import { subirArchivo } from '../useFichas';
 import { ACEPTA, BOTONES, CATEGORIAS, IDIOMAS, LARGO_BOTON, LARGO_CORTO, LARGO_TEXTO, MAX_BOTONES, entraOtro, nombreLimpio, sumarBoton } from './ficha';

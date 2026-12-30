@@ -3,6 +3,8 @@
   · GET    /flujos?taller=<id>             → {flujos, clase, meta, hoy, variables, asignables}: con su mapa y su gente.
   · POST   /flujos                         → {taller, n?, copia?: <id> | 'estandar'}: uno nuevo, vacío o copiado.
   · GET    /flujos/historial?taller=<id>   → {envios, link_clase}: cómo le fue a cada envío.
+  · GET    /flujos/ultimas?taller=<id>     → {ultimas}: cómo le fue a cada mensaje en una clase anterior.
+  · POST   /flujos/mejorar                 → {texto, modo, previas}: otra versión escrita por Learnito. No guarda.
   · PUT    /flujos/<id>                    → el documento del editor (`flujo_doc`), entero o por partes. Con `v`, la versión
                                              que se editó: si ya es otra, 409 y la que está.
   · DELETE /flujos/<id>                    → lo quita (se puede deshacer). · POST /flujos/<id>/volver lo trae de vuelta.
@@ -24,7 +26,8 @@ from app.automatizaciones.transporte import ErrorDeEnvio
 from app.decorators import broadcast_taller_required
 from app.models import WorkshopEvent
 from app.models.whatsapp_taller import WaPlanTaller
-from app.whatsapp import envios, flujo_doc, flujo_fuentes, flujo_historial, planes, plantillas_ficha, taller
+from app.services.claude_service import ClaudeServiceError
+from app.whatsapp import envios, flujo_doc, flujo_fuentes, flujo_historial, mejorar, planes, plantillas_ficha, taller
 from app.whatsapp.api import _filas, bp
 
 MALOS = (taller.PasoInvalido, flujo_fuentes.FuenteInvalida)
@@ -99,6 +102,27 @@ def flujos_historial():
     except ErrorDeEnvio:
         fichas = {}
     return jsonify({'envios': flujo_historial.de(evento, fichas), 'link_clase': link_de_la_clase(evento), 'hoy': _hoy()})
+
+
+@bp.route('/flujos/ultimas', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def flujos_ultimas():
+    evento = WorkshopEvent.query.get_or_404(request.args.get('taller', type=int))
+    return jsonify({'ultimas': flujo_historial.ultimas(evento)})
+
+
+@bp.route('/flujos/mejorar', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def flujo_mejorar():
+    datos = _datos()
+    try:
+        return jsonify({'texto': mejorar.mejorar(datos.get('texto'), datos.get('modo'), datos.get('previas'), current_user.id)})
+    except mejorar.TextoInvalido as error:
+        return _mal(error)
+    except ClaudeServiceError as error:
+        return jsonify({'message': str(error)}), error.status_code
 
 
 @bp.route('/flujos/<int:plan_id>', methods=['PUT'])

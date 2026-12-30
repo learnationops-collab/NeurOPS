@@ -17,7 +17,7 @@ const dia = (f) => diaCorto(f).replace(/[,.]/g, '');
 const embudoDe = (t) => [
     ['Clics en unirme', t.leads, RESTO, (g) => `${usd(div(g, t.leads))} cada uno`],
     ['Entraron al grupo', t.whatsapp_leads, RESTO, (g) => `${usd(div(g, t.whatsapp_leads))} cada uno`],
-    ['Vinieron', t.show_up, VIVO, () => pct(t.show_up, t.whatsapp_leads, 'del grupo')],
+    ['Pico en la sala', t.show_up, VIVO, () => pct(t.show_up, t.whatsapp_leads, 'del grupo')],
     ['Inicio del pitch', t.pitch_leads, VIVO, () => pct(t.pitch_leads, t.show_up, 'del vivo')],
     ['Fin del pitch', t.pitch_final_leads, VIVO, () => pct(t.pitch_final_leads, t.pitch_leads, 'del pitch')],
     ['Aplicaron', t.aplicaciones_form, RESTO, (g) => `${usd(div(g, t.aplicaciones_form))} cada uno`],

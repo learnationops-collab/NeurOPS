@@ -94,3 +94,27 @@
 @media (prefers-reduced-motion:reduce){
   .wk .on1,.wk .on2,.wk .pic,.wk .env i,.wk .vv,.wk .marco,.wk .oc,.wk .dn .v{animation:none!important}
 }
+/* El resultado de la clase contra otra (ADR-W707). */
+.wk .viv-c .viv-f{flex:1 1 300px}
+.wk .viv-f h2{font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.wk .viv-n{flex:1 0 100%;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 20px}
+.wk .viv-n .big{font-size:28px}
+.wk .viv-n .ok .big{color:#5fe0b4}
+.wk .mn--d{left:auto;right:0}
+.wk .k-cmt{padding:8px 12px 4px}
+.wk.wk .k-cmp{display:grid;grid-template-columns:16px 58px minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:52px;padding:0 12px;border-radius:8px}
+.wk.wk .k-cmp:hover{background:var(--el2)}
+.wk.wk .k-cmp[aria-pressed=true]{background:rgba(255,63,164,.2)}
+.wk .k-cmp>b:last-child{text-align:right}
+.wk .k-cmp small{display:block;font-size:12px}
+.wk .k-cmp i{display:block;height:6px;margin-top:3px;border-radius:3px;background:#8E9BFF}
+@media (min-width:961px) and (max-width:1380px){
+  .wk .viv-n{gap:8px 12px}
+  .wk .main:has(.lad) .viv-n .big{font-size:23px}
+  .wk .viv-n .i{display:none}
+}
+@media (max-width:960px){
+  .wk .main .viv-n{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk .viv-c .viv-f{flex-basis:100%}
+  .wk .mn--d{left:0;right:auto}
+}

@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 NOMBRES_CACHE = timedelta(minutes=10)
 # Desde cuándo una agenda del link de Workshop sin taller asignado todavía cuenta como de esta clase.
 AGENDAS_HASTA = timedelta(days=3)
+COMPARABLES = 6
 MOMENTOS = {'inicio': ('pitch_inicio', 'pitch_leads'), 'fin': ('pitch_fin', 'pitch_final_leads')}
 
 
@@ -110,15 +111,23 @@ def _anteriores(evento, claves):
     return veces, persona, no_es
 
 
+def _de_la_clase(evento):
+    """Qué agendas son de esta clase: las del taller y las del link de Workshop sin taller asignado."""
+    return and_(Appointment.created_at >= evento.inicio_at - meet.ANTES,
+                or_(Appointment.workshop_event_id == evento.id,
+                    and_(Appointment.workshop_event_id.is_(None), Appointment.origin == 'workshop',
+                         Appointment.created_at <= evento.inicio_at + AGENDAS_HASTA)))
+
+
+def _cuantas_agendas(evento):
+    """Las mismas de `_agendas`, contadas."""
+    filas = db.session.query(Appointment.person_uuid, Appointment.client_id).filter(_de_la_clase(evento)).all()
+    return len({uuid or f'c{cliente}' for uuid, cliente in filas})
+
+
 def _agendas(evento):
-    """Las agendas de esta clase, una por persona: las del taller y las del link de Workshop sin taller asignado."""
-    desde = evento.inicio_at - meet.ANTES
-    filas = (Appointment.query
-             .filter(Appointment.created_at >= desde,
-                     or_(Appointment.workshop_event_id == evento.id,
-                         and_(Appointment.workshop_event_id.is_(None), Appointment.origin == 'workshop',
-                              Appointment.created_at <= evento.inicio_at + AGENDAS_HASTA)))
-             .order_by(Appointment.created_at).all())
+    """Las agendas de esta clase, una por persona."""
+    filas = Appointment.query.filter(_de_la_clase(evento)).order_by(Appointment.created_at).all()
     salida, vistas = [], set()
     for a in filas:
         quien = a.person_uuid or f'c{a.client_id}'
@@ -183,8 +192,16 @@ def _marca(evento, campo):
     return {'minuto': _minutos(evento, meet._fecha(marca.get('hora'))), 'n': marca.get('n')}
 
 
-def sala(evento, ahora=None):
-    """Todo «En vivo» de la clase. Los momentos van en minutos desde el inicio (negativos: antes de empezar)."""
+def _comparables(evento):
+    """Las últimas clases con la curva de Meet guardada, la más nueva primero."""
+    previas = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at < evento.inicio_at)
+               .order_by(WorkshopEvent.inicio_at.desc()).limit(12))
+    return [e for e in previas if _guardada(e) and e.vivo_curva.get('muestras')][:COMPARABLES]
+
+
+def sala(evento, ahora=None, con=None):
+    """Todo «En vivo» de la clase. Los momentos van en minutos desde el inicio (negativos: antes de empezar). `con`: el id de
+    la clase con la que se compara; si no está entre las últimas, la anterior."""
     ahora = ahora or datetime.utcnow()
     evento = _la_que_se_mira(evento, ahora)
     if evento is None:
@@ -213,13 +230,18 @@ def sala(evento, ahora=None):
     salidas = [t[1] for p in gente for t in p['tramos'] if t[1] is not None]
     ahora_min = _minutos(evento, ahora) if abierta or ahora < evento.inicio_at else None
     hasta = ahora_min if ahora_min is not None else max(salidas, default=0)
-    anterior = meet.previa(evento)
+    previas = _comparables(evento)
+    comparables = [{'id': e.id, 'fecha': e.date.isoformat(), 'pico': e.vivo_curva.get('pico'), 'agendas': _cuantas_agendas(e)}
+                   for e in previas]
+    elegida = next((i for i, e in enumerate(previas) if e.id == con), 0)
+    anterior = previas[elegida] if previas else None
     return {
         'taller': {'id': evento.id, 'fecha': evento.date.isoformat(), 'inicio_at': meet._iso(evento.inicio_at)},
         'abierta': abierta, 'exacta': en_meet is None, 'sin_meet': en_meet == {}, 'minuto': ahora_min, 'hasta': hasta,
         'curva': _curva_guardada(evento) if en_meet is None else _curva_de(gente, hasta),
-        'anterior': anterior and {'fecha': anterior.date.isoformat(), 'curva': _curva_guardada(anterior),
-                                  'pico': anterior.vivo_curva.get('pico'), 'pitch': _marca(anterior, 'pitch_inicio')},
+        'pico': (evento.vivo_curva or {}).get('pico'), 'comparables': comparables,
+        'anterior': anterior and {**comparables[elegida], 'curva': _curva_guardada(anterior),
+                                  'pitch': _marca(anterior, 'pitch_inicio'), 'pitch_fin': _marca(anterior, 'pitch_fin')},
         'pitch': {'inicio': _marca(evento, 'pitch_inicio'), 'fin': _marca(evento, 'pitch_fin')},
         'gente': gente, 'agendas': agendas,
     }

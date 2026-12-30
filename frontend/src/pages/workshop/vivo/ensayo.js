@@ -33,7 +33,10 @@ function hastaMinuto(base, m, pitch, turnos) {
     const curva = Array.from({ length: m + 16 }, (_, i) => [i - 15, gente.filter((p) => estaba(p, i - 15)).length]);
     return {
         taller, gente, agendas, curva, pitch, minuto: m, hasta: m, abierta: true, exacta: true, sin_meet: false,
-        anterior: base.curva.length ? { fecha: taller.fecha, curva: base.curva, pico: Math.max(...base.curva.map(([, n]) => n)), pitch: base.pitch?.inicio || null } : null,
+        anterior: base.curva.length ? {
+            fecha: taller.fecha, curva: base.curva, pico: Math.max(base.pico || 0, ...base.curva.map(([, n]) => n)), agendas: base.agendas.length,
+            pitch: base.pitch?.inicio || null, pitch_fin: base.pitch?.fin || null,
+        } : null,
     };
 }
 
