@@ -2165,3 +2165,6 @@
 - El mazo del closer pierde unas 480 líneas que ningún botón abría: los carteles de motivo, de seguimiento y de celebración, con sus guardados. Abrir una ficha ya no pide la lista del equipo ni el plan de cuotas, que no se mostraban ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
 - Salen diez rutas del servidor que ya no llamaba ninguna pantalla ([closer.py](../../app/api/closer.py), [closer_followups.py](../../app/api/closer_followups.py), [comercial.py](../../app/api/comercial.py)).
 - Thalamus › Equipo dice Personas y Disponibilidad; Horarios dice Disponibilidad y Horario ([Team.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Team.jsx)).
+
+### 30/12/2026 · Ficha: «Avisar en Ágora» al declarar una venta (ADR-W709)
+- La casilla ya no dice Discord, y destildarla pide confirmación: sin ella la venta no sale en Wins ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx)). Mismo nombre en la 2ª llamada y en «Reenviar aviso».

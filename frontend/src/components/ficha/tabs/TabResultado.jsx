@@ -16,6 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ComprobanteDeVenta from '../acciones/ComprobanteDeVenta';
+import ModalConfirmacion from '../../ui/ModalConfirmacion';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Check, CheckCircle2, XCircle, CalendarX, CalendarClock, PhoneForwarded, AlertTriangle, X,
@@ -926,6 +927,8 @@ function Revision({
   const venta = esVenta(respuestas);
   // La fila que se está editando acá mismo, sin salir de la revisión. Solo una a la vez.
   const [editando, setEditando] = useState(null);
+  // Destildar «Avisar en Ágora» se confirma: el aviso que falta no lo nota nadie (ADR-W709).
+  const [apagando, setApagando] = useState(false);
   const rev = revisionVenta(respuestas, contexto, resumen(respuestas, contexto));
   // El correo o el Instagram de otra ficha (formulario anterior reusado): lo dice el servidor.
   const deOtraFicha = useChequeoVenta(venta, {
@@ -1057,26 +1060,30 @@ function Revision({
       )}
 
       {/* El único dato que no se pregunta: prendido por defecto para no perder avisos por
-          omisión, como en el wizard. Apagarlo es para una venta de prueba o si ya avisó él. */}
+          omisión, como en el wizard. Apagarlo es para una venta de prueba o si ya avisó él, y se
+          confirma (ADR-W709). El campo conserva su nombre viejo. */}
       {venta && (
         <label className="ln-choice" style={{ display: 'block' }}>
           <input
             type="checkbox"
             className="ln-choice-input"
             checked={respuestas.enviar_webhook !== false}
-            onChange={(e) => onCambiar({ enviar_webhook: e.target.checked })}
+            onChange={(e) => (e.target.checked ? onCambiar({ enviar_webhook: true }) : setApagando(true))}
           />
           <span className="ln-choice-label">
             <span className="ln-check" aria-hidden="true"><Check /></span>
             <span className="ln-choice-text">
-              Avisar en Discord
-              <span className="ln-choice-hint">
-                Manda la tarjeta de la venta a #wins y, si entra un alumno nuevo, a #onboardings. Apagalo
-                solo si ya avisaste vos o si es una venta de prueba.
-              </span>
+              Avisar en Ágora
+              <span className="ln-choice-hint">Publica la venta en Wins.</span>
             </span>
           </span>
         </label>
+      )}
+      {apagando && (
+        <ModalConfirmacion titulo="¿Guardar sin avisar en Ágora?" confirmar="No avisar" cancelar="Volver"
+          onConfirmar={() => onCambiar({ enviar_webhook: false })} onCerrar={() => setApagando(false)}>
+          La venta queda registrada, pero no sale en Wins y el equipo no se entera.
+        </ModalConfirmacion>
       )}
 
       {grabacion}

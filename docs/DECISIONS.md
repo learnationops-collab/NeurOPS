@@ -6307,3 +6307,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** sin cookie, la página pide el enlace con el token del navegador (`GET /api/notas-meet/llamada/<agenda>/<que>`); sin token, pide entrar y volver a tocar. Se abre lo de Gemini y, si no hay, el link de Fathom.
 - **Qué se pierde:** en Fathom, los dos botones abren la misma página, que tiene el video y la transcripción.
 - **Consecuencias:** sin migración. Sirve también para las tarjetas ya mandadas con botones. Una llamada sin Gemini ni Fathom sigue sin grabación y la página lo dice.
+
+## ADR-W709: «Avisar en Ágora» al declarar una venta, y se confirma al destildarlo
+
+- **Fecha:** 30/12/2026 · **Estado:** implementada · **Subsistema:** Ficha › Resultado (`TabResultado.jsx`). Pedido de Mario.
+- **Contexto:** la casilla decía «Avisar en Discord», pero con Discord apagado (ADR-W484) lo que controla es la tarjeta de Wins en Ágora. Una seña quedó registrada y no salió en Wins, sin error ni intento de envío en los registros: lo más probable es que la casilla estuviera destildada.
+- **Decisión:** dice «Avisar en Ágora» y destildarla pide confirmación. También cambian el texto del interruptor de la 2ª llamada y el de «Reenviar aviso». Los campos (`enviar_webhook`, `avisar_discord`) conservan su nombre.
+- **Qué se pierde:** nada; una venta de prueba se registra sin aviso con un clic más.
+- **Consecuencias:** sin migración ni cambios de backend.

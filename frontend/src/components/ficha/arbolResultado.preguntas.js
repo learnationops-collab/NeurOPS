@@ -522,14 +522,14 @@ export const PREGUNTAS = [
         campo: 'horario_estado', label: 'Horario', tipo: 'horario_libre',
         resumir: (v, rr) => (v === 'ocupado' && rr.horario_forzado ? 'Ocupado · se agenda igual' : null),
       },
-      // Interruptores (Mario, 04/12/2026): el evento y el aviso a Discord van prendidos por defecto.
+      // Interruptores (Mario, 04/12/2026): el evento y el aviso a Ágora van prendidos por defecto.
       {
         campo: 'crear_evento', label: 'Evento en Google Calendar', tipo: 'interruptor', porDefecto: true,
         icono: 'calendario', pista: (on) => (on ? 'Con Meet e invitación al lead' : 'No se crea: ya lo creaste a mano'),
         resumir: (v) => (v === false ? 'No: ya lo creé a mano' : null),
       },
       {
-        campo: 'avisar_discord', label: 'Avisar en Discord', tipo: 'interruptor', porDefecto: true,
+        campo: 'avisar_discord', label: 'Avisar en Ágora', tipo: 'interruptor', porDefecto: true,
         icono: 'discord', pista: (on) => (on ? 'Sale en el canal de agendas como 2ª llamada' : 'No se avisa'),
         resumir: (v) => (v === false ? 'No' : null),
       },
