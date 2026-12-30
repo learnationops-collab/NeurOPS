@@ -6273,3 +6273,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** se retiran la limpieza de tablas, el archivado manual (sigue el automático), 2Chat, la importación por CSV, la Auditoría de Leads, el Bloqueo del Reporte y las tablas crudas de leads, pagos, agendas y preguntas, con sus rutas. Quedan programas y métodos de pago en «Programas y cobros». `window.confirm` y `alert` se reemplazan por `confirmDialog` y los avisos de siempre.
 - **Qué se pierde:** cargar una lista grande por CSV desde la pantalla y editar a mano una fila cruda; se hace desde Registros o la ficha. Las rutas de interruptores ya no existen: el próximo que haga falta trae la suya.
 - **Consecuencias:** sin migración y sin borrar datos (`feature_toggles`, `integrations` y `daily_report_questions` quedan). Salen `pandas`, `chart.js`, `react-chartjs-2`, `recharts` y `papaparse`.
+
+## ADR-W705: de noche «Activo» no cuenta, y el link de agenda siempre lleva la marca de su conversación
+- **Fecha:** 30/12/2026 · **Estado:** implementada, el link nocturno sigue en `ensayo` · **Subsistema:** motor del Inbox (`link_nocturno.py`, `marca_agenda.py`). Corrige ADR-W638. Pedido de Santi.
+- **Contexto:** en la primera noche de ensayo decidió bien los 15 mensajes que miró, pero no miró a ningún lead de un setter que dejó «Activo» prendido de 20:05 a 8:05, y se perdió un «Si» al diagnóstico. Aparte, un link copiado de una conversación y pegado en otra conservaba la marca de la primera: 19 envíos en 14 días.
+- **Decisión:** el setter está ausente si no le escribió a nadie en la última media hora, tenga o no «Activo». Al mandar un link de agenda, la marca que traiga se cambia por la de la conversación a la que se le escribe.
+- **Qué se pierde:** un setter que de noche está leyendo sin escribir hace más de media hora cuenta como ausente.
+- **Consecuencias:** sin migración. No se encontraron agendas atadas a los dos chats cuya marca se repetía que no fueran suyas.

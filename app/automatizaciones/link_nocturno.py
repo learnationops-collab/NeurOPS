@@ -1,8 +1,8 @@
 """El link de agenda fuera de horario (Ops y Ventas, 14/12/2026): el setter ya cerró, el lead contesta que sí a la
 propuesta de la llamada y el bot le manda el link, en lugar de esperar a la mañana.
 
-  · Fuera de horario: es de noche (NOCHE, hora de Argentina) y el setter de la conversación no está «Activo» en el
-    Inbox, ni lo estuvo desde que el lead escribió, ni le mandó nada a nadie en la última media hora.
+  · Fuera de horario: es de noche (NOCHE, hora de Argentina) y el setter de la conversación no le mandó nada
+    a nadie en la última media hora. «Activo» no cuenta: se olvidan de apagarlo y tapaba la noche entera (30/12/2026).
   · Solo ese caso: lo último es del lead, contesta a una persona del equipo (no al bot) y nunca recibió el link de
     agenda. Claude lee lo último de la charla y dice si aceptó; ante la duda, no sale nada y lo ve el setter.
   · Sale el link del setter, así la agenda queda a su nombre, y la conversación pasa a Link.
@@ -16,7 +16,7 @@ from datetime import timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from app import db
-from app.automatizaciones import actividad, bandeja, cadencias, embudos, escribir, eventos, fases, primer_link
+from app.automatizaciones import bandeja, cadencias, embudos, escribir, eventos, fases, primer_link
 from app.automatizaciones.modelos import AutSeguimiento, IgContacto, IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
 
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 CADENCIA = 'link-nocturno'
 ZONA = ZoneInfo('America/Argentina/Buenos_Aires')
 NOCHE = (21, 9)  # desde las 21 hasta las 9
-ESPERA = timedelta(minutes=10)  # por si sigue escribiendo, o el setter contesta sin marcarse activo
+ESPERA = timedelta(minutes=10)  # por si sigue escribiendo, o el setter contesta
 ESCRIBIENDO = timedelta(minutes=30)  # si mandó algo a cualquiera en este rato, sigue trabajando
 VIEJO = timedelta(hours=3)      # al prenderlo no se les escribe a los que ya venían esperando
 POR_VUELTA = 3
@@ -97,10 +97,8 @@ def contesta_al_equipo(mensajes):
     return bool(previo and previo.origen == IgMensaje.OTRO)
 
 
-def _setter_ausente(user_id, desde, momento):
-    """Ni «Activo» ni escribiendo: no todos marcan «Activo», así que también cuenta lo que mandó hace poco."""
-    if actividad.periodos([user_id], desde, momento).get(user_id):
-        return False
+def _setter_ausente(user_id, momento):
+    """No le escribió a nadie en el último rato. «Activo» no sirve: queda prendido de noche, y no todos lo marcan."""
     return not db.session.query(IgMensaje.id).filter(
         IgMensaje.autor_id == user_id, IgMensaje.enviado_en > momento - ESCRIBIENDO, IgMensaje.enviado_en <= momento).first()
 
@@ -120,7 +118,7 @@ def _candidatos(momento):
         return []
     miradas, asignados = _ya_miradas(contactos), bandeja.asignaciones([c.id for c in contactos])
     contactos = [c for c in contactos if (c.id, c.ultimo_entrante_en) not in miradas and c.id in asignados
-                 and _setter_ausente(asignados[c.id]['id'], c.ultimo_entrante_en, momento)]
+                 and _setter_ausente(asignados[c.id]['id'], momento)]
     if not contactos:
         return []
     de_fase = cadencias._fases(embudos.conversion(), contactos, momento)
@@ -207,7 +205,7 @@ def mandar(motor, casos):
         try:
             contacto = db.session.get(IgContacto, cid, populate_existing=True)
             if (not contacto or contacto.ultimo_entrante_en != ciclo or (cid, ciclo) in _ya_miradas([contacto])
-                    or not contesta_al_equipo(ultimos(cid)) or not _setter_ausente(setter_id, ciclo, motor.ahora)):
+                    or not contesta_al_equipo(ultimos(cid)) or not _setter_ausente(setter_id, motor.ahora)):
                 continue
             enviados += 1 if _uno(motor, contacto, setter_id, ciclo, acepta, motivo) else 0
             db.session.commit()  # uno por uno: lo que salió no se repite

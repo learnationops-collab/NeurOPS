@@ -7,7 +7,8 @@ pueda adivinar ni cambiar. La página lo devuelve al reservar y `atar` deja la a
 
 Antes la agenda se unía al chat solo por el Instagram del formulario: si el lead escribía otro («mabelg» en vez de
 «mabel_gutama»), la conversación no pasaba sola a Confirmación ni le llegaba «ahí vi que agendaste». Un link copiado
-fuera del Inbox sale sin marca y sigue el cruce por Instagram.
+fuera del Inbox sale sin marca y sigue el cruce por Instagram. Uno copiado de otra conversación cambia su marca por la
+de esta.
 """
 import copy
 import logging
@@ -23,6 +24,7 @@ logger = logging.getLogger(__name__)
 
 PARAMETRO = 'c'
 _LINK = re.compile(r'https?://\S*?/agendas-v2/agenda/\S+')
+_MARCA = re.compile(r'([?&]' + PARAMETRO + r'=)[^&#]*')
 _COLA = '.,;:!?)]}>"\''
 
 
@@ -48,7 +50,8 @@ def _con_marca(url, valor):
     while url and url[-1] in _COLA:
         url, cola = url[:-1], url[-1] + cola
     if PARAMETRO in parse_qs(urlsplit(url).query):
-        return url + cola
+        # Copiado de otra conversación: la marca vieja ataría la agenda a ese otro chat.
+        return _MARCA.sub(lambda m: m.group(1) + valor, url) + cola
     return f"{url}{'&' if '?' in url else '?'}{PARAMETRO}={valor}{cola}"
 
 

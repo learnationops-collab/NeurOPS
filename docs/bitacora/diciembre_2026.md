@@ -2140,3 +2140,7 @@
 
 ### 29/12/2026 · Operaciones: Soporte queda con Bugs y Alias
 - Se retira la pestaña «Bitácora de Cambios», que solo leía junio, con su ruta `/api/admin/bitacora` ([SeccionTecnica.jsx](../../frontend/src/pages/operations/settings/SeccionTecnica.jsx), [admin.py](../../app/api/admin.py)). Los archivos de `docs/bitacora/` siguen igual.
+
+### 30/12/2026 · Link de agenda de noche: «Activo» no cuenta, y la marca del link es la de cada chat (ADR-W705)
+- El link de noche ya no se frena porque el setter dejó «Activo» prendido: mira si escribió en la última media hora ([link_nocturno.py](../../app/automatizaciones/link_nocturno.py)). Sigue en ensayo.
+- Un link de agenda copiado de otra conversación sale con la marca del lead al que se le escribe ([marca_agenda.py](../../app/automatizaciones/marca_agenda.py)).
