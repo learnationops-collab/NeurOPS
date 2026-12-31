@@ -2247,3 +2247,4 @@
 
 ### 31/12/2026 · Anuncios: la tarjeta Close rate dice sobre quiénes se calcula
 - «By call» y «Por presentación» van de título de su columna y debajo la cuenta: «12 ventas de 32 presentes», «12 ventas de 25 presentaciones»; con seña, «17 de 32». En Setting, Workshop y General ([TilesCierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/TilesCierre.jsx)).
+- Show up, igual: Total, Con closers y En triage arriba, cada uno con «32 presentes de 41 llamadas»; Decisores y Presentación quedan debajo, con la aclaración de que salen solo de los presentes con closers.

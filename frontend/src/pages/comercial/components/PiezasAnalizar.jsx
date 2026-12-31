@@ -134,7 +134,7 @@ export const bajarA = (id) => {
  * `cuenta` {a, b}: la tasa va sola y su «N de M» en un tooltip (Kerwin, 28/10/2026). El numerador abre la lista del
  * tile (`ver`) si la tiene; el denominador no tiene lista propia todavía y solo se lee.
  */
-/** `cifras` [{ rot, valor, parte, base }]: dos tasas del mismo peso, cada una con su nombre arriba y su cuenta debajo. */
+/** `cifras` [{ rot, valor, parte, base, color, onClick }]: dos o tres tasas, cada una con su nombre arriba y su cuenta debajo. */
 /**
  * `antes` (09/11/2026): la cifra del período comparado, `{ actual, previo, texto, vs, mejorBaja }`. Arriba a la
  * derecha va el cambio relativo y abajo, discreto y junto a los botones, «antes $7,811». Reemplaza a `delta`.
@@ -160,14 +160,17 @@ export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, hum
         </div>
         <div className="kpi-cifra">
             {cifras ? (
-                <div className="kpi-par">
-                    {cifras.map((c) => (
-                        <p key={c.rot} title={c.titulo}>
-                            <b>{c.rot}</b>
-                            <Cifra className="kpi-n" valor={c.valor} style={{ color }} />
-                            <small><strong>{c.parte}</strong> {c.base}</small>
-                        </p>
-                    ))}
+                <div className={`kpi-par kpi-par--${cifras.length}`}>
+                    {cifras.map((c) => {
+                        const Tag = c.onClick ? 'button' : 'div';
+                        return (
+                            <Tag key={c.rot} className="kpi-par-c" title={c.titulo} {...(c.onClick ? { type: 'button', onClick: c.onClick } : {})}>
+                                <b>{c.rot}</b>
+                                <Cifra className="kpi-n" valor={c.valor} style={{ color: c.color || color }} />
+                                <small><strong>{c.parte}</strong> {c.base}</small>
+                            </Tag>
+                        );
+                    })}
                 </div>
             ) : cuenta ? (
                 <CifraConCuenta onVer={ver ? () => ver() : null}

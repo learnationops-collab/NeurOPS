@@ -1,4 +1,4 @@
-import { Coins, Crown, Headphones, PhoneCall, Presentation } from 'lucide-react';
+import { Coins, Crown, Presentation } from 'lucide-react';
 import { SkeletonKpi, useVerRegistros } from '../../../../components/standard';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Tile, v } from '../../../comercial/components/PiezasAnalizar';
@@ -9,6 +9,7 @@ import { div, num } from './cuentas';
 import './tiles.css';
 
 const NOMBRE = { setting: 'Setting', workshop: 'Workshop', todos: 'Setting y Workshop' };
+const presentes = (n) => (n === 1 ? '1 presente' : `${num(n)} presentes`);
 const p0 = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
 
 /** Las cifras de las llamadas del período de una fuente (`setting_cierre_service.totales`): 'workshop' o 'todos'. */
@@ -38,18 +39,24 @@ const TilesCierre = ({ t, fuente, rango: { desde, hasta }, ver, baja }) => {
     const ventas = t.cierres === 1 ? '1 venta' : `${num(t.cierres)} ventas`;
     return (
         <>
-            <Tile label="Show up" valor={p0(div(fueron, llamadas))} color={v('success')}
-                help={`De las llamadas de ${de} del período que ya pasaron (con o sin reporte), a cuántas se presentaron: ${num(fueron)} de ${num(llamadas)}, sumando closers y triage. Quien tuvo las dos cuenta en cada una. Decisores: presentes con el closer que estaban con el que decide, sobre los que el closer respondió. Presentación: presentes con el closer a los que se les mostró la oferta.`}
+            <Tile label="Show up" color={v('success')}
+                cifras={[
+                    { rot: 'Total', valor: p0(div(fueron, llamadas)), parte: presentes(fueron), base: `de ${num(llamadas)} llamadas`,
+                        titulo: 'Las llamadas de closers y las de triage, juntas' },
+                    { rot: 'Con closers', valor: p0(div(t.asistieron, t.base)), parte: presentes(t.asistieron), base: `de ${num(t.base)} llamadas`,
+                        titulo: 'Ver las llamadas con closers', onClick: lista('closing', 'Llamadas con closers') },
+                    { rot: 'En triage', valor: p0(div(t.triage_asistieron, t.triage_base)), parte: presentes(t.triage_asistieron), base: `de ${num(t.triage_base)} llamadas`,
+                        color: v('cat-3'), titulo: 'Ver las llamadas de triage', onClick: lista('triage', 'Llamadas de triage') },
+                ]}
+                help={`De las llamadas de ${de} del período que ya pasaron (con o sin reporte), a cuántas se presentaron. El total suma las de closers y las de triage: quien tuvo las dos cuenta en cada una. Decisores: presentes con el closer que estaban con el que decide, sobre los que el closer respondió. Presentación: presentes con el closer a los que se les mostró la oferta.`}
                 humo={[v('success')]} baja={baja}
                 ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
-                sub={<Fichas cols={4} items={[
-                    { clave: 'cl', Icono: PhoneCall, rot: 'Closers', pct: 100 * (div(t.asistieron, t.base) || 0), base: t.base, color: v('success'),
-                        titulo: `${num(t.asistieron)} de ${num(t.base)} se presentaron con un closer`, onClick: lista('closing', 'Llamadas con closers') },
-                    { clave: 'tr', Icono: Headphones, rot: 'Triage', pct: 100 * (div(t.triage_asistieron, t.triage_base) || 0), base: t.triage_base, color: v('cat-3'),
-                        titulo: `${num(t.triage_asistieron)} de ${num(t.triage_base)} se presentaron al triage`, onClick: lista('triage', 'Llamadas de triage') },
+                sub={<Fichas cols={2} items={[
                     { clave: 'dec', Icono: Crown, rot: 'Decisores', pct: 100 * (div(t.decisores, t.con_dato_decisor) || 0), base: t.con_dato_decisor, color: v('brand-secondary'),
+                        extra: <small>{num(t.decisores)} de {num(t.con_dato_decisor)} con closers</small>,
                         titulo: `${t.decisores} de ${t.con_dato_decisor} con el dato · ${t.asistieron - t.con_dato_decisor} sin responder` },
                     { clave: 'pre', Icono: Presentation, rot: 'Presentación', pct: 100 * (div(t.presentaron, t.asistieron) || 0), base: t.asistieron, color: v('info'),
+                        extra: <small>{num(t.presentaron)} de {num(t.asistieron)} con closers</small>,
                         titulo: `${t.presentaron} de ${t.asistieron} presentes con el closer vieron la oferta` },
                 ]} />} />
             <Tile label="Close rate" color={v('error')}
