@@ -10,6 +10,7 @@ import { dinero, formatear } from './metricas';
 import { serieDeFuente } from './fuentes';
 import { EsqueletoTarjetasFuente } from './FuentesResumen';
 import TilesWorkshop from './TilesWorkshop';
+import PublicoWorkshop from '../workshop-publico/PublicoWorkshop';
 import { useRegistrosMarketing } from './useRegistrosMarketing';
 import { mensajeDeError, pedirWorkshopDelPeriodo } from './marketingApi';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
@@ -129,6 +130,8 @@ const RendimientoWorkshop = ({ desde, hasta, moneda, embudos, fuente, cuentas, v
             </div>
 
             {serie}
+
+            <PublicoWorkshop desde={desde} hasta={hasta} moneda={moneda} base={base} version={version} />
 
             <section className="panel mk-panel-tabla">
                 <div className="panel-cab mk-tabla-barra">

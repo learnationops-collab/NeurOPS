@@ -147,6 +147,31 @@ def workshop_cierre():
     return jsonify(setting_cierre_service.totales(desde, hasta, 'workshop')), 200
 
 
+@bp.route('/workshop/publico', methods=['GET'])
+def workshop_publico():
+    """Workshop › Dashboard › el público (ADR-W716): agendas, show up, cierre, ventas, cash y asistencia a la clase por país,
+    segmento y lo que respondieron en el formulario."""
+    from app.services import workshop_publico_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(workshop_publico_service.vista(desde, hasta, request.args.get('base'))), 200
+
+
+@bp.route('/workshop/publico/lista', methods=['GET'])
+def workshop_publico_lista():
+    """La lista de una cifra del público de Workshop: `?que=…&corte=…&valor=…&base=…` (ver `workshop_publico_service.lista`)."""
+    from app.services import workshop_publico_service
+    try:
+        desde, hasta = _periodo()
+        datos = workshop_publico_service.lista(request.args.get('que', ''), desde, hasta, request.args.get('corte'),
+                                               request.args.get('valor'), request.args.get('base'))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(datos), 200
+
+
 @bp.route('/setting/cambio', methods=['GET'])
 def setting_cambio():
     """Marketing › Setting › Change (ADR-W502, ADR-W520): las sumas por día de cada palabra y anuncio, para filtrar y abrir."""
@@ -160,11 +185,13 @@ def setting_cambio():
 
 @bp.route('/setting/analizar/audiencia', methods=['GET'])
 def setting_analizar_audiencia():
-    """Setting › Analizar › Público de Meta (ADR-W494): gasto y resultados por `?corte=edad|pais`, pedidos a Meta en el momento."""
+    """Setting › Analizar › Público de Meta (ADR-W494): gasto y resultados por `?corte=edad|pais|genero`, pedidos a Meta en el
+    momento. Con `embudo=workshop`, los anuncios de Workshop (ADR-W716)."""
     from app.services import meta_audiencia_service
+    embudo = 'workshop' if request.args.get('embudo') == 'workshop' else 'setting'
     try:
         desde, hasta = _periodo()
-        datos = meta_audiencia_service.del_periodo(desde, hasta, request.args.get('corte', 'edad'))
+        datos = meta_audiencia_service.del_periodo(desde, hasta, request.args.get('corte', 'edad'), embudo)
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
     except meta_ads_service.ErrorDeMeta as error:

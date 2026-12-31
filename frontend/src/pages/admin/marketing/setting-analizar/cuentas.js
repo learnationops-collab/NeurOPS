@@ -61,7 +61,7 @@ export const colorRoas = (x) => (x == null ? 'var(--text-muted)' : x >= 3 ? 'var
 
 /** Banderas por código de país (el de `paises_lectura`). */
 export const BANDERA = { AR: '🇦🇷', BO: '🇧🇴', CL: '🇨🇱', CO: '🇨🇴', CR: '🇨🇷', EC: '🇪🇨', ES: '🇪🇸', GT: '🇬🇹', HN: '🇭🇳', MX: '🇲🇽', PA: '🇵🇦',
-    PE: '🇵🇪', PY: '🇵🇾', DO: '🇩🇴', SV: '🇸🇻', US: '🇺🇸', UY: '🇺🇾', VE: '🇻🇪', NI: '🇳🇮', CU: '🇨🇺', PR: '🇵🇷', BR: '🇧🇷' };
+    PE: '🇵🇪', PY: '🇵🇾', DO: '🇩🇴', SV: '🇸🇻', US: '🇺🇸', UY: '🇺🇾', VE: '🇻🇪', NI: '🇳🇮', CU: '🇨🇺', PR: '🇵🇷', BR: '🇧🇷', PT: '🇵🇹', IT: '🇮🇹' };
 
 /** El funnel de una palabra (ADR-W501, del nombre de sus campañas): rótulo y color. */
 export const FUNNEL = {

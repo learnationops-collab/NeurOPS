@@ -9,7 +9,7 @@ const CORTES = [['edad', 'Edad'], ['pais', 'País']];
 // Un segmento con menos de esto del gasto no entra en «el más barato / el más caro»: con poco gasto el costo es ruido.
 const PESO_MINIMO = 0.05;
 
-const Lectura = ({ filas, total }) => {
+export const Lectura = ({ filas, total }) => {
     const pesadas = filas.filter((f) => f.costo != null && f.key.toLowerCase() !== 'unknown' && f.gasto >= total * PESO_MINIMO);
     if (pesadas.length < 2) return null;
     const [barata, cara] = pesadas.reduce(([b, c], f) => [f.costo < b.costo ? f : b, f.costo > c.costo ? f : c], [pesadas[0], pesadas[0]]);

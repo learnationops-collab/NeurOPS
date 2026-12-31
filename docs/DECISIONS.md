@@ -6366,3 +6366,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** Mario pidió nombres nuevos para cuatro áreas del Portal.
 - **Decisión:** Marketing pasa a Anuncios, Ventas a Comercial, Cierres a Closing y Sales Maximization a Sales Max, también en el dock, los avisos y los textos que mandan a esas áreas. Los ids, las rutas y el rol «Dirección de marketing» no cambian; tampoco Learnation Marketing, que es otra app, ni «ventas» y «cierres» cuando son cifras.
 - **Consecuencias:** los links guardados y «Entrar directo la próxima vez» siguen andando.
+
+## ADR-W716: quién agenda y quién compra en Workshop
+- **Fecha:** 2026-12-31 · **Subsistema:** Marketing · **Estado:** implementado
+- **Contexto:** el Rendimiento de Workshop decía cuánto se agendó y se vendió, no quiénes. Mario pidió países, edades, show up y cash por país, asistencia a la clase, segmento, y comparar el público de Meta con el que agenda y el que compra.
+- **Decisión:** cuatro paneles en Workshop › Rendimiento. «Del anuncio a la venta, por país» (gasto, leads, clase, agendas, presentes, ventas, cash, $ por agenda y ROAS); «Quién agenda y quién compra» (show up, close rate, ventas, cash y ticket por país, segmento, etapa, examen, inversión y quién decide); «Público de Meta» (edad y género) y «En la clase». `workshop_publico_service` parte las mismas filas que ya cuentan las tarjetas, sin una cuenta nueva: cada corte suma lo de su tarjeta y cada cifra propia abre su lista.
+- **Límites:** la edad y el género solo se conocen en Meta, porque el formulario no los pregunta. El país es el código del WhatsApp. Meet solo da el nombre: en diciembre se conoce el país de 56 de 375 asistentes, y se reconoce más a quien agendó, así que no se muestra un show up de la clase por país.
+- **Consecuencias:** sin migración. `/setting/analizar/audiencia` acepta `embudo=workshop` y `corte=genero`.

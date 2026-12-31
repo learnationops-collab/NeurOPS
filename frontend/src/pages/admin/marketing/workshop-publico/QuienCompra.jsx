@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { Panel, PanelCab, Tabs, Vacio } from '../../../comercial/components/PiezasAnalizar';
+import { BANDERA, div, num, usd } from '../setting-analizar/cuentas';
+import { POCOS, SIN, lecturaCierre, pctDe, suma } from './datos';
+
+const COLOR_ESTADO = { asistio: 'var(--success)', no_show: 'var(--error)', cancelada: 'var(--warning)', pendiente: 'var(--text-muted)' };
+
+/** Cómo terminaron las agendas del período: una barra partida y su leyenda, que abre cada lista. */
+const Estados = ({ estados, ver }) => {
+    const total = suma(estados, 'n');
+    const vivos = estados.filter((e) => e.n);
+    return (
+        <div className="wp-estados">
+            <span className="tc-rot">Cómo van las {num(total)} agendas</span>
+            <div className="wp-est-barra" aria-hidden="true">
+                {vivos.map((e) => <i key={e.key} style={{ flexGrow: e.n, background: COLOR_ESTADO[e.key] }} />)}
+            </div>
+            <div className="wp-est-ley">
+                {vivos.map((e) => (
+                    <button key={e.key} type="button" onClick={() => ver('agendas', { corte: 'estado', valor: e.key, titulo: `Agendas · ${e.label}` })}>
+                        <i style={{ background: COLOR_ESTADO[e.key] }} aria-hidden="true" />{e.label}<b>{num(e.n)}</b><small>{pctDe(e.n, total)}</small>
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+/** Una tasa con su cuenta debajo. Verde o rojo contra la de todo Workshop, solo si el grupo tiene base. */
+const Tasa = ({ a, b, ref0, onClick, que }) => {
+    if (!b) return <td className="wp-n">—</td>;
+    const t = a / b;
+    const tono = b < POCOS || Math.abs(t - ref0) < 0.02 ? '' : t > ref0 ? ' wp-bien' : ' wp-mal';
+    return (
+        <td className={`wp-n wp-tasa${tono}`}>
+            <button type="button" onClick={onClick} title={`${que}: ${a} de ${b} · Workshop: ${Math.round(100 * ref0)}%${b < POCOS ? ' · poca base' : ''}`}>
+                <b>{Math.round(100 * t)}%</b><small>{a} de {b}</small>
+            </button>
+        </td>
+    );
+};
+
+/**
+ * Quién agenda y quién compra (Mario, 31/12/2026): agendas, show up, close rate, ventas, cash y ticket por país, segmento y lo que
+ * respondieron en el formulario. Show up y close rate son los de las tarjetas: personas con llamada en el período.
+ */
+const QuienCompra = ({ d, ver }) => {
+    const [corte, setCorte] = useState('segmento');
+    const { filas: todas, label } = d.cortes.find((c) => c.key === corte);
+    const filas = todas.filter((f) => f.agendas || f.llamadas || f.cash);
+    const t = Object.fromEntries(['agendas', 'llamadas', 'presentes', 'cierres', 'ventas', 'cash', 'cash_ventas'].map((k) => [k, suma(filas, k)]));
+    const max = Math.max(...filas.map((f) => f.agendas), 1);
+    const maxCash = Math.max(...filas.map((f) => f.cash), 1);
+    const lectura = lecturaCierre(filas, corte);
+    const abrir = (que, rot, f) => () => ver(que, { corte, valor: f.key, titulo: `${rot} · ${f.label}` });
+    return (
+        <Panel id="p-ws-quien" cab={
+            <PanelCab titulo="Quién agenda y quién compra" ayuda="Etapa, examen, inversión y quién decide: lo que respondieron al agendar. Agendas: las de la tarjeta, por la fecha en que se crearon. Show up y close rate: las personas que tuvieron su llamada en el período, como las tarjetas, por eso pueden no coincidir con las agendas creadas; en verde o rojo contra el promedio de Workshop, si el grupo tiene al menos 8. Ticket: pay in full y split ÷ ventas. Cada cifra abre su lista.">
+                <Tabs valor={corte} onChange={setCorte} aria="Agrupar por" ops={d.cortes.map((c) => [c.key, c.label])} />
+            </PanelCab>
+        }>
+            {t.agendas > 0 && <Estados estados={d.estados} ver={ver} />}
+            {!filas.length ? <Vacio texto="Sin agendas de Workshop en el período." /> : (
+                <>
+                    <div className="wp-caja" tabIndex={0} role="region" aria-label={`Workshop por ${label.toLowerCase()}`}>
+                        <table className="wp-tabla wp-tabla--quien">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{label}</th><th scope="col" className="wp-izq">Agendas</th><th scope="col">Show up</th><th scope="col">Close rate</th>
+                                    <th scope="col">Ventas</th><th scope="col" className="wp-izq">Cash</th><th scope="col">Ticket</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filas.map((f, i) => (
+                                    <tr key={f.key} style={{ '--i': i }}>
+                                        <th scope="row">
+                                            <span className="sa-ppx-pais" title={f.label}>
+                                                {corte === 'pais' && <em aria-hidden="true">{BANDERA[f.key] || '🏳️'}</em>}
+                                                <span className={f.key === SIN ? 'mut' : undefined}>{f.label}</span>
+                                            </span>
+                                        </th>
+                                        <td><button type="button" className="wp-barra" style={{ '--w': f.agendas / max, '--c': 'var(--info)' }} onClick={abrir('agendas', 'Agendas', f)}
+                                            title={`${f.agendas} de ${t.agendas} agendas (${pctDe(f.agendas, t.agendas)})`}><i /><b>{num(f.agendas)}</b><small>{pctDe(f.agendas, t.agendas)}</small></button></td>
+                                        <Tasa a={f.presentes} b={f.llamadas} ref0={div(t.presentes, t.llamadas)} que="Se presentaron" onClick={abrir('llamadas', 'Llamadas', f)} />
+                                        <Tasa a={f.cierres} b={f.presentes} ref0={div(t.cierres, t.presentes)} que="Compraron" onClick={abrir('presentes', 'Presentes', f)} />
+                                        <td className="wp-n">{f.ventas ? <button type="button" onClick={abrir('ventas', 'Ventas', f)}><b>{num(f.ventas)}</b></button> : '—'}</td>
+                                        <td>{f.cash ? <button type="button" className="wp-barra" style={{ '--w': f.cash / maxCash, '--c': 'var(--success)' }} onClick={abrir('cash', 'Cash', f)}
+                                            title={`${usd(f.cash)} de ${usd(t.cash)} (${pctDe(f.cash, t.cash)})`}><i /><b>{usd(f.cash)}</b><small>{pctDe(f.cash, t.cash)}</small></button> : <span className="wp-nada">—</span>}</td>
+                                        <td className="wp-n">{usd(div(f.cash_ventas, f.ventas))}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {lectura && <div className="sa-lectura"><b>{lectura.fuerte}</b> {lectura.resto}</div>}
+                </>
+            )}
+        </Panel>
+    );
+};
+
+export default QuienCompra;
