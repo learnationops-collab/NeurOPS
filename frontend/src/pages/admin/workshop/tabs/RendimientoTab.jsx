@@ -5,13 +5,12 @@ import RendimientoWorkshop from '../../marketing/anuncios/RendimientoWorkshop';
 import { mensajeDeError, pedirTablero } from '../../marketing/anuncios/marketingApi';
 import { SelectorBase, useBaseDeConteo } from '../../marketing/anuncios/baseDeConteo';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
-import { abrirEtiquetar } from '../../../../ventanas/herramientas/marketing/abrir';
 import { EnCabecera } from '../components/CabeceraWorkshop';
 import '../../../../components/dashboard/pareja.css';
 import '../../marketing/anuncios/anuncios.css';
 
 /**
- * Workshop › Rendimiento (24/10/2026): el gasto y los anuncios de Meta que llevan a la clase en vivo.
+ * Workshop › Rendimiento (24/10/2026): el gasto de los anuncios que llevan a la clase en vivo y lo que trajeron.
  * Antes era el embudo «Workshop» de Rendimiento en Marketing (hoy «Setting»); se separó para que cada
  * espacio muestre solo lo suyo. Es la misma vista (`RendimientoWorkshop`) con el mismo tablero (misma
  * clave de caché). Los días son la ventana de los talleres que elige el filtro único de la página
@@ -22,7 +21,7 @@ const RendimientoTab = ({ rango }) => {
     const { base, elegirBase } = useBaseDeConteo();
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
-    // Mismo tablero que Setting: de acá salen el gasto por día y las cuentas de Meta.
+    // Mismo tablero que Setting: de acá sale el gasto por día.
     const { datos, error: fallo, cargando } = useDatosCacheados(`mk:tablero:${base}:${rango.desde}:${rango.hasta}`,
         (signal) => pedirTablero(rango.desde, rango.hasta, { signal, base }),
         { version, onError: (e) => toast.error(mensajeDeError(e, 'No se pudo cargar el rendimiento.')) });
@@ -43,8 +42,7 @@ const RendimientoTab = ({ rango }) => {
             <div className={cargando && datos ? 'mk-recargando' : undefined} aria-busy={cargando}>
                 <RendimientoWorkshop desde={rango.desde} hasta={rango.hasta} moneda={datos?.moneda}
                     embudos={datos ? datos.embudos || [] : (fallo ? [] : null)} fuente={fuente}
-                    cuentas={datos?.meta?.cuentas || []} version={version} base={base}
-                    irAMeta={() => abrirEtiquetar(rango)} />
+                    version={version} base={base} />
             </div>
         </div>
     );

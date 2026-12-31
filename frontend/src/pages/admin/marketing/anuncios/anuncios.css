@@ -208,11 +208,6 @@
 .dc-shell .mk-embudo-barra i{display:block;height:100%;border-radius:inherit}
 .dc-shell .mk-embudos-serie{margin-top:var(--s5);display:flex;flex-direction:column;gap:var(--s3)}
 .dc-shell .mk-embudos-serie .mk-leyenda{display:flex;flex-wrap:wrap;justify-content:flex-end}
-.dc-shell .mk-tabla--ws .mk-ws-abrir{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
-.dc-shell .mk-tabla--ws .mk-ws-conjunto th{padding-left:calc(var(--s4) + 20px);font-weight:600}
-.dc-shell .mk-tabla--ws .mk-ws-anuncio th{padding-left:calc(var(--s4) + 40px);font-weight:500;color:var(--text-muted)}
-.dc-shell .mk-tabla--ws .mk-ws-total th,.dc-shell .mk-tabla--ws .mk-ws-total td{font-weight:700}
-.dc-shell .mk-tabla--ws th.mk-col-nombre{max-width:360px}
 
 /* --- Meta Ads (16/10/2026): conexión compacta, desglose campaña › conjunto › anuncio y enlaces al
    Administrador de anuncios de Meta (los que salen de la app llevan el ícono ↗). --- */
@@ -268,7 +263,6 @@
 .dc-shell .mk-flecha{opacity:1;color:var(--brand-secondary)}
 .dc-shell .mk-arbol-total th,
 .dc-shell .mk-arbol-total td{font-weight:700;border-top:1px solid var(--border-main);border-bottom:0;background:var(--mk-fondo-cab)}
-.dc-shell .mk-ws-nombre{display:flex;align-items:center;gap:8px;min-width:0}
 @media (max-width:720px){
   .dc-shell .mk-tabla--arbol .mk-col-nombre{min-width:220px;max-width:240px}
 }

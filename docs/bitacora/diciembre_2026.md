@@ -2225,3 +2225,8 @@
 
 ### 31/12/2026 · Portal: Setting y Triage en Ventas, Producción en Marketing (ADR-W718)
 - Mario confirmó el lugar provisorio de las tres; en pantalla no cambia nada ([grupos.js](../../frontend/src/pages/auth/ciudad/grupos.js)).
+
+### 31/12/2026 · Workshop: la clase por país cuenta a todos los asistentes
+- «En la clase» de la tabla por país mostraba solo a los de país conocido (56) y parecía menor que las agendas. Los no reconocidos van en «Sin país» y la columna suma a todos (375 en diciembre), también en su lista ([workshop_publico_service.py](../../app/services/workshop_publico_service.py), [PaisesWorkshop.jsx](../../frontend/src/pages/admin/marketing/workshop-publico/PaisesWorkshop.jsx)).
+- La columna «Presentes» pasa a «Show up»: son los que se presentaron a la llamada de venta, no a la clase.
+- Se retira la tabla «Campañas, conjuntos y anuncios de Workshop» de Rendimiento, con «Corregir embudos» y «Ver en Meta». El embudo de un anuncio se cambia en Etiquetar anuncios ([RendimientoWorkshop.jsx](../../frontend/src/pages/admin/marketing/anuncios/RendimientoWorkshop.jsx)).

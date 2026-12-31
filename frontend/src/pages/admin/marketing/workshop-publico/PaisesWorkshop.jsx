@@ -8,7 +8,7 @@ const COLUMNAS = [
     { k: 'leads', rot: 'Leads de Meta', f: num, meta: true },
     { k: 'clase', rot: 'En la clase', f: num },
     { k: 'agendas', rot: 'Agendas', f: num },
-    { k: 'presentes', rot: 'Presentes', f: num },
+    { k: 'presentes', rot: 'Show up', f: num },
     { k: 'ventas', rot: 'Ventas', f: num },
     { k: 'cash', rot: 'Cash', f: usd },
 ];
@@ -16,7 +16,8 @@ const COLUMNAS = [
 /** Una cifra con su parte del total de la columna; el fondo, más fuerte cuanto más pesa el país en ese paso. */
 const Celda = ({ c, f, total, onVer }) => {
     const n = f[c.k];
-    const p = parte(n || 0, total);
+    // «Sin país» va sin color: que sean muchos no dice nada de ningún país.
+    const p = f.key === SIN ? 0 : parte(n || 0, total);
     if (!n) return <td className="wp-c"><span className="wp-nada">—</span></td>;
     const dentro = <><b>{c.f(n)}</b><small>{pctDe(n, total)}</small></>;
     const titulo = `${f.label} · ${c.rot}: ${c.f(n)} de ${c.f(total)} (${pctDe(n, total)})`;
@@ -33,12 +34,12 @@ const Celda = ({ c, f, total, onVer }) => {
  */
 const PaisesWorkshop = ({ filas: deWork, meta, errorMeta, conPais, enClase, ver }) => {
     const filas = unirPaises(deWork, meta);
-    const total = Object.fromEntries(COLUMNAS.map((c) => [c.k, suma(c.k === 'clase' ? filas.filter((f) => f.key !== SIN) : filas, c.k)]));
+    const total = Object.fromEntries(COLUMNAS.map((c) => [c.k, suma(filas, c.k)]));
     const lectura = lecturaPaises(filas);
     const esperando = !meta && !errorMeta;
     return (
         <Panel id="p-ws-paises" cab={
-            <PanelCab titulo="Del anuncio a la venta, por país" ayuda={`Qué parte de cada paso trae cada país. Gasto y leads: dónde mostró Meta los anuncios de Workshop. El resto, por el código del WhatsApp de la persona, así que alguien con número de Perú que vive en Estados Unidos figura en Perú. En la clase: Meet solo da el nombre, y se conoce el país de ${num(conPais)} de ${num(enClase)} personas; reconoce más a quien después agendó. ROAS: new cash ÷ gasto.`} />
+            <PanelCab titulo="Del anuncio a la venta, por país" ayuda={`Qué parte de cada paso trae cada país. Gasto y leads: dónde mostró Meta los anuncios de Workshop. El resto, por el código del WhatsApp de la persona, así que alguien con número de Perú que vive en Estados Unidos figura en Perú. En la clase: Meet solo da el nombre, y se conoce el país de ${num(conPais)} de ${num(enClase)} personas; los demás van en «Sin país». Reconoce más a quien después agendó. Show up: personas que se presentaron a la llamada de venta, por la fecha de la llamada. ROAS: new cash ÷ gasto.`} />
         }>
             {!filas.length ? <Vacio texto="Sin agendas ni gasto de Workshop en el período." /> : (
                 <>
@@ -60,8 +61,6 @@ const PaisesWorkshop = ({ filas: deWork, meta, errorMeta, conPais, enClase, ver 
                                             <th scope="row"><span className="sa-ppx-pais"><em aria-hidden="true">{BANDERA[f.key] || '🏳️'}</em>{f.label}</span></th>
                                             {COLUMNAS.map((c) => {
                                                 if (c.meta && esperando) return <td key={c.k} className="wp-c"><SkeletonBlock width="70%" height={14} /></td>;
-                                                // «Sin país» no entra en la clase: son casi todos y no dicen nada del país.
-                                                if (c.k === 'clase' && f.key === SIN) return <td key={c.k} className="wp-c"><span className="wp-nada">—</span></td>;
                                                 return <Celda key={c.k} c={c} f={f} total={total[c.k]}
                                                     onVer={c.meta || f.key === 'otros' ? null : () => ver(c.k, { corte: 'pais', valor: f.key, titulo: `${c.rot} · ${f.label}` })} />;
                                             })}

@@ -192,6 +192,10 @@ def _sumar(d, corte):
                                           'new_cash': c['monto'] if c['es_nuevo'] else 0, 'cash': c['monto']})
     for uuid in {f['uuid'] for f in d['clase'] if f['uuid']}:
         t[de(('p', uuid))]['clase'] += 1
+    # A quien no se reconoce también entró a la clase: va en «sin», así la columna suma a todos.
+    sin_reconocer = len({f['clave'] for f in d['clase'] if not f['uuid']})
+    if sin_reconocer:
+        t[SIN]['clase'] += sin_reconocer
     return t
 
 
@@ -254,9 +258,9 @@ _DE_LLAMADAS = {'llamadas': ('base', 'con llamada que ya pasó'), 'presentes': (
 _DE_COBROS = {'ventas': 'ventas', 'cash_ventas': 'ventas', 'new_cash': 'new_cash', 'cash': 'cash_total'}
 
 
-def _lista_clase(d, elegido):
+def _lista_clase(d, elegido, valor):
     from app.services import ficha_de_fila
-    filas = [f for f in d['clase'] if elegido is None or (f['uuid'] and elegido(('p', f['uuid'])))]
+    filas = [f for f in d['clase'] if elegido is None or (elegido(('p', f['uuid'])) if f['uuid'] else valor == SIN)]
     con_cliente = ficha_de_fila.personas_con_cliente(f['uuid'] for f in filas if f['uuid'])
     return {'columnas': _COLUMNAS_CLASE, 'resumen': f"{len({f['uuid'] or f['clave'] for f in filas})} personas · {len(filas)} entradas a la clase", 'filas': [{
         'id': f['id'], 'persona': f['nombre'], 'fecha': f['fecha'], 'minutos': f['minutos'],
@@ -278,7 +282,7 @@ def lista(que, desde, hasta, corte=None, valor=None, base=None):
     d = _datos(desde, hasta, base)
     elegido = None if not corte or corte == 'estado' else lambda quien: d['perfil'][quien][corte] == valor
     if que == 'clase':
-        return _lista_clase(d, elegido)
+        return _lista_clase(d, elegido, valor)
     if que == 'agendas':
         ids = {a['id'] for a in d['agendas'] if (a['estado'] == valor if corte == 'estado' else elegido is None or elegido(a['quien']))}
         todo = fuentes_registros_service.registros('workshop', 'agendas', desde, hasta, base)
