@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { BarChart3, CalendarCheck, Coins, Crown, Presentation, Rows, Ticket, UserCheck } from 'lucide-react';
+import { BarChart3, CalendarCheck, Coins, Crown, Presentation, Rows } from 'lucide-react';
 import { Select, SkeletonKpi, SkeletonPanel } from '../../../../components/standard';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Tile, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
 import api from '../../../../services/api';
 import { div, num, usd } from './cuentas';
+import './tiles.css';
 import './cierre.css';
 
 const pedirCierre = (desde, hasta, config = {}) =>
@@ -34,43 +35,40 @@ const UNO = { ventas: 'venta', presentes: 'presente', 'presentes con dato': 'pre
 const sobre = (c, n) => (n === 1 ? UNO[c.sobre] || c.sobre : c.sobre);
 
 /**
- * Show up, presentación y close rate de las llamadas de Setting del período (por fecha de reunión, Mario 17/12/2026), con
- * las piezas de Closing. Dos close rate: por llamada tomada (sobre los presentes) y por presentación (sobre los que vieron la oferta).
+ * Show up y close rate de las llamadas del período (por fecha de reunión, Mario 17/12/2026), en dos tarjetas (Mario 31/12/2026):
+ * en la llamada (agendas, decisores, presentación) y cómo cierra (por presentación, con seña). El ticket está en Cash collected.
+ * `baja`: el panel al que
+ * baja el botón de profundizar; sin él, no hay botón.
+ * Van sueltas: la grilla (`.sa-tiles`) la pone quien las usa.
  */
-export const TilesCierre = ({ t, ver, antes, de = 'Setting' }) => (
-    <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>
-        {antes}
+export const TilesCierre = ({ t, ver, de = 'Setting', baja }) => (
+    <>
         <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
-            help={`De las personas con llamada de ${de} en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas.`}
-            humo={[v('success'), v('info'), v('brand-primary'), v('success')]} baja="p-cierre-claves"
+            help={`De las personas con llamada de ${de} en el período que ya pasó (con o sin reporte), cuántas se presentaron: ${num(t.asistieron)} de ${num(t.base)}. Agendas: esas personas, por la fecha de la llamada. Decisores: presentes que estaban con el que decide, sobre los que el closer respondió. Presentación: presentes a los que se les mostró la oferta.`}
+            humo={[v('success')]} baja={baja}
             ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
-            sub={<Fichas cols={2} items={[
-                { clave: 'ag', Icono: CalendarCheck, rot: 'Llamadas', valor: num(t.base), color: v('brand-secondary'), titulo: `${num(t.base)} ya pasaron · ${num(t.personas)} con llamada en el período` },
-                { clave: 'pr', Icono: UserCheck, rot: 'Presentes', valor: num(t.asistieron), pct: 100 * (div(t.asistieron, t.base) || 0), color: v('success') },
-            ]} />} />
-        <Tile label="Presentación" valor={p0(div(t.presentaron, t.asistieron))} color={v('info')}
-            help="De los que se presentaron, a cuántos les mostraron la oferta. Debajo, cuántos estaban con el que decide (sobre los que el closer respondió) y el cierre sobre los que vieron la oferta."
-            humo={[v('info'), v('brand-secondary'), v('success'), v('brand-primary')]} baja="p-cierre-claves"
-            ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
-            sub={<Fichas cols={2} items={[
+            sub={<Fichas cols={3} items={[
+                { clave: 'ag', Icono: CalendarCheck, rot: 'Agendas', valor: num(t.base), color: v('success'),
+                    titulo: `${num(t.asistieron)} de ${num(t.base)} se presentaron · ${num(t.personas)} con llamada en el período` },
                 { clave: 'dec', Icono: Crown, rot: 'Decisores', pct: 100 * (div(t.decisores, t.con_dato_decisor) || 0), base: t.con_dato_decisor, color: v('brand-secondary'),
                     titulo: `${t.decisores} de ${t.con_dato_decisor} con el dato · ${t.asistieron - t.con_dato_decisor} sin responder` },
-                { clave: 'crp', Icono: Presentation, rot: 'Cierre s/ present.', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
-                    titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
+                { clave: 'pre', Icono: Presentation, rot: 'Presentación', pct: 100 * (div(t.presentaron, t.asistieron) || 0), base: t.asistieron, color: v('info'),
+                    titulo: `${t.presentaron} de ${t.asistieron} presentes vieron la oferta` },
             ]} />} />
-        <Tile label="Close rate" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
-            help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Debajo, el close rate sobre los que vieron la oferta, el ticket (new cash de los que cerraron: señas, pay in full y split, neto ÷ cierres) y el cierre contando las señas."
-            humo={[v('error'), v('warning'), v('brand-primary'), v('error')]} baja="p-cierre-claves"
+        <Tile label="Close rate by call" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
+            help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Por presentación: sobre los que vieron la oferta. Con seña: contando también a los que dejaron seña."
+            humo={[v('error')]} baja={baja}
             ver={ver && (() => ver('ventas', { titulo: `Ventas de ${de}` }))}
-            sub={<Fichas cols={3} items={[
+            sub={<Fichas cols={2} items={[
                 { clave: 'cp', Icono: Presentation, rot: 'Por presentación', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
                     titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
-                { clave: 'tk', Icono: Ticket, rot: 'Ticket', valor: usd(div(t.cash_cierres, t.cierres)), color: v('warning'), titulo: `${usd(t.cash_cierres)} en ${t.cierres} cierres` },
-                { clave: 'sn', Icono: Coins, rot: 'Con señas', pct: 100 * (div(t.cierres + t.senas, t.asistieron) || 0), base: t.asistieron, color: v('brand-secondary'),
+                { clave: 'sn', Icono: Coins, rot: 'Con seña', pct: 100 * (div(t.cierres + t.senas, t.asistieron) || 0), base: t.asistieron, color: v('brand-secondary'),
                     titulo: `${t.cierres} ventas y ${t.senas} señas de ${t.asistieron} presentes` },
             ]} />} />
-    </div>
+    </>
 );
+
+export const EsqueletoCierre = () => [0, 1].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />);
 
 const ORDEN = [{ value: 'cifra', label: 'Mejor a peor' }, { value: 'volumen', label: 'Más agendas' }];
 
@@ -188,11 +186,9 @@ const Cierre = ({ rango, version, ver, parte, antes }) => {
     const { datos: d, error } = useDatosCacheados(`mk:setting-cierre:${rango.desde}:${rango.hasta}`,
         (signal) => pedirCierre(rango.desde, rango.hasta, { signal }), { version });
     if (error && !d) return null;
-    if (!d) {
-        if (parte === 'tiles') return <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>{antes}{[0, 1, 2].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>;
-        return <SkeletonPanel className="panel" rows={6} rowHeight={40} step={2} />;
-    }
-    return parte === 'tiles' ? <TilesCierre t={d.total} ver={ver} antes={antes} /> : <PorClave c={d} ver={ver} />;
+    if (parte === 'tiles') return <div className="tc-kpis sa-tiles">{antes}{d ? <TilesCierre t={d.total} ver={ver} baja="p-cierre-claves" /> : <EsqueletoCierre />}</div>;
+    if (!d) return <SkeletonPanel className="panel" rows={6} rowHeight={40} step={2} />;
+    return <PorClave c={d} ver={ver} />;
 };
 
 export default Cierre;

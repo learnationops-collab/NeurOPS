@@ -43,8 +43,8 @@ export const Fichas = ({ items, cols, className = '' }) => {
                 const p1 = conPct ? clamp(pct) : 100;
                 const p2 = conPct && pct2 ? Math.min(clamp(pct2), 100 - p1) : 0;
                 return (
-                    <Tag key={clave} className={`mg-celda${vacio ? ' mg-celda--vacia' : ''}`} title={titulo}
-                        style={{ '--c': color, '--c2': color2 || color, '--i': i }} {...(onClick ? { type: 'button', onClick } : {})}>
+                    <Tag key={clave} className={`mg-celda${vacio ? ' mg-celda--vacia' : ''}${conPct ? ' mg-celda--pct' : ''}`} title={titulo}
+                        style={{ '--c': color, '--c2': color2 || color, '--i': i, '--pct': conPct ? p1 : undefined }} {...(onClick ? { type: 'button', onClick } : {})}>
                         <span className="mg-celda-ico" aria-hidden="true">
                             <svg className="mg-anillo" viewBox="0 0 36 36">
                                 <circle className="mg-anillo-pista" cx="18" cy="18" r="15.5" />

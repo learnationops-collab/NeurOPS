@@ -20,7 +20,7 @@ export const TileConversaciones = ({ d, ver, cuadre }) => {
     return (
         <Tile label="Conversaciones" valor={num(meta.conversaciones)} color={v('brand-secondary')}
             help="Las que cuenta Meta (una persona que escribe después de 7 días sin escribir), y cuántas de las que entraron por palabra clave quedaron cualificadas. Lo que coincide con Work y con los setters está en «¿Coincide con Meta?»."
-            humo={[v('brand-secondary'), v('success'), v('info'), v('brand-primary')]}
+            humo={[v('brand-secondary')]}
             ver={() => ver('conversaciones', { titulo: 'Conversaciones nuevas en Work' })}
             sub={<Fichas cols={2} items={[
                 { clave: 'cualif', Icono: UserCheck, rot: 'Cualificados', valor: num(s.cualificados), color: v('success'),
@@ -53,7 +53,7 @@ export const Tiles = ({ d, ver }) => {
         <div className="tc-kpis sa-tiles">
             <Tile label="Costo por cualificado" valor={usd(div(s.gasto, s.cualificados))} color={v('info')}
                 help="El gasto de los anuncios de Setting que Work reparte por palabra clave, dividido los cualificados, las agendas y las ventas. El sello compara ese gasto con el de Meta."
-                humo={[v('info'), v('warning'), v('brand-secondary'), v('brand-primary')]}
+                humo={[v('info')]}
                 ver={() => ver('gasto', { titulo: 'Gasto por anuncio' })}
                 sub={<Fichas cols={2} items={[
                         { clave: 'agenda', Icono: CalendarCheck, rot: 'Por agenda', valor: usd(div(s.gasto, s.agendas)), color: v('brand-secondary'),
@@ -63,7 +63,7 @@ export const Tiles = ({ d, ver }) => {
                     ]} />} />
             <Tile label="Cash collected" valor={usd(total)} color={v('success')}
                 help="Todo lo cobrado en el período de clientes que vinieron por Setting (por su origen, como «Ingresos por fuente»), neto de la pasarela. New cash: pay in full y split de clientes nuevos (sin las señas). Señas: los adelantos de clientes nuevos. Cuotas y otros: cuotas, upsells y renovaciones de ventas de antes. Ticket: lo que trae cada venta nueva (pay in full y split ÷ ventas)."
-                humo={[v('success'), v('brand-secondary'), v('warning'), v('info')]}
+                humo={[v('success')]}
                 ver={() => ver('cash_total', { titulo: 'Cash collected de Setting' })}
                 sub={<Fichas cols={4} items={[
                     { clave: 'new_cash', Icono: Sparkles, rot: 'New cash', valor: usd(ventasNuevas), color: v('success'),
@@ -77,7 +77,7 @@ export const Tiles = ({ d, ver }) => {
                 ]} />} />
             <Tile label="ROAS" valor={veces(roasX)} color={colorRoas(roasX)}
                 help={`New cash (señas, pay in full y split) ÷ gasto en anuncios: lo que rinde el anuncio. ROI: todo el cash collected, menos las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y el gasto, sobre el gasto. Inversión: el gasto en los anuncios de Setting.`}
-                humo={[v('brand-secondary'), v('success'), v('warning'), v('brand-primary')]}
+                humo={[colorRoas(roasX)]}
                 ver={() => ver('gasto', { titulo: 'Gasto por anuncio' })}
                 sub={<Fichas cols={2} items={[
                     { clave: 'roi', Icono: PiggyBank, rot: 'ROI', valor: veces(roi), color: roi == null ? v('text-muted') : roi >= 1 ? v('success') : roi >= 0 ? v('warning') : v('error'),

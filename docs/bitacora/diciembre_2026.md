@@ -2230,3 +2230,7 @@
 - «En la clase» de la tabla por país mostraba solo a los de país conocido (56) y parecía menor que las agendas. Los no reconocidos van en «Sin país» y la columna suma a todos (375 en diciembre), también en su lista ([workshop_publico_service.py](../../app/services/workshop_publico_service.py), [PaisesWorkshop.jsx](../../frontend/src/pages/admin/marketing/workshop-publico/PaisesWorkshop.jsx)).
 - La columna «Presentes» pasa a «Show up»: son los que se presentaron a la llamada de venta, no a la clase.
 - Se retira la tabla «Campañas, conjuntos y anuncios de Workshop» de Rendimiento, con «Corregir embudos» y «Ver en Meta». El embudo de un anuncio se cambia en Etiquetar anuncios ([RendimientoWorkshop.jsx](../../frontend/src/pages/admin/marketing/anuncios/RendimientoWorkshop.jsx)).
+
+### 31/12/2026 · Anuncios: Show up y Close rate en dos tarjetas
+- En Setting, Workshop y General, «Presentación» deja de ser una tarjeta: Show up muestra agendas, decisores y presentación; «Close rate by call», por presentación y con seña (el ticket queda solo en Cash collected) ([Cierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/Cierre.jsx)). En Workshop, el botón de profundizar baja a «Quién agenda y quién compra».
+- Tarjetas rediseñadas: dos filas de tres (la plata arriba, el recorrido abajo), rótulos sin cortar, barra solo en los porcentajes y el aura de un solo color ([tiles.css](../../frontend/src/pages/admin/marketing/setting-analizar/tiles.css)).
