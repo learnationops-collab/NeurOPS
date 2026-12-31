@@ -1,15 +1,27 @@
 /* Finanzas › Personal (31/12/2026): usa la cuenta y la barra de Profit (.pfh-*); acá, lo propio. */
-.dc-shell .fz .fzp .pfh-k>small,.dc-shell .fz .fzp .pfh-res small{display:block;margin-top:2px;font-size:14px;font-weight:600;color:var(--sec);font-variant-numeric:tabular-nums}
-.dc-shell .fz .fzp .pfh-op{align-self:center}
-.dc-shell .fz .fzp-b{flex:1;display:grid;gap:12px;align-content:center;padding:20px 24px}
-.dc-shell .fz .fzp-b .pfh-ley{grid-column:auto}
-.dc-shell .fz .fzp-b .pfh-sg{transition:flex-grow .6s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
-.dc-shell .fz .fzp-libre{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:14px}
-.dc-shell .fz .fzp-libre .pfh-res{padding:20px}
-.dc-shell .fz .fzp-libre dl{display:grid;gap:10px;margin:0;padding:0 8px 8px}
-.dc-shell .fz .fzp-libre dl div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
-.dc-shell .fz .fzp-libre dt{color:var(--sec)}
-.dc-shell .fz .fzp-libre dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.dc-shell .fz .fzp-cuenta{padding:8px 26px}
+.dc-shell .fz .fzp-paso{position:relative;display:grid;grid-template-columns:22px 250px minmax(0,1fr);gap:0 14px;align-items:center;padding:22px 0}
+.dc-shell .fz .fzp-paso+.fzp-paso{border-top:1px solid var(--line)}
+.dc-shell .fz .fzp-signo{font-size:26px;font-weight:300;line-height:1;color:var(--sec);text-align:center}
+.dc-shell .fz .fzp-cifra{display:grid;gap:2px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .fzp-cifra h2{font-size:14px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .fzp-cifra b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.dc-shell .fz .fzp-cifra small{font-size:13px;font-weight:500;color:var(--sec)}
+.dc-shell .fz .fzp-paso.fin{--t:var(--ok)}
+.dc-shell .fz .fzp-paso.fin.neg{--t:var(--bad)}
+.dc-shell .fz .fzp-paso.fin :is(h2,b){color:var(--t)}
+.dc-shell .fz .fzp-paso.fin b{font-size:36px}
+.dc-shell .fz .fzp-dib{display:grid;gap:12px;min-width:0}
+.dc-shell .fz .fzp-dib .pfh-bar{height:56px}
+.dc-shell .fz .fzp-dib .pfh-ley{grid-column:auto}
+@container (max-width:94px){.dc-shell .fz .fzp-dib .pfh-sg :is(small,strong){display:none}}
+/* Sin aire propio, los tramos miden lo que valen y las tres barras coinciden. */
+.dc-shell .fz .fzp-dib .pfh-sg{padding:0;min-width:3px}
+.dc-shell .fz .fzp-dib .pfh-sg :is(small,strong){margin-left:12px;max-width:calc(100% - 16px)}
+.dc-shell .fz .fzp-dib .pfh-sg{transition:flex-grow .6s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
+.dc-shell .fz .fzp-g header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;width:100%}
+.dc-shell .fz .fzp-g header span{font-size:13px;color:var(--sec)}
+.dc-shell .fz .fzp-g header b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .dc-shell .fz .fzp-saldo{display:flex;align-items:center;gap:4px;max-width:260px}
 .dc-shell .fz .fzp-saldo .ui-entry{flex:1;min-width:0}
 .dc-shell .fz .fzp-saldo input{min-width:0;font-variant-numeric:tabular-nums}
@@ -28,7 +40,6 @@
 .dc-shell .fz .fzp-form :is(.ui-input,.ui-select,.ui-seg,.ui-btn){height:44px;box-sizing:border-box}
 .dc-shell .fz .fzp-form input[type=date]{color-scheme:var(--ln-scheme, dark)}
 .dc-shell .fz .fzp-form input[type=date]::-webkit-calendar-picker-indicator{filter:none;opacity:.7}
-.dc-shell .fz .pfh-k>b.fzp-neg{color:var(--bad)}
 .dc-shell .fz .fzp-form>*>span:first-child{font-size:12px;font-weight:600;color:var(--sec)}
 .dc-shell .fz .fzp-form .ui-input{width:100%;min-width:0}
 .dc-shell .fz .fzp-form .fzp-c2 .ui-input{text-align:right;font-variant-numeric:tabular-nums}
@@ -57,7 +68,11 @@
 .dc-shell .fz .fzp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:1100px){.dc-shell .fz .fzp-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.dc-shell .fz .fzp-form .fzp-c6{grid-column:3}}
 @media (max-width:760px){
-  .dc-shell .fz .fzp-b,.dc-shell .fz .fzp-g{padding:18px 16px}
+  .dc-shell .fz .fzp-g{padding:18px 16px}
+  .dc-shell .fz .fzp-cuenta{padding:4px 16px}
+  .dc-shell .fz .fzp-paso{grid-template-columns:minmax(0,1fr);gap:12px;padding:18px 0}
+  .dc-shell .fz .fzp-signo{display:none}
+  .dc-shell .fz .fzp-dib .pfh-bar{height:44px}
   .dc-shell .fz .fzp-form{grid-template-columns:minmax(0,1fr) auto}
   .dc-shell .fz .fzp-form .fzp-c1,.dc-shell .fz .fzp-form .fzp-c6{grid-column:1/-1}
   .dc-shell .fz .fzp-form .fzp-c4,.dc-shell .fz .fzp-form .fzp-c5{grid-column:auto}
@@ -71,4 +86,4 @@
   .dc-shell .fz .fzp-t .fzp-pk{grid-area:k;font-size:12.5px}.dc-shell .fz .fzp-t .fzp-po{grid-area:o;font-size:12.5px}.dc-shell .fz .fzp-t .fzp-pa{grid-area:a}
   .dc-shell .fz .fzp-t .fzp-pf{display:none}
 }
-@media (prefers-reduced-motion:reduce){.dc-shell .fz .fzp-t tbody tr{animation:none}.dc-shell .fz .fzp-b .pfh-sg,.dc-shell .fz .fzp-ic,.dc-shell .fz .fzp-ck{transition:none}}
+@media (prefers-reduced-motion:reduce){.dc-shell .fz .fzp-t tbody tr{animation:none}.dc-shell .fz .fzp-dib .pfh-sg,.dc-shell .fz .fzp-ic,.dc-shell .fz .fzp-ck{transition:none}}

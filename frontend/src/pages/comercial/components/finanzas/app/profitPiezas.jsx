@@ -48,8 +48,10 @@ export const Editar = ({ que, onEditar }) => (
  * Cada tramo crece según su parte de la escala, así la suma nunca se pasa del ancho (un tramo chico con
  * relleno empujaba al último afuera). Se tocan (Mario, 24/12/2026): el elegido queda marcado y el resto baja.
  */
-export const Barra = ({ items, escala, hueco, w, elegido, onElegir, fmt = money0 }) => (
+/** `previo`: la parte vacía de la escala antes del primer tramo (una cuenta que resta desde la derecha). */
+export const Barra = ({ items, escala, hueco, previo = 0, w, elegido, onElegir, fmt = money0 }) => (
     <div className={`pfh-bar${elegido ? ' hay' : ''}`}>
+        {previo > 0 && <div className="pfh-sg" style={{ flexGrow: (previo / escala) * w }} />}
         {items.filter((x) => x.v > 0).map((x) => {
             const parte = x.v / escala;
             return (

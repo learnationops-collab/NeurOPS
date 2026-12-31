@@ -9,8 +9,8 @@ import usePersonal, { mesDe } from './usePersonal';
 import './personal.css';
 
 /**
- * Finanzas › Personal (31/12/2026, Mario): el Profit, que se transfiere solo, más lo que ya está en reales; el
- * total en las dos monedas y, descontando los gastos por pagar, lo que se puede gastar. La cuenta está en
+ * Finanzas › Personal (31/12/2026, Mario), una cuenta de tres pasos en dólares: lo disponible (el Profit, que se
+ * transfiere solo, más lo que ya está en reales), menos la proyección de gastos, lo que sobra. La cuenta está en
  * `personalModelo`. Solo la ve quien la tiene habilitada (`puede_ver_personal`).
  */
 const MONEDAS = [{ value: 'BRL', label: 'R$' }, { value: 'USD', label: 'US$' }];
@@ -22,11 +22,14 @@ const nombreMes = (mes) => new Date(`${mes}-15T12:00:00`).toLocaleDateString('es
 const conSigno = (txt) => (/^\s*[-−]/.test(txt) ? -numero(txt.replace(/^\s*[-−]/, '')) : numero(txt));
 const vacio = () => ({ concepto: '', monto: '', moneda: 'BRL', categoria: 'otros', fecha: hoyIso() });
 
-/** Un monto en reales con su equivalente en dólares debajo. */
-const Doble = ({ reales, tasa, principal = 'BRL' }) => {
-    const enDolares = plata(reales / tasa, 'USD'), enReales = plata(reales, 'BRL');
-    return <><b className={reales < 0 ? 'fzp-neg' : undefined}>{principal === 'BRL' ? enReales : enDolares}</b><small>{principal === 'BRL' ? enDolares : enReales}</small></>;
-};
+/** Un paso de la cuenta: el signo, su nombre, el monto en dólares con los reales debajo y el dibujo, todos en la misma escala. */
+const Paso = ({ signo, titulo, reales, tasa, clase = '', children }) => (
+    <div className={`fzp-paso ${clase}`}>
+        <span className="fzp-signo" aria-hidden="true">{signo}</span>
+        <div className="fzp-cifra"><h2>{titulo}</h2><b>{plata(reales / tasa, 'USD')}</b><small>{plata(reales)}</small></div>
+        <div className="fzp-dib">{children}</div>
+    </div>
+);
 
 const Saldo = ({ valor, onGuardar, onCerrar }) => {
     const [txt, setTxt] = useState(coma(valor));
@@ -84,13 +87,14 @@ const Gastos = ({ gastos, tasa, datos }) => {
     const pagados = gastos.filter((g) => g.pagado_at).sort((a, b) => b.fecha.localeCompare(a.fecha));
     const delMes = pagados.filter((g) => g.fecha >= mes);
     const viejos = pagados.length - delMes.length;
+    const pagado = pagadoEnMes(gastos, mes, tasa);
     const filas = [...pendientes, ...(todos ? pagados : delMes)];
     const hacer = async (id, fn) => { setOcupado(id); await fn(); setOcupado(null); };
     const enEdicion = gastos.find((g) => g.id === editando);
 
     return (
         <section className="pfh-pn fzp-g">
-            <h2>Gastos</h2>
+            <header><h2>Gastos</h2>{pagado > 0 && <span>Pagado en {nombreMes(mes)} <b>{plata(pagado)}</b></span>}</header>
             {enEdicion
                 ? <Formulario key={enEdicion.id} inicial={{ concepto: enEdicion.concepto, monto: coma(enEdicion.monto), moneda: enEdicion.moneda, categoria: enEdicion.categoria, fecha: enEdicion.fecha }}
                     onCancelar={() => setEditando(null)}
@@ -148,53 +152,34 @@ const VistaPersonal = () => {
     const { tasa, gastos } = mia;
     const c = personalDe({ saldo: mia.saldo_brl, saldoAt: mia.saldo_at, gastos, tasa, profit: profit.pro, profitDesde: profit.desde });
     const neg = c.libre < 0;
-    const escala = Math.max(c.total, c.porPagar, 1);
-    const items = c.porCategoria;
+    const enDolares = (x) => ({ ...x, v: x.v / tasa, d: plata(x.v) });
+    const tengo = [{ id: 'profit', n: `Profit de ${nombreMes(profit.mes)}`, c: '#AEB9E1', v: c.dolares * tasa }, { id: 'reales', n: 'En reales', c: '#3FAFC0', v: c.reales }].map(enDolares);
+    const gastosPor = c.porCategoria.map(enDolares);
+    const total = c.total / tasa, porPagar = c.porPagar / tasa, libre = c.libre / tasa;
+    const escala = Math.max(total, porPagar, 1);
     const elegir = (n) => setElegido((e) => (e === n ? null : n));
-    const pagado = pagadoEnMes(gastos, mesDe(new Date()), tasa);
+    const barra = { escala, w: 1, elegido, onElegir: elegir };
+    const usd = (v) => plata(v, 'USD'), usd0 = (v) => plata(v, 'USD', 0);
 
     return (
         <>
             <Titulo num="04" texto="Personal" chip={<span className="vchip" title={mia.tasa_vieja ? 'La cotización no respondió: es la última guardada' : 'Cotización de ahora'}>US$ 1 = {plata(tasa, 'BRL')}{mia.tasa_vieja ? ` (${diaMes(mia.tasa_at)})` : ''}</span>} />
-            <div className="pfh fzp">
-                <div className="pfh-col">
-                    <section className="pfh-pn pfh-eq aura">
-                        <Humo tam="mid" />
-                        <div className="pfh-k">
-                            <div className="pfh-kh"><span className="eb">Profit de {nombreMes(profit.mes)}</span></div>
-                            <Doble reales={c.dolares * tasa} tasa={tasa} principal="USD" />
-                        </div>
-                        <span className="pfh-op" aria-hidden="true">+</span>
-                        <div className="pfh-k">
-                            <div className="pfh-kh"><span className="eb">En reales</span>{!saldo && <Editar que="el saldo en reales" onEditar={() => setSaldo(true)} />}</div>
-                            {saldo ? <Saldo valor={c.reales} onGuardar={datos.guardarSaldo} onCerrar={() => setSaldo(false)} /> : <Doble reales={c.reales} tasa={tasa} />}
-                        </div>
-                        <span className="pfh-op" aria-hidden="true">=</span>
-                        <div className="pfh-k fzp-tot">
-                            <div className="pfh-kh"><span className="eb">Tenés en total</span></div>
-                            <Doble reales={c.total} tasa={tasa} />
-                        </div>
-                    </section>
-                    <section className="pfh-pn fzp-b">
-                        <Barra items={items} escala={escala} w={1} elegido={elegido} onElegir={elegir} fmt={(v) => plata(v, 'BRL', 0)}
-                            hueco={c.libre > 0 ? { clase: 'excedente', v: c.libre, t: `Podés gastar ${plata(c.libre)}` } : null} />
-                        <Leyenda items={items} total={c.total} elegido={elegido} onElegir={elegir} fmt={(v) => plata(v)}>
-                            {!neg && c.total > 0 && <span className="pfh-ch-fin pos">Podés gastar {Math.round((c.libre / c.total) * 100)} %</span>}
-                        </Leyenda>
-                    </section>
-                </div>
-                <div className="pfh-col">
-                    <section className="pfh-pn fzp-libre">
-                        <div className={`pfh-res ${neg ? 'neg' : 'pos'}`}>
-                            <div><span className="eb">{neg ? 'Te falta' : 'Podés gastar'}</span><b>{plata(Math.abs(c.libre))}</b><small>{plata(Math.abs(c.libre) / tasa, 'USD')}</small></div>
-                        </div>
-                        <dl>
-                            <div><dt>Por pagar</dt><dd>{plata(c.porPagar)}</dd></div>
-                            <div><dt>Pagado en {nombreMes(mesDe(new Date()))}</dt><dd>{plata(pagado)}</dd></div>
-                        </dl>
-                    </section>
-                </div>
-            </div>
+            <section className="pfh-pn fzp fzp-cuenta aura">
+                <Humo tam="mid" />
+                <Paso titulo="Disponible" reales={c.total} tasa={tasa}>
+                    <Barra {...barra} items={tengo} elegido={tengo.some((x) => x.n === elegido) ? elegido : null} fmt={usd0} />
+                    <Leyenda items={tengo} total={total} elegido={elegido} onElegir={elegir} fmt={usd}>
+                        {saldo ? <Saldo valor={c.reales} onGuardar={datos.guardarSaldo} onCerrar={() => setSaldo(false)} /> : <Editar que="el saldo en reales" onEditar={() => setSaldo(true)} />}
+                    </Leyenda>
+                </Paso>
+                <Paso signo="−" titulo="Proyección de gastos" reales={c.porPagar} tasa={tasa}>
+                    <Barra {...barra} items={gastosPor} previo={Math.max(0, libre)} elegido={gastosPor.some((x) => x.n === elegido) ? elegido : null} fmt={usd0} />
+                    {gastosPor.length > 0 && <Leyenda items={gastosPor} total={porPagar} elegido={elegido} onElegir={elegir} fmt={usd} />}
+                </Paso>
+                <Paso signo="=" titulo={neg ? 'Te falta' : 'Te sobra'} reales={Math.abs(c.libre)} tasa={tasa} clase={neg ? 'fin neg' : 'fin'}>
+                    <Barra {...barra} items={[]} previo={neg ? Math.max(0, total) : 0} hueco={{ clase: neg ? 'deficit' : 'excedente', v: Math.abs(libre), t: `${neg ? 'Te falta' : 'Te sobra'} ${usd(Math.abs(libre))}` }} />
+                </Paso>
+            </section>
             <Gastos gastos={gastos} tasa={tasa} datos={datos} />
         </>
     );

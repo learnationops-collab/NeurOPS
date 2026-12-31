@@ -6417,7 +6417,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 
 - **Fecha:** 31/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas (`finance_personal.py`, `VistaPersonal.jsx`, tablas `personal_finance` y `personal_expense`).
 - **Contexto:** hace falta ver juntos el Profit, que se transfiere, y lo que ya está en reales, y descontar gastos para saber cuánto se puede gastar.
-- **Decisión:** tener la fila en `personal_finance` es el acceso, además de «ver finanzas». El servidor devuelve siempre lo de quien entra y nunca responde simulando. El Profit es el del mes en curso y, hasta que tenga saldos, el del anterior. Los gastos en dólares salen del Profit y los que son en reales, del saldo en reales; uno pagado después de la última foto de su bolsillo se resta, uno pagado antes ya no está. Lo que falta pagar baja «Podés gastar», no el total.
+- **Decisión:** tener la fila en `personal_finance` es el acceso, además de «ver finanzas». El servidor devuelve siempre lo de quien entra y nunca responde simulando. El Profit es el del mes en curso y, hasta que tenga saldos, el del anterior. Los gastos en dólares salen del Profit y los que son en reales, del saldo en reales; uno pagado después de la última foto de su bolsillo se resta, uno pagado antes ya no está. Lo que falta pagar baja «Te sobra», no lo disponible.
 - **Cotización:** dos fuentes públicas desde el servidor, sin mandarles datos; si ninguna responde, la última guardada con su fecha.
 - **Qué se pierde (nombrado):** habilitar a otra persona se hace por datos, no hay pantalla.
 - **Consecuencias:** migración `f4c9e6a2b857`, solo tablas nuevas. Para volver atrás: revertir el código y, si no se quiere conservar lo cargado, `downgrade` a `e3b8d5f1a746` (borra los gastos).

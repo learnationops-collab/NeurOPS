@@ -2270,3 +2270,6 @@
 - «Ver recibo» abre la hoja A4 como un PDF que se despliega, con «Descargar» en la barra; en modo liviano o con «reducir movimiento» aparece ya abierta ([Recibo.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Recibo.jsx)).
 - El dock de Finanzas ya no lleva «Falta pagar» ni los accesos fijados de Pedidos y Pedido a los devs, que siguen en Toolbox (`sinFijadas` en [DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
 - Personal: categorías nuevas y montos negativos para descuentos y reintegros ([personalModelo.js](../../frontend/src/pages/comercial/components/finanzas/app/personalModelo.js), [finance_personal.py](../../app/api/public/finance_personal.py)).
+
+### 31/12/2026 · Personal: Disponible, Proyección de gastos y Te sobra
+- La cuenta se lee de arriba abajo en tres pasos, en dólares y con los reales debajo: lo disponible (Profit más lo que está en reales), menos la proyección de gastos, lo que sobra. Las tres barras usan la misma escala ([VistaPersonal.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPersonal.jsx)).
