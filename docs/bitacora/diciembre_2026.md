@@ -2249,6 +2249,6 @@
 - Show up: el total se abre en dos ramas, Closers y Triage, y de Closers cuelgan Decisores y Presentación. Close rate: una barra por fila (by call, por presentación) cuyo largo es su base; el tramo lleno son las ventas y el claro, las señas. Las cuentas quedan al pasar el mouse. En Setting, Workshop y General ([DibujosCierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/DibujosCierre.jsx)).
 
 ### 31/12/2026 · Inbox: mensajes de inactividad más directos (ADR-W648)
-- Con Inactividad prendida, Clase, Guías y Direct Sale mandan primero el link del grupo de WhatsApp y después preguntan el perfil. Otra carrera va directo a su objetivo; en Clase y Guías, también estudiante. En Direct Sale, el cierre de estudiante nombra su problema ([inactividad_flujos.py](../../scripts/inactividad_flujos.py)).
+- Con Inactividad prendida, Clase, Guías y Direct Sale mandan primero el link del grupo de WhatsApp y después preguntan el perfil. Otra carrera va directo a su objetivo y, cuando lo cuenta, el flujo termina sin contestarle y sigue un setter; en Clase y Guías, también estudiante. En Direct Sale, el cierre de estudiante nombra su problema ([inactividad_flujos.py](../../scripts/inactividad_flujos.py)).
 - Todos los mensajes de inactividad llevan el grupo nuevo (clase del 3/1) y ninguno dice el día. Los flujos de siempre no cambian.
 - Se prendió la inactividad en producción. Para volver atrás: el interruptor de Inbox › Campañas, o `python scripts/inactividad_flujos.py --apagar`.

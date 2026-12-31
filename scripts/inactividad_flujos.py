@@ -61,7 +61,6 @@ DIRECT = {
     'otra': [('Ok, venís de otra carrera, perfecto', 2),
              ('Y cuál es tu objetivo central? Pasar un examen desafiante, ser un mejor profesional, o qué te mueve?', 4)],
 }
-BUSCA_OTRA = [('Buenísimo, y para lograrlo cuanto antes: estás buscando una ayuda personalizada, o simplemente recursos gratuitos?', 4)]
 PROBLEMAS = {'resp_procrastinacion': 'de la procrastinación', 'resp_retencion': 'de la retención', 'resp_puntaje': 'del puntaje'}
 
 
@@ -202,7 +201,7 @@ def _de_guias(flujo):
 
 
 def _de_direct(flujo):
-    """Estudiante sigue como en el flujo de siempre, con otro cierre; otra carrera va directo a su objetivo."""
+    """Estudiante sigue como en el flujo de siempre, con otro cierre; otra carrera cuenta su objetivo y sigue un setter."""
     grafo = _base(flujo, flujo.id)
     _poner(_nodo(grafo, 'perfil'), ENTRADA_DIRECT)
     _poner(_nodo(grafo, 'perfil_elias'), sin_nombre(ENTRADA_DIRECT))
@@ -211,9 +210,7 @@ def _de_direct(flujo):
         nodo = _nodo(grafo, nid)
         nodo['contenido'] = nodo['contenido'][:1] + _contenido([_cierre(caso)])
         nodo.pop('variantes_ab', None)
-    _copiar(grafo, 'resp_retencion', 'busca_otra', BUSCA_OTRA, 700)
-    _unir(grafo, 'busca_otra', **{c['salida']: c['hacia'] for c in grafo['conexiones'] if c['desde'] == 'resp_retencion'})
-    _objetivo(grafo, 'sintoma_otra', 'objetivo_otra', DIRECT['otra'], 350, 'busca_otra')
+    _objetivo(grafo, 'sintoma_otra', 'objetivo_otra', DIRECT['otra'], 350, 'fin_medico')
     for nid in ('perfil', 'perfil_elias'):
         _unir(grafo, nid, otra='objetivo_otra')
     return _podar(grafo)
@@ -404,17 +401,13 @@ class Prueba:
             lead.manda('ENARM')
             e = lead.ejecucion()
             self.es(f'{que} · examen', variable('examen') == 'ENARM' and e.estado == 'terminada' and e.califica is True, e.estado)
-        elif base == DIRECTO:
-            if rama == 'otra':
-                textos, _ = lead.manda('Ser mejor')
-                self.es(f'{que} · objetivo', variable('objetivo') == 'Ser mejor' and textos == [t for t, _ in BUSCA_OTRA], textos)
-            else:
-                textos, _ = lead.manda('Retención', payload=lead.botones().get('Retención'))
-                self.es(f'{que} · cierre', len(textos) == 2 and textos[1] == _cierre('de la retención')[0], textos)
+        elif base == DIRECTO and rama == 'estudiante':
+            textos, _ = lead.manda('Retención', payload=lead.botones().get('Retención'))
+            self.es(f'{que} · cierre', len(textos) == 2 and textos[1] == _cierre('de la retención')[0], textos)
             lead.manda('Ayuda personalizada', payload=lead.botones().get('Ayuda personalizada'))
             e = lead.ejecucion()
             self.es(f'{que} · ayuda', e.estado == 'terminada' and e.califica is True, (e.estado, e.califica))
-        elif palabra or base == GRATUITA:
+        elif palabra:
             textos, _ = lead.manda('Ser mejor')
             e = lead.ejecucion()
             self.es(f'{que} · objetivo', variable('objetivo') == 'Ser mejor' and e.estado == 'terminada' and not textos
