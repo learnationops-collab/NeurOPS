@@ -1,0 +1,50 @@
+/* Los dibujos de Show up y Close rate (DibujosCierre.jsx): el agrupado y el largo de las barras explican la cuenta, sin texto. */
+.dc-shell .dcr, .dc-shell .dcc { --linea: color-mix(in srgb, var(--text-on-surface) 20%, transparent); --pista: color-mix(in srgb, var(--text-on-surface) 12%, transparent); font-variant-numeric: tabular-nums; }
+.dc-shell .dcr-rot { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.dc-shell .dcr-rot svg { flex: none; color: var(--c); }
+.dc-shell .dcr-riel { display: block; height: 8px; border-radius: 99px; background: var(--pista); overflow: hidden; }
+.dc-shell .dcr-riel i { display: block; height: 100%; border-radius: 99px; background: var(--c); transform-origin: left; }
+
+/* Show up: el total, y dos ramas que salen de él. */
+.dc-shell .dcr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; }
+.dc-shell .dcr-total { margin: 0; }
+.dc-shell .vista .tc-kpis.sa-tiles .dcr-total .kpi-n { color: var(--success); font-size: clamp(32px, 3.2vw, 40px); }
+.dc-shell .dcr-ramas { display: grid; gap: 16px; }
+.dc-shell .dcr-brazo { position: relative; padding-left: 26px; }
+.dc-shell .dcr-brazo::before { content: ''; position: absolute; left: 0; width: 18px; border: solid var(--linea); border-width: 0 0 0 1.5px; }
+.dc-shell .dcr-brazo:first-child::before { top: 14px; bottom: -8px; border-top-width: 1.5px; border-top-left-radius: 10px; }
+.dc-shell .dcr-brazo:last-child::before { top: -8px; height: 22px; border-bottom-width: 1.5px; border-bottom-left-radius: 10px; }
+.dc-shell .dcr-rama { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dc-shell .dcr-n { min-width: 52px; font-size: 22px; line-height: 1; font-weight: 900; letter-spacing: -.02em; text-align: right; color: var(--c); }
+.dc-shell .dcr-rama:hover .dcr-riel { background: color-mix(in srgb, var(--c) 26%, transparent); }
+.dc-shell .dcr-rama:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: 3px; }
+.dc-shell .dcr-hojas { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; margin: 8px 0 0 6px; padding-left: 20px; }
+.dc-shell .dcr-hojas::before { content: ''; position: absolute; left: 0; top: -6px; width: 13px; height: 14px; border: solid var(--linea); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 8px; }
+.dc-shell .dcr-hoja { display: grid; gap: 6px; min-width: 0; }
+.dc-shell .dcr-hoja .dcr-rot { gap: 5px; font-size: 11.5px; color: var(--text-muted); }
+.dc-shell .dcr-hoja b { margin-left: auto; font-size: 14px; font-weight: 800; color: var(--text-on-surface); }
+.dc-shell .dcr-hoja .dcr-riel { height: 4px; }
+
+/* Close rate: el largo de la barra es la base. */
+.dc-shell .dcc { --c: var(--error); --cs: color-mix(in srgb, var(--error) 42%, transparent); display: grid; gap: 14px; }
+.dc-shell .dcc-ley, .dc-shell .dcc-fila { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px; align-items: baseline; gap: 0 6px; margin: 0; }
+.dc-shell .dcc-ley { margin-bottom: -12px; font-size: 11px; font-weight: 600; line-height: 1.3; color: var(--text-muted); text-align: right; white-space: nowrap; }
+.dc-shell .dcc-ley span:first-child { grid-column: 2; }
+.dc-shell .dcc-n, .dc-shell .dcc-s { text-align: right; line-height: 1.15; font-weight: 900; letter-spacing: -.02em; }
+.dc-shell .dcc-n { font-size: 25px; color: var(--error); }
+.dc-shell .dcc-s { font-size: 17px; color: color-mix(in srgb, var(--error) 60%, var(--text-on-surface)); }
+.dc-shell .dcc-riel { grid-column: 1 / -1; position: relative; display: block; height: 10px; margin-top: 6px; border-radius: 99px; background: var(--pista); overflow: hidden; }
+.dc-shell .dcc-riel i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--c); transform-origin: left; }
+.dc-shell .dcc-riel i.dcc-con { background: var(--cs); }
+
+@media (max-width: 560px) {
+    .dc-shell .dcr { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dc-shell .dcr-ramas { padding-left: 6px; }
+    .dc-shell .dcr-brazo { padding-left: 20px; }
+    .dc-shell .dcr-brazo::before { width: 13px; }
+    .dc-shell .dcr-brazo:first-child::before { top: -10px; border-top-width: 0; border-top-left-radius: 0; }
+    .dc-shell .dcr-brazo:first-child::after { content: ''; position: absolute; left: 0; top: 13px; width: 13px; border-top: 1.5px solid var(--linea); }
+    .dc-shell .dcr-hojas { gap: 12px; padding-left: 18px; }
+    .dc-shell .dcr-hoja .dcr-rot { font-size: 11px; }
+    .dc-shell .dcr-hoja b { font-size: 13px; }
+}

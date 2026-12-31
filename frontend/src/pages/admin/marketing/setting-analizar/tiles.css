@@ -32,26 +32,6 @@
 .dc-shell .sa-tiles button.mg-celda:hover b { color: var(--c); }
 .dc-shell .sa-tiles button.mg-celda:focus-visible { outline-offset: 4px; }
 
-/* Dos o tres tasas en una tarjeta (Show up y Close rate): nombre, tasa y sobre quiénes se calcula. */
-.dc-shell .sa-tiles .kpi-par, .dc-shell .sa-tiles .kpi-cifra:has(> .kpi-par--2) .mg-tira { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 14px; }
-.dc-shell .sa-tiles .kpi-par.kpi-par--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dc-shell .vista .tc-kpis.sa-tiles .kpi-par .kpi-n { font-size: clamp(25px, 2.3vw, 30px); line-height: 32px; }
-.dc-shell .vista .tc-kpis.sa-tiles .kpi-par--3 .kpi-n { font-size: clamp(28px, 2.7vw, 34px); }
-.dc-shell .sa-tiles .kpi-par--3 + .kpi-sub .mg-tira { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dc-shell .vista .tc-kpis.sa-tiles .kpi-par--3 .kpi-par-c + .kpi-par-c .kpi-n { font-size: clamp(20px, 1.9vw, 24px); }
-.dc-shell .vista .tc-kpis.sa-tiles .kpi-par + .kpi-sub:has(> .mg-tira) { margin-top: 12px; }
-.dc-shell .sa-tiles .kpi-par + .kpi-sub .mg-tira { padding-top: 12px; }
-.dc-shell .sa-tiles .kpi-par-c { display: grid; align-content: start; justify-items: start; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; text-align: left; }
-.dc-shell .sa-tiles .kpi-par--3 .kpi-par-c + .kpi-par-c { padding-left: 14px; border-left: 1px solid color-mix(in srgb, var(--text-on-surface) 10%, transparent); border-radius: 0; }
-.dc-shell .sa-tiles button.kpi-par-c { cursor: pointer; }
-.dc-shell .sa-tiles button.kpi-par-c:hover > b { text-decoration: underline; text-underline-offset: 3px; }
-.dc-shell .sa-tiles button.kpi-par-c:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: 2px; }
-.dc-shell .sa-tiles .kpi-par-c > b { font-size: 12.5px; line-height: 1.3; font-weight: 700; }
-.dc-shell .sa-tiles .kpi-par small { font-size: 11.5px; line-height: 1.35; font-weight: 600; color: var(--text-muted); }
-.dc-shell .sa-tiles .kpi-par small strong { display: block; font-weight: 700; color: var(--text-on-surface); }
-.dc-shell .sa-tiles .kpi-cifra:has(> .kpi-par) .mg-celda-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
-.dc-shell .sa-tiles .kpi-cifra:has(> .kpi-par) .mg-celda-val small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
-
 /* El recorrido de las agendas: a todo el ancho, debajo de las tarjetas. */
 .dc-shell .vista .tc-kpis.sa-tiles > .sa-rec { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 28px; }
 .dc-shell .sa-rec-via { display: grid; gap: 12px; min-width: 0; }
@@ -63,7 +43,7 @@
 .dc-shell .sa-rec-ley button > span { flex-basis: 100%; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
 .dc-shell .sa-rec-ley i { flex: none; width: 8px; height: 8px; border-radius: 3px; }
 .dc-shell .sa-rec-ley b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-.dc-shell .sa-rec-ley small, .dc-shell .sa-rec-paso small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-rec-ley small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .sa-rec-paso { display: grid; gap: 6px; padding: 10px 14px 10px 28px; border-left: 1px solid color-mix(in srgb, var(--text-on-surface) 10%, transparent); border-radius: 0 12px 12px 0; }
 .dc-shell .sa-rec-rot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
 .dc-shell .sa-rec-n { font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -.025em; color: var(--info); }
@@ -92,9 +72,6 @@
 }
 /* En el teléfono, cuatro datos van de a dos; tres entran en una fila. */
 @media (max-width: 560px) {
-    .dc-shell .sa-tiles .kpi-par.kpi-par--3 { gap: 0 8px; }
-    .dc-shell .sa-tiles .kpi-par--3 .kpi-par-c + .kpi-par-c { padding-left: 8px; }
-    .dc-shell .sa-tiles .kpi-par--3 small { font-size: 11px; white-space: nowrap; }
     .dc-shell .sa-tiles .mg-tira:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dc-shell .sa-tiles .mg-tira > .mg-celda:last-child:nth-child(odd):not(:first-child) { grid-column: auto; }
 }

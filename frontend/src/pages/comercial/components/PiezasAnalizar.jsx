@@ -134,12 +134,12 @@ export const bajarA = (id) => {
  * `cuenta` {a, b}: la tasa va sola y su «N de M» en un tooltip (Kerwin, 28/10/2026). El numerador abre la lista del
  * tile (`ver`) si la tiene; el denominador no tiene lista propia todavía y solo se lee.
  */
-/** `cifras` [{ rot, valor, parte, base, color, onClick }]: dos o tres tasas, cada una con su nombre arriba y su cuenta debajo. */
+/** `dibujo`: reemplaza a la cifra grande por un dibujo propio (las ramas del show up, las barras del close rate). */
 /**
  * `antes` (09/11/2026): la cifra del período comparado, `{ actual, previo, texto, vs, mejorBaja }`. Arriba a la
  * derecha va el cambio relativo y abajo, discreto y junto a los botones, «antes $7,811». Reemplaza a `delta`.
  */
-export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, humo, ver, baja, cuenta = null, antes = null }) => (
+export const Tile = ({ label, help, valor, dibujo = null, color, sub, delta, humo, ver, baja, cuenta = null, antes = null }) => (
     <section className="kpi caja">
         <Humo colores={humo} />
         <div className="kpi-cab">
@@ -159,20 +159,7 @@ export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, hum
             )}
         </div>
         <div className="kpi-cifra">
-            {cifras ? (
-                <div className={`kpi-par kpi-par--${cifras.length}`}>
-                    {cifras.map((c) => {
-                        const Tag = c.onClick ? 'button' : 'div';
-                        return (
-                            <Tag key={c.rot} className="kpi-par-c" title={c.titulo} {...(c.onClick ? { type: 'button', onClick: c.onClick } : {})}>
-                                <b>{c.rot}</b>
-                                <Cifra className="kpi-n" valor={c.valor} style={{ color: c.color || color }} />
-                                <small><strong>{c.parte}</strong> {c.base}</small>
-                            </Tag>
-                        );
-                    })}
-                </div>
-            ) : cuenta ? (
+            {dibujo || (cuenta ? (
                 <CifraConCuenta onVer={ver ? () => ver() : null}
                     cuenta={{ a: { t: cuenta.a, m: ver ? 'a' : null, titulo: label }, b: { t: cuenta.b, m: null } }}>
                     <Cifra className="kpi-n" valor={valor} style={{ color: color || v('text-on-surface') }} />
@@ -180,7 +167,7 @@ export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, hum
             ) : (
                 <Cifra tag="p" className="kpi-n" valor={valor}
                     style={{ color: color || v('text-on-surface') }} />
-            )}
+            ))}
             {/* La cuenta de la tasa, a la vista (ADR-W378): «41 de 58 agendas» y su barra. */}
             {cuenta?.frase && (
                 <p className="kpi-cuenta num">

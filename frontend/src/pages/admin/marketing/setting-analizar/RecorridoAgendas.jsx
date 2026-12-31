@@ -42,10 +42,10 @@ const RecorridoAgendas = ({ t, lista }) => {
                 </div>
             </div>
             {t.triage_asistieron > 0 && (
-                <button type="button" className="sa-rec-paso" onClick={lista('pasaron', 'Pasaron de triage a closing')} title="Ver la lista">
+                <button type="button" className="sa-rec-paso" onClick={lista('pasaron', 'Pasaron de triage a closing')}
+                    title={`${num(t.triage_pasaron)} de ${num(t.triage_asistieron)} que fueron al triage`}>
                     <span className="sa-rec-rot">Triage <ArrowRight size={13} aria-hidden="true" /> Closing</span>
                     <Cifra className="sa-rec-n" valor={`${Math.round(100 * paso)}%`} />
-                    <small>{num(t.triage_pasaron)} de {num(t.triage_asistieron)} que fueron al triage</small>
                 </button>
             )}
         </section>
