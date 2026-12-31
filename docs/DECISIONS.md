@@ -6379,3 +6379,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** eran 14 tarjetas sueltas en una grilla. Mario las clasificó y pasó el diseño «Home Learnation».
 - **Decisión:** cinco grupos fijos: Ventas (Comercial, Closing, Sales Max), Marketing (Workshop, Anuncios), Sistemas (Operaciones, Inbox, Thalamus, Simulador), Dirección (Finanzas, Talent) y Learning (Academy, Cortex, Leadership). Cada grupo es un edificio y una lámina; cada persona ve solo los grupos donde tiene algo y abre en el de su trabajo. «Simular a alguien» pasa a Simulador. La clasificación está en `pages/auth/ciudad/grupos.js`.
 - **Consecuencias:** Setting y Triage (en Ventas) y Producción (en Marketing) tienen lugar provisorio, marcado `sinUbicar`, hasta que Mario diga dónde van. Simulando o en modo liviano, la ciudad va quieta y sin desenfoque. El fondo a elección queda para el login y el Simulador.
+
+## ADR-W718: Setting, Triage y Producción, ubicadas en el Portal
+- **Fecha:** 2026-12-31 · **Subsistema:** Portal · **Estado:** implementado
+- **Contexto:** en el ADR-W717 quedaron en un lugar provisorio.
+- **Decisión:** Mario las confirmó donde estaban: Setting y Triage en Ventas, Producción en Marketing.
+- **Consecuencias:** se va la marca `sinUbicar` de `grupos.js`; en pantalla no cambia nada.

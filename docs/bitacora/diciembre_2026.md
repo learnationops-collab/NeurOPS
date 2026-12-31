@@ -2222,3 +2222,6 @@
 ### 31/12/2026 · Portal: las áreas en cinco grupos, con la ciudad (ADR-W717)
 - El Portal es una ciudad de noche con un edificio y una lámina por grupo: Ventas, Marketing, Sistemas, Dirección y Learning ([PortalCiudad.jsx](../../frontend/src/pages/auth/ciudad/PortalCiudad.jsx), [grupos.js](../../frontend/src/pages/auth/ciudad/grupos.js)).
 - «Simular a alguien» se llama Simulador, también en el menú ([DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
+
+### 31/12/2026 · Portal: Setting y Triage en Ventas, Producción en Marketing (ADR-W718)
+- Mario confirmó el lugar provisorio de las tres; en pantalla no cambia nada ([grupos.js](../../frontend/src/pages/auth/ciudad/grupos.js)).
