@@ -4,7 +4,8 @@ Las cifras de Closing (show up, presentación, tomadores de decisión, close rat
 SETTING DEL PERÍODO, por fecha de reunión (Mario, 17/12/2026: «de las llamadas que se tomaron, ¿cuál es el close rate?»).
 Antes eran las personas que AGENDARON en el período, y muchas todavía no habían tenido su llamada: el close rate salía bajo.
 Son las mismas llamadas de Setting que Closing (`conteo_agendas_service.personas(…, 'reunion')`, fuente setting), con las
-MISMAS filas (`ComercialService.filas_de_citas`). Cada persona cuenta una vez:
+MISMAS filas (`ComercialService.filas_de_citas`). Solo las de closing: las que atiende el triage van aparte, en el show up del
+triage y en el recorrido (`recorrido_agendas_service`, ADR-W719). Cada persona cuenta una vez:
 
   · base del show up: tuvo alguna llamada que ya pasó (con o sin reporte, como Closing);
   · asistió: se presentó a alguna (la llamada tomada); presentó: en alguna le mostraron la oferta;
@@ -20,7 +21,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, time
 
 from app.models import Appointment
-from app.services import anuncios_service, paises_lectura
+from app.services import anuncios_service, paises_lectura, recorrido_agendas_service
 
 TANDA = 500
 _CUENTAS = ('personas', 'base', 'asistieron', 'presentaron', 'decisores', 'con_dato_decisor', 'cierres', 'senas', 'cash_cierres')
@@ -147,7 +148,7 @@ def vista(desde, hasta):
     clave_de = {('p', u): f['clave'] for f in tablero['filas'] if f['clave'] for u in f.get('_agendadas') or [] if u}
     citas = _llamadas_de(desde, hasta, 'setting')
     _clave_de_llamadas(citas, clave_de)
-    por_persona = _por_persona(citas)
+    por_persona = _por_persona(recorrido_agendas_service.partir(citas)[0])
     cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
     de_clave = defaultdict(list)
     for u in por_persona:
@@ -180,6 +181,7 @@ def vista(desde, hasta):
     return {
         'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'moneda': tablero.get('moneda'),
         'total': {**total, 'cash_cierres': _r(total['cash_cierres']),
+                  **recorrido_agendas_service.resumen(citas, desde, hasta, ('setting',)),
                   **{k: (_r(v) if k in ('cash', 'gasto') else v) for k, v in tot_extra.items()}},
         'claves': claves,
         'paises': sorted(({'key': p, 'label': paises_lectura.ETIQUETAS.get(p, p), 'ventas': n, 'cash': _r(monto)}
@@ -188,17 +190,24 @@ def vista(desde, hasta):
     }
 
 
-def totales(desde, hasta, fuente='workshop'):
-    """Las mismas cifras de cierre, sin partir por palabra, para otra fuente (Workshop › Dashboard, Mario 17/12/2026):
-    show up, presentación, decisores, close rate por llamada tomada y por presentación, y ticket de los que cerraron.
-    `comisiones`: la del closer (Workshop no tiene setter), para el ROI."""
-    from app.services.commission_service import CLOSER_RATE
-    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'fuente': fuente,
-            'total': _total_de(desde, hasta, fuente), 'comisiones': {'closer': CLOSER_RATE, 'setter': 0}}
-
-
-def _total_de(desde, hasta, fuente):
-    por_persona = _por_persona(_llamadas_de(desde, hasta, fuente))
+def _total(citas, desde, hasta, fuentes):
+    por_persona = _por_persona(recorrido_agendas_service.partir(citas)[0])
     cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
     c = _sumar(list(por_persona), por_persona, cash)
-    return {**c, 'cash_cierres': _r(c['cash_cierres'])}
+    return {**c, 'cash_cierres': _r(c['cash_cierres']), **recorrido_agendas_service.resumen(citas, desde, hasta, fuentes)}
+
+
+def totales(desde, hasta, fuente='workshop'):
+    """Las mismas cifras de cierre, sin partir por palabra, para Workshop › Dashboard y para General (`todos`: Setting y Workshop
+    juntos, cada persona una vez, y cada una en `por_fuente` para comparar su close rate). `comisiones`: las de cada fuente, para
+    el ROI (Workshop no tiene setter)."""
+    from app.services.commission_service import CLOSER_RATE, SETTER_RATE
+    fuentes = recorrido_agendas_service.FUENTES[fuente]
+    citas = {f: _llamadas_de(desde, hasta, f) for f in fuentes}
+    comisiones = {'setting': {'closer': CLOSER_RATE, 'setter': SETTER_RATE}, 'workshop': {'closer': CLOSER_RATE, 'setter': 0}}
+    salida = {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'fuente': fuente,
+              'total': _total([a for f in fuentes for a in citas[f]], desde, hasta, fuentes),
+              'comisiones': comisiones if len(fuentes) > 1 else comisiones[fuente]}
+    if len(fuentes) > 1:
+        salida['por_fuente'] = {f: _total(citas[f], desde, hasta, (f,)) for f in fuentes}
+    return salida

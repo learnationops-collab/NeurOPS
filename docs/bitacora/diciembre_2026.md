@@ -2234,3 +2234,9 @@
 ### 31/12/2026 · Anuncios: Show up y Close rate en dos tarjetas
 - En Setting, Workshop y General, «Presentación» deja de ser una tarjeta: Show up muestra agendas, decisores y presentación; «Close rate by call», por presentación y con seña (el ticket queda solo en Cash collected) ([Cierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/Cierre.jsx)). En Workshop, el botón de profundizar baja a «Quién agenda y quién compra».
 - Tarjetas rediseñadas: dos filas de tres (la plata arriba, el recorrido abajo), rótulos sin cortar, barra solo en los porcentajes y el aura de un solo color ([tiles.css](../../frontend/src/pages/admin/marketing/setting-analizar/tiles.css)).
+
+### 31/12/2026 · Anuncios: el triage deja de contar en el close rate (ADR-W719)
+- Decisores, presentación y close rate cuentan solo llamadas de closers en Setting, Workshop y General. Show up muestra el total y, debajo, closers y triage. Close rate, by call y por presentación, con y sin seña ([TilesCierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/TilesCierre.jsx), [setting_cierre_service.py](../../app/services/setting_cierre_service.py)).
+- Nuevo «Recorrido de las agendas»: closing directo, por triage, solo triage y sin su llamada, con el paso de triage a closing ([RecorridoAgendas.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/RecorridoAgendas.jsx), [recorrido_agendas_service.py](../../app/services/recorrido_agendas_service.py)).
+- En General, Show up y Close rate quedaban cargando desde el ADR-W692: vuelven a pedir sus datos ([Resultados.jsx](../../frontend/src/pages/admin/marketing/unificado/Resultados.jsx)).
+- Workshop: «Del anuncio a la venta, por país» se ve en flujo animado o en tabla, y las dos tablas se ordenan tocando el título de cada columna ([FlujoPaises.jsx](../../frontend/src/pages/admin/marketing/workshop-publico/FlujoPaises.jsx), [orden.jsx](../../frontend/src/pages/admin/marketing/workshop-publico/orden.jsx)).

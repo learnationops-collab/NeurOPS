@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
-import { BarChart3, CalendarCheck, Coins, Crown, Presentation, Rows } from 'lucide-react';
-import { Select, SkeletonKpi, SkeletonPanel } from '../../../../components/standard';
+import { BarChart3, Rows } from 'lucide-react';
+import { Select, SkeletonPanel } from '../../../../components/standard';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
-import { Fichas } from '../../../comercial/components/MiniGraficos';
-import { Panel, PanelCab, Tabs, Tile, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
+import { Panel, PanelCab, Tabs, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
 import api from '../../../../services/api';
+import TilesCierre, { EsqueletoCierre } from './TilesCierre';
 import { div, num, usd } from './cuentas';
-import './tiles.css';
 import './cierre.css';
 
 const pedirCierre = (desde, hasta, config = {}) =>
@@ -19,7 +18,7 @@ const p0 = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
  * la de todo Setting. `mejor: 'bajo'` no hay: todas suben cuando van bien. `base`: lo mínimo para que la tasa diga algo.
  */
 const CIFRAS = [
-    { key: 'show_up', rot: 'Show up', color: 'success', a: 'asistieron', b: 'base', de: 'se presentaron de', sobre: 'agendas que ya pasaron', base: 3 },
+    { key: 'show_up', rot: 'Show up closers', color: 'success', a: 'asistieron', b: 'base', de: 'se presentaron de', sobre: 'agendas que ya pasaron', base: 3 },
     { key: 'presentacion', rot: 'Presentación', color: 'info', a: 'presentaron', b: 'asistieron', de: 'vieron la oferta de', sobre: 'presentes', base: 3 },
     { key: 'decisores', rot: 'Tomadores de decisión', color: 'brand-secondary', a: 'decisores', b: 'con_dato_decisor', de: 'con el que decide, de', sobre: 'presentes con dato', base: 3 },
     { key: 'close', rot: 'Close rate', color: 'error', a: 'cierres', b: 'asistieron', de: 'compraron de', sobre: 'presentes', base: 3 },
@@ -33,42 +32,6 @@ const valorDe = (c, x) => (c.suma ? x[c.a] : div(x[c.a], x[c.b]));
 const texto = (c, val) => (c.plata ? usd(val) : p0(val));
 const UNO = { ventas: 'venta', presentes: 'presente', 'presentes con dato': 'presente con dato', entrantes: 'entrante', 'agendas que ya pasaron': 'agenda que ya pasó' };
 const sobre = (c, n) => (n === 1 ? UNO[c.sobre] || c.sobre : c.sobre);
-
-/**
- * Show up y close rate de las llamadas del período (por fecha de reunión, Mario 17/12/2026), en dos tarjetas (Mario 31/12/2026):
- * en la llamada (agendas, decisores, presentación) y cómo cierra (por presentación, con seña). El ticket está en Cash collected.
- * `baja`: el panel al que
- * baja el botón de profundizar; sin él, no hay botón.
- * Van sueltas: la grilla (`.sa-tiles`) la pone quien las usa.
- */
-export const TilesCierre = ({ t, ver, de = 'Setting', baja }) => (
-    <>
-        <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
-            help={`De las personas con llamada de ${de} en el período que ya pasó (con o sin reporte), cuántas se presentaron: ${num(t.asistieron)} de ${num(t.base)}. Agendas: esas personas, por la fecha de la llamada. Decisores: presentes que estaban con el que decide, sobre los que el closer respondió. Presentación: presentes a los que se les mostró la oferta.`}
-            humo={[v('success')]} baja={baja}
-            ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
-            sub={<Fichas cols={3} items={[
-                { clave: 'ag', Icono: CalendarCheck, rot: 'Agendas', valor: num(t.base), color: v('success'),
-                    titulo: `${num(t.asistieron)} de ${num(t.base)} se presentaron · ${num(t.personas)} con llamada en el período` },
-                { clave: 'dec', Icono: Crown, rot: 'Decisores', pct: 100 * (div(t.decisores, t.con_dato_decisor) || 0), base: t.con_dato_decisor, color: v('brand-secondary'),
-                    titulo: `${t.decisores} de ${t.con_dato_decisor} con el dato · ${t.asistieron - t.con_dato_decisor} sin responder` },
-                { clave: 'pre', Icono: Presentation, rot: 'Presentación', pct: 100 * (div(t.presentaron, t.asistieron) || 0), base: t.asistieron, color: v('info'),
-                    titulo: `${t.presentaron} de ${t.asistieron} presentes vieron la oferta` },
-            ]} />} />
-        <Tile label="Close rate by call" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
-            help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Por presentación: sobre los que vieron la oferta. Con seña: contando también a los que dejaron seña."
-            humo={[v('error')]} baja={baja}
-            ver={ver && (() => ver('ventas', { titulo: `Ventas de ${de}` }))}
-            sub={<Fichas cols={2} items={[
-                { clave: 'cp', Icono: Presentation, rot: 'Por presentación', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
-                    titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
-                { clave: 'sn', Icono: Coins, rot: 'Con seña', pct: 100 * (div(t.cierres + t.senas, t.asistieron) || 0), base: t.asistieron, color: v('brand-secondary'),
-                    titulo: `${t.cierres} ventas y ${t.senas} señas de ${t.asistieron} presentes` },
-            ]} />} />
-    </>
-);
-
-export const EsqueletoCierre = () => [0, 1].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />);
 
 const ORDEN = [{ value: 'cifra', label: 'Mejor a peor' }, { value: 'volumen', label: 'Más agendas' }];
 
@@ -154,7 +117,7 @@ const PorClave = ({ c: d, ver }) => {
     return (
         <Panel id="p-cierre-claves" cab={(
             <PanelCab titulo="Desde la agenda, por palabra clave"
-                ayuda="Lo que pasa después de agendar, por la palabra que trajo a cada persona: show up, presentación, tomadores de decisión, close rate y ticket. La línea blanca es Setting entero; en verde, las palabras que lo superan. Las de poca base van al final, en gris. Tocá una para ver sus agendas o sus ventas.">
+                ayuda="Lo que pasa después de agendar, por la palabra que trajo a cada persona: show up, presentación, tomadores de decisión, close rate y ticket. Son las llamadas con closers: las del triage no entran. La línea blanca es Setting entero; en verde, las palabras que lo superan. Las de poca base van al final, en gris. Tocá una para ver sus agendas o sus ventas.">
                 <span className="sa-ck-ctrl">
                     {vista === 'ranking' && (
                         <Select size="sm" label="Cifra" value={cifra} onChange={setCifra}
@@ -186,7 +149,7 @@ const Cierre = ({ rango, version, ver, parte, antes }) => {
     const { datos: d, error } = useDatosCacheados(`mk:setting-cierre:${rango.desde}:${rango.hasta}`,
         (signal) => pedirCierre(rango.desde, rango.hasta, { signal }), { version });
     if (error && !d) return null;
-    if (parte === 'tiles') return <div className="tc-kpis sa-tiles">{antes}{d ? <TilesCierre t={d.total} ver={ver} baja="p-cierre-claves" /> : <EsqueletoCierre />}</div>;
+    if (parte === 'tiles') return <div className="tc-kpis sa-tiles">{antes}{d ? <TilesCierre t={d.total} fuente="setting" rango={rango} ver={ver} baja="p-cierre-claves" /> : <EsqueletoCierre />}</div>;
     if (!d) return <SkeletonPanel className="panel" rows={6} rowHeight={40} step={2} />;
     return <PorClave c={d} ver={ver} />;
 };

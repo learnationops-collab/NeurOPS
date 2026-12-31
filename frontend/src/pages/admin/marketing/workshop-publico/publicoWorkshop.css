@@ -13,6 +13,16 @@
 .dc-shell .wp-tabla small { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .wp-nada { display: block; padding: 0 10px; color: var(--text-muted); text-align: right; }
 
+/* El título de cada columna la ordena; la flecha se ve en la activa y al pasar. */
+.dc-shell .wp-tabla th.wp-th { padding: 0; }
+.dc-shell .wp-th button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; min-height: 32px; padding: 4px 8px; border-radius: 8px; color: inherit; }
+.dc-shell .wp-th.wp-izq button { flex-direction: row-reverse; }
+.dc-shell .wp-th button:hover { color: var(--text-on-surface); background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .wp-th svg { flex: none; opacity: 0; }
+.dc-shell .wp-th button:hover svg { opacity: .55; }
+.dc-shell .wp-th button[data-activo] { color: var(--text-on-surface); font-weight: 800; }
+.dc-shell .wp-th button[data-activo] svg { opacity: 1; }
+
 /* La parte de cada país en cada paso: un solo color, más fuerte cuanto más pesa. */
 .dc-shell .wp-c { height: 42px; border-radius: 8px; background: color-mix(in srgb, var(--info) var(--p, 0%), transparent); }
 .dc-shell .wp-c > button, .dc-shell .wp-c > span:not(.wp-nada) { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; padding: 11px 10px; border-radius: 8px; }
@@ -21,6 +31,42 @@
 .dc-shell .wp-c .ui-skel-bone { margin-left: auto; margin-right: 10px; }
 .dc-shell .wp-tabla td.wp-n { padding: 0 10px; font-weight: 800; white-space: nowrap; }
 .dc-shell .wp-tabla tfoot th, .dc-shell .wp-tabla tfoot td.wp-n { padding-top: 10px; padding-bottom: 6px; color: var(--text-on-surface); font-weight: 800; }
+
+/* El flujo por país: las cintas, los bloques con su parte y los puntos que corren. */
+.dc-shell .wf { display: grid; gap: 16px; }
+.dc-shell .wf button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.dc-shell .wf button:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: 2px; }
+.dc-shell .wf-paises { display: flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .wf .wf-pais { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 4px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    background: color-mix(in srgb, var(--c) 12%, transparent); transition: background .16s ease-out; }
+.dc-shell .wf-pais > i { width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
+.dc-shell .wf-pais em { font-style: normal; }
+.dc-shell .wf-pais b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.dc-shell .wf .wf-pais:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+.dc-shell .wf .wf-pais[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 34%, transparent); }
+.dc-shell .wf-pasos { display: flex; justify-content: space-between; }
+.dc-shell .wf-paso { display: grid; justify-items: center; gap: 1px; width: var(--b); padding: 4px 0; border-radius: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.dc-shell .wf-paso span { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .wf-paso b { font-size: 16px; font-weight: 800; white-space: nowrap; }
+.dc-shell .wf-paso small { min-height: 15px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .wf button.wf-paso:hover { background: color-mix(in srgb, var(--text-on-surface) 7%, transparent); }
+.dc-shell .wf-lienzo { position: relative; min-width: 0; }
+.dc-shell .wf-lienzo svg { display: block; overflow: visible; }
+.dc-shell .wf-cinta { cursor: pointer; transition: opacity .2s ease-out; }
+.dc-shell .wf-tela { fill: var(--c); opacity: .3; transition: opacity .2s ease-out; }
+.dc-shell .wf-bloque { fill: var(--c); }
+.dc-shell .wf-pct { fill: #fff; font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.dc-shell .wf-corre { fill: none; stroke: color-mix(in srgb, var(--c) 45%, #fff); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 88; pointer-events: none;
+    animation: wf-corre 2.6s linear infinite; animation-delay: calc(var(--i) * -430ms); }
+.dc-shell .wf-on .wf-tela { opacity: .6; }
+.dc-shell .wf-off { opacity: .16; }
+.dc-shell .wf-off .wf-corre { animation-play-state: paused; }
+@keyframes wf-corre { from { stroke-dashoffset: 88; } to { stroke-dashoffset: 0; } }
+.dc-shell .wf--baja { grid-template-columns: 84px minmax(0, 1fr); gap: 14px 8px; }
+.dc-shell .wf--baja .wf-paises { grid-column: 1 / -1; }
+.dc-shell .wf--baja .wf-pasos { flex-direction: column; justify-content: flex-start; gap: 0; }
+.dc-shell .wf--baja .wf-paso { justify-items: start; align-content: start; width: 100%; height: 62px; padding: 0; text-align: left; }
+.dc-shell .wf--baja .wf-paso b { font-size: 14px; }
 
 /* Quién agenda y quién compra */
 .dc-shell .wp-tabla--quien { border-spacing: 0 2px; }
@@ -81,5 +127,5 @@
     .dc-shell .wp-cl { grid-template-columns: 122px minmax(0, 1fr) 46px 62px; gap: 6px; }
     .dc-shell .wp-cl .wp-barra { grid-template-columns: minmax(10px, 1fr) 20px; gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { .dc-shell .wp-barra > i { animation: none; } }
-html[data-efectos="no"] .dc-shell .wp-barra > i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dc-shell .wp-barra > i, .dc-shell .wf-corre { animation: none; } }
+html[data-efectos="no"] .dc-shell :is(.wp-barra > i, .wf-corre) { animation: none; }

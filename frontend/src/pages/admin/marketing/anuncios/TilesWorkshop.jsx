@@ -1,28 +1,24 @@
 import { Banknote, CalendarCheck, Coins, Inbox, PiggyBank, Repeat, ShoppingBag, Sparkles, Ticket } from 'lucide-react';
 import { SkeletonKpi } from '../../../../components/standard';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
-import api from '../../../../services/api';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Tile, v } from '../../../comercial/components/PiezasAnalizar';
-import { EsqueletoCierre, TilesCierre } from '../setting-analizar/Cierre';
+import TilesCierre, { EsqueletoCierre, pedirCierreDe } from '../setting-analizar/TilesCierre';
 import { colorRoas, div, num, roas, usd, veces } from '../setting-analizar/cuentas';
 import '../setting-analizar/analizarSetting.css';
 import '../setting-analizar/cierre.css';
-
-const pedirCierre = (desde, hasta, config = {}) =>
-    api.get('/marketing/anuncios/workshop/cierre', { params: { desde, hasta }, ...config }).then((r) => r.data);
 
 /**
  * Workshop › Dashboard (Mario, 17/12/2026), con la forma del de Setting (`tiles.css`). Arriba, la plata: costo por agenda y por
  * venta, Cash collected (todo lo cobrado de clientes de Workshop, por origen y en neto, como «Ingresos por fuente») partido en new
  * cash, señas y cuotas con el ticket, y ROAS (new cash ÷ gasto) con ROI e inversión. Abajo, el recorrido: leads entrantes y costo
- * por lead, y lo que pasa en las llamadas del período: show up (con decisores y presentación) y close rate
+ * por lead, y lo que pasa en las llamadas del período: show up (closers y triage), close rate y el recorrido
  * (`setting_cierre_service.totales`).
  * `fuente`: la fila «workshop» de `fuentes_service`. `onVer(metrica, titulo)` abre la lista de esa cifra.
  */
 const TilesWorkshop = ({ fuente: f, desde, hasta, version = 0, onVer }) => {
-    const { datos: cierre } = useDatosCacheados(`mk:workshop-cierre:${desde}:${hasta}`,
-        (signal) => pedirCierre(desde, hasta, { signal }), { version });
+    const { datos: cierre } = useDatosCacheados(`mk:cierre:workshop:${desde}:${hasta}`,
+        (signal) => pedirCierreDe('workshop', desde, hasta, { signal }), { version });
     if (!f) {
         return <div className="tc-kpis sa-tiles">{[0, 1, 2, 3, 4, 5].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>;
     }
@@ -76,7 +72,7 @@ const TilesWorkshop = ({ fuente: f, desde, hasta, version = 0, onVer }) => {
                     { clave: 'ag', Icono: CalendarCheck, rot: 'Agendas', valor: num(f.agendas), color: v('brand-secondary'),
                         onClick: () => onVer('agendas', 'Agendas de Workshop') },
                 ]} />} />
-            {cierre ? <TilesCierre t={cierre.total} ver={ver} de="Workshop" baja="p-ws-quien" /> : <EsqueletoCierre />}
+            {cierre ? <TilesCierre t={cierre.total} fuente="workshop" rango={{ desde, hasta }} ver={ver} baja="p-ws-quien" /> : <EsqueletoCierre />}
         </div>
     );
 };

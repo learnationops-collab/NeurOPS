@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { Panel, PanelCab, Tabs, Vacio } from '../../../comercial/components/PiezasAnalizar';
 import { BANDERA, div, num, usd } from '../setting-analizar/cuentas';
 import { POCOS, SIN, lecturaCierre, pctDe, suma } from './datos';
+import { ThOrden, useOrden } from './orden';
 
+const VALORES = {
+    agendas: (f) => f.agendas || null, show_up: (f) => div(f.presentes, f.llamadas), close: (f) => div(f.cierres, f.presentes),
+    ventas: (f) => f.ventas || null, cash: (f) => f.cash || null, ticket: (f) => div(f.cash_ventas, f.ventas),
+};
 const COLOR_ESTADO = { asistio: 'var(--success)', no_show: 'var(--error)', cancelada: 'var(--warning)', pendiente: 'var(--text-muted)' };
 
 /** Cómo terminaron las agendas del período: una barra partida y su leyenda, que abre cada lista. */
@@ -47,7 +52,8 @@ const Tasa = ({ a, b, ref0, onClick, que }) => {
 const QuienCompra = ({ d, ver }) => {
     const [corte, setCorte] = useState('segmento');
     const { filas: todas, label } = d.cortes.find((c) => c.key === corte);
-    const filas = todas.filter((f) => f.agendas || f.llamadas || f.cash);
+    const { filas, orden, tocar } = useOrden(todas.filter((f) => f.agendas || f.llamadas || f.cash), VALORES);
+    const th = (k, rot, className) => <ThOrden k={k} orden={orden} tocar={tocar} className={className}>{rot}</ThOrden>;
     const t = Object.fromEntries(['agendas', 'llamadas', 'presentes', 'cierres', 'ventas', 'cash', 'cash_ventas'].map((k) => [k, suma(filas, k)]));
     const max = Math.max(...filas.map((f) => f.agendas), 1);
     const maxCash = Math.max(...filas.map((f) => f.cash), 1);
@@ -55,7 +61,7 @@ const QuienCompra = ({ d, ver }) => {
     const abrir = (que, rot, f) => () => ver(que, { corte, valor: f.key, titulo: `${rot} · ${f.label}` });
     return (
         <Panel id="p-ws-quien" cab={
-            <PanelCab titulo="Quién agenda y quién compra" ayuda="Etapa, examen, inversión y quién decide: lo que respondieron al agendar. Agendas: las de la tarjeta, por la fecha en que se crearon. Show up y close rate: las personas que tuvieron su llamada en el período, como las tarjetas, por eso pueden no coincidir con las agendas creadas; en verde o rojo contra el promedio de Workshop, si el grupo tiene al menos 8. Ticket: pay in full y split ÷ ventas. Cada cifra abre su lista.">
+            <PanelCab titulo="Quién agenda y quién compra" ayuda="Etapa, examen, inversión y quién decide: lo que respondieron al agendar. Agendas: las de la tarjeta, por la fecha en que se crearon; en «Cómo van», se presentaron al triage o a un closer. Show up y close rate: las personas que tuvieron su llamada con un closer en el período (el triage no entra), como las tarjetas, por eso pueden no coincidir con las agendas creadas; en verde o rojo contra el promedio de Workshop, si el grupo tiene al menos 8. Ticket: pay in full y split ÷ ventas. Cada título ordena y cada cifra abre su lista.">
                 <Tabs valor={corte} onChange={setCorte} aria="Agrupar por" ops={d.cortes.map((c) => [c.key, c.label])} />
             </PanelCab>
         }>
@@ -66,8 +72,8 @@ const QuienCompra = ({ d, ver }) => {
                         <table className="wp-tabla wp-tabla--quien">
                             <thead>
                                 <tr>
-                                    <th scope="col">{label}</th><th scope="col" className="wp-izq">Agendas</th><th scope="col">Show up</th><th scope="col">Close rate</th>
-                                    <th scope="col">Ventas</th><th scope="col" className="wp-izq">Cash</th><th scope="col">Ticket</th>
+                                    <th scope="col">{label}</th>{th('agendas', 'Agendas', 'wp-izq')}{th('show_up', 'Show up')}{th('close', 'Close rate')}
+                                    {th('ventas', 'Ventas')}{th('cash', 'Cash', 'wp-izq')}{th('ticket', 'Ticket')}
                                 </tr>
                             </thead>
                             <tbody>

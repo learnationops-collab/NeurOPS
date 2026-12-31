@@ -4,8 +4,8 @@ los que compran y los que entran a la clase.
 Cada columna sale del mismo código que la tarjeta de arriba, así que suma lo mismo que ella:
 
   · agendas: `conteo_agendas_service.personas` en la base elegida (la tarjeta «Agendas»);
-  · llamadas, presentes, presentaciones y cierres: `setting_cierre_service` (Show up, Presentación y Close rate), por
-    fecha de reunión y una vez por persona;
+  · llamadas, presentes, presentaciones y cierres: `setting_cierre_service` (el show up de los closers, Presentación y
+    Close rate), solo llamadas de closing, por fecha de reunión y una vez por persona;
   · ventas, new cash y cash collected: los cobros de `segmentos_marketing_service.hechos` (la tarjeta «Cash collected»).
 
 El país es el del WhatsApp (`paises_lectura`), el segmento el de `segmentos_lectura` y el perfil lo que la persona respondió
@@ -22,7 +22,7 @@ from app import db
 from app.models import Client, WorkshopAsistente, WorkshopEvent
 from app.services import conteo_agendas_service, fuentes_registros_service, paises_lectura, segmentos_lectura
 from app.services import formulario_respuestas as fr
-from app.services import segmentos_marketing_service, setting_cierre_service, workshop_sala_service
+from app.services import recorrido_agendas_service, segmentos_marketing_service, setting_cierre_service, workshop_sala_service
 
 SIN = 'sin'
 CORTES = {'pais': 'País', 'segmento': 'Segmento', 'etapa': 'Etapa', 'examen': 'Examen', 'inversion': 'Inversión', 'decide': 'Quién decide'}
@@ -149,7 +149,7 @@ def _datos(desde, hasta, base):
         return guardado[1]
     agendas = [{'id': str(p['agenda_id']), 'quien': _quien_de_agenda(p), 'estado': _estado(p)}
                for p in conteo_agendas_service.personas(desde, hasta, base) if p['fuente'] == 'workshop']
-    citas = setting_cierre_service._llamadas_de(desde, hasta, 'workshop')
+    citas = recorrido_agendas_service.partir(setting_cierre_service._llamadas_de(desde, hasta, 'workshop'))[0]
     por_persona = setting_cierre_service._por_persona(citas)
     citas_de = defaultdict(list)
     for a in citas:
@@ -253,7 +253,7 @@ _COLUMNAS_CLASE = [
     {'key': 'pais', 'header': 'País', 'tipo': 'texto', 'ancho': 'minmax(110px,1fr)'},
     {'key': 'reconocida', 'header': 'Cómo se reconoció', 'tipo': 'texto', 'ancho': 'minmax(140px,1fr)'},
 ]
-_DE_LLAMADAS = {'llamadas': ('base', 'con llamada que ya pasó'), 'presentes': ('asistio', 'se presentaron'),
+_DE_LLAMADAS = {'llamadas': ('base', 'con llamada de closing que ya pasó'), 'presentes': ('asistio', 'se presentaron'),
                 'presentaron': ('presento', 'vieron la oferta'), 'cierres': ('cierre', 'compraron')}
 _DE_COBROS = {'ventas': 'ventas', 'cash_ventas': 'ventas', 'new_cash': 'new_cash', 'cash': 'cash_total'}
 

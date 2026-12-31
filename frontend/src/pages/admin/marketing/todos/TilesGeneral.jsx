@@ -1,7 +1,7 @@
 import { Banknote, CalendarCheck, Coins, Inbox, PiggyBank, Repeat, ShoppingBag, Sparkles, Ticket, TrendingUp } from 'lucide-react';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Tile, v } from '../../../comercial/components/PiezasAnalizar';
-import { EsqueletoCierre, TilesCierre } from '../setting-analizar/Cierre';
+import TilesCierre, { EsqueletoCierre } from '../setting-analizar/TilesCierre';
 import { colorRoas, div, num, roas, usd, veces } from '../setting-analizar/cuentas';
 import { SETTING, WORKSHOP } from './comparacion';
 import '../setting-analizar/analizarSetting.css';
@@ -16,7 +16,7 @@ const COMISION = { setting: { closer: 0.1, setter: 0.08 }, workshop: { closer: 0
  * dice debajo cuánto pone cada fuente; esas fichas abren su lista. Abajo, las llamadas de las dos fuentes del período (no se
  * parten por segmento: con un segmento elegido, `sinLlamadas` las oculta).
  */
-const TilesGeneral = ({ setting: s, workshop: w, cierre, sinLlamadas, onVer }) => {
+const TilesGeneral = ({ setting: s, workshop: w, cierre, rango, sinLlamadas, onVer }) => {
     const g = Object.fromEntries(SUMAN.map((k) => [k, (s[k] || 0) + (w[k] || 0)]));
     const com = cierre?.comisiones || COMISION;
     const neto = (f, c) => (f.cash_total || 0) * (1 - c.closer - c.setter);
@@ -63,7 +63,7 @@ const TilesGeneral = ({ setting: s, workshop: w, cierre, sinLlamadas, onVer }) =
                     lado('ls', Inbox, SETTING, num(s.leads), 'leads', 'Leads'),
                     lado('lw', Inbox, WORKSHOP, num(w.leads), 'leads', 'Leads'),
                 ]} />} />
-            {sinLlamadas ? null : cierre ? <TilesCierre t={cierre.total} de="Setting y Workshop" /> : <EsqueletoCierre />}
+            {sinLlamadas ? null : cierre ? <TilesCierre t={cierre.total} fuente="todos" rango={rango} /> : <EsqueletoCierre />}
         </div>
     );
 };

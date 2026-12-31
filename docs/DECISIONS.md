@@ -6385,3 +6385,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** en el ADR-W717 quedaron en un lugar provisorio.
 - **Decisión:** Mario las confirmó donde estaban: Setting y Triage en Ventas, Producción en Marketing.
 - **Consecuencias:** se va la marca `sinUbicar` de `grupos.js`; en pantalla no cambia nada.
+
+## ADR-W719: Show up de closers y de triage por separado, y el recorrido de las agendas
+- **Fecha:** 2026-12-31 · **Subsistema:** Marketing (Anuncios) · **Estado:** implementado
+- **Contexto:** las tarjetas de Setting y Workshop contaban juntas las llamadas de closers y las de triage. Quien solo habló con el triage figuraba como presente en la venta: en diciembre, Workshop mostraba un close rate de 25% (12 de 48) y era 38% (12 de 32). Closing ya las separaba (ADR-W188).
+- **Decisión:** decisores, presentación, close rate, la tabla por palabra clave y los paneles por país y perfil cuentan solo llamadas de closers, con la misma regla de Closing (`triage_service.es_de_triage`). «Show up» junta las dos llamadas (presentes ÷ llamadas que ya pasaron) y debajo muestra la de cada una. «Close rate» muestra cuatro cifras: by call y por presentación, cada una con y sin seña. «Recorrido de las agendas» reparte a cada persona en closing directo, closing por triage, solo triage o sin su llamada todavía, y dice qué parte de los que fueron al triage pasó a closing. Lo calcula `recorrido_agendas_service`; cada cifra abre su lista.
+- **También:** General volvió a pedir estas cifras. Desde el ADR-W692 esas tarjetas quedaban cargando y la fila «Close rate» de Métrica por métrica, vacía.
+- **Límites:** el show up grande es sobre llamadas: quien tuvo las dos cuenta en cada una. En Setting puede haber llamadas del período agendadas antes, así que su recorrido no suma exacto las agendas creadas.
+- **Consecuencias:** sin migración. `/workshop/cierre` pasa a `/cierre/<setting|workshop|todos>`, con `/lista`.

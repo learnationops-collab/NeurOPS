@@ -138,7 +138,7 @@ export const bajarA = (id) => {
  * `antes` (09/11/2026): la cifra del período comparado, `{ actual, previo, texto, vs, mejorBaja }`. Arriba a la
  * derecha va el cambio relativo y abajo, discreto y junto a los botones, «antes $7,811». Reemplaza a `delta`.
  */
-export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, cuenta = null, antes = null }) => (
+export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, humo, ver, baja, cuenta = null, antes = null }) => (
     <section className="kpi caja">
         <Humo colores={humo} />
         <div className="kpi-cab">
@@ -158,7 +158,15 @@ export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, c
             )}
         </div>
         <div className="kpi-cifra">
-            {cuenta ? (
+            {cifras ? (
+                <div className="kpi-par">
+                    {cifras.map((c) => (
+                        <p key={c.rot} title={c.titulo}>
+                            <Cifra className="kpi-n" valor={c.valor} style={{ color }} /><small>{c.rot}</small>
+                        </p>
+                    ))}
+                </div>
+            ) : cuenta ? (
                 <CifraConCuenta onVer={ver ? () => ver() : null}
                     cuenta={{ a: { t: cuenta.a, m: ver ? 'a' : null, titulo: label }, b: { t: cuenta.b, m: null } }}>
                     <Cifra className="kpi-n" valor={valor} style={{ color: color || v('text-on-surface') }} />

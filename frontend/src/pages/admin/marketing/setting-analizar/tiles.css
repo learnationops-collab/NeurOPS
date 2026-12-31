@@ -1,5 +1,5 @@
 /* Los tiles de Setting, Workshop y General (Mario, 31/12/2026): dos filas de tres sobre las mismas columnas. Arriba la plata
-   (costos, Cash collected más ancho, ROAS); abajo el recorrido (leads o conversaciones, show up, close rate). */
+   (costos, Cash collected más ancho, ROAS); abajo el recorrido (leads o conversaciones, show up, close rate) y, a todo el ancho, el de las agendas. */
 .dc-shell .tc-kpis.sa-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); }
 /* General con un segmento elegido no tiene llamadas: quedan cuatro, de a dos. */
 .dc-shell .sa-tiles.sa-tiles--par { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -32,6 +32,31 @@
 .dc-shell .sa-tiles button.mg-celda:hover b { color: var(--c); }
 .dc-shell .sa-tiles button.mg-celda:focus-visible { outline-offset: 4px; }
 
+/* Dos cifras del mismo peso (los dos close rate), cada una sobre su columna del detalle. */
+.dc-shell .sa-tiles .kpi-par, .dc-shell .sa-tiles .kpi-cifra:has(> .kpi-par) .mg-tira { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 14px; }
+.dc-shell .vista .tc-kpis.sa-tiles .kpi-par .kpi-n { font-size: clamp(25px, 2.3vw, 30px); line-height: 34px; }
+.dc-shell .sa-tiles .kpi-par p { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; }
+.dc-shell .sa-tiles .kpi-par small { width: min-content; font-size: 10.5px; line-height: 1.2; font-weight: 600; color: var(--text-muted); }
+
+/* El recorrido de las agendas: a todo el ancho, debajo de las tarjetas. */
+.dc-shell .vista .tc-kpis.sa-tiles > .sa-rec { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 28px; }
+.dc-shell .sa-rec-via { display: grid; gap: 12px; min-width: 0; }
+.dc-shell .sa-rec-barra { display: flex; gap: 2px; height: 14px; transform-origin: left; }
+.dc-shell .sa-rec-barra > i { flex-basis: 0; min-width: 4px; border-radius: 4px; }
+.dc-shell .sa-rec-ley { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 0 -8px; }
+.dc-shell .sa-rec-ley button, .dc-shell .sa-rec-paso { border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-rec-ley button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; padding: 6px 8px; }
+.dc-shell .sa-rec-ley button > span { flex-basis: 100%; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.dc-shell .sa-rec-ley i { flex: none; width: 8px; height: 8px; border-radius: 3px; }
+.dc-shell .sa-rec-ley b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.dc-shell .sa-rec-ley small, .dc-shell .sa-rec-paso small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-rec-paso { display: grid; gap: 6px; padding: 10px 14px 10px 28px; border-left: 1px solid color-mix(in srgb, var(--text-on-surface) 10%, transparent); border-radius: 0 12px 12px 0; }
+.dc-shell .sa-rec-rot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.dc-shell .sa-rec-n { font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -.025em; color: var(--info); }
+.dc-shell .sa-rec-ley button:hover, .dc-shell .sa-rec-paso:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-rec button:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: -2px; }
+.dc-shell [data-espera] [data-m] { opacity: 0; }
+
 /* El aura: un solo color, el de la cifra del tile. Va siempre, también en los temas sin humo; quieta con movimiento reducido
    (comercial.css). */
 .dc-shell .sa-tiles > .kpi > .humo { opacity: .4; }
@@ -44,10 +69,13 @@
 
 @media (max-width: 1100px) {
     .dc-shell .tc-kpis.sa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dc-shell .tc-kpis.sa-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .dc-shell .tc-kpis.sa-tiles > :last-child:nth-child(odd), .dc-shell .tc-kpis.sa-tiles > :nth-child(odd):has(+ .sa-rec) { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
     .dc-shell .tc-kpis.sa-tiles, .dc-shell .sa-tiles.sa-tiles--par { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dc-shell .vista .tc-kpis.sa-tiles > .sa-rec { grid-template-columns: minmax(0, 1fr); }
+    .dc-shell .sa-rec-ley { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dc-shell .sa-rec-paso { padding: 14px 8px 4px; border-left: 0; border-top: 1px solid color-mix(in srgb, var(--text-on-surface) 10%, transparent); border-radius: 0; }
 }
 /* En el teléfono, cuatro datos van de a dos; tres entran en una fila. */
 @media (max-width: 560px) {

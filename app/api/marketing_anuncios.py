@@ -136,15 +136,29 @@ def setting_cierre():
     return jsonify(setting_cierre_service.vista(desde, hasta)), 200
 
 
-@bp.route('/workshop/cierre', methods=['GET'])
-def workshop_cierre():
-    """Workshop › Dashboard: show up, presentación, close rate y ticket de las llamadas de Workshop del período."""
-    from app.services import setting_cierre_service
+@bp.route('/cierre/<fuente>', methods=['GET'])
+def cierre_de(fuente):
+    """Workshop y General (`todos`): show up de closers y de triage, recorrido de las agendas, close rate y ticket del período."""
+    from app.services import recorrido_agendas_service, setting_cierre_service
     try:
         desde, hasta = _periodo()
+        if fuente not in recorrido_agendas_service.FUENTES:
+            raise ValueError('Esa fuente no existe.')
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
-    return jsonify(setting_cierre_service.totales(desde, hasta, 'workshop')), 200
+    return jsonify(setting_cierre_service.totales(desde, hasta, fuente)), 200
+
+
+@bp.route('/cierre/<fuente>/lista', methods=['GET'])
+def cierre_lista(fuente):
+    """La lista de un grupo del recorrido de las agendas: `?que=…` (ver `recorrido_agendas_service.GRUPOS`)."""
+    from app.services import recorrido_agendas_service
+    try:
+        desde, hasta = _periodo()
+        datos = recorrido_agendas_service.lista(fuente, request.args.get('que', ''), desde, hasta)
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(datos), 200
 
 
 @bp.route('/workshop/publico', methods=['GET'])
