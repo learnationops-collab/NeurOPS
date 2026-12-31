@@ -41,6 +41,7 @@
 .dc-shell .fz .fzp-t .fzp-pn{text-align:right;font-variant-numeric:tabular-nums}
 .dc-shell .fz .fzp-t .fzp-pc{width:40%;font-weight:600;white-space:normal;overflow-wrap:anywhere}
 .dc-shell .fz .fzp-t .fzp-pm{font-weight:600}
+.dc-shell .fz .fzp-t .fzp-pm.fzp-desc{color:var(--ok)}
 .dc-shell .fz .fzp-t .fzp-po,.dc-shell .fz .fzp-t .fzp-pf,.dc-shell .fz .fzp-t .fzp-pk{color:var(--sec)}
 .dc-shell .fz .fzp-t .fzp-pk i{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:3px}
 .dc-shell .fz .fzp-t tbody tr{transition:background-color .16s ease;animation:fz-vin .3s cubic-bezier(.2,.7,.2,1) backwards}

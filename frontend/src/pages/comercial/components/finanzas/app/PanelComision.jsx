@@ -48,7 +48,7 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
         <div className="pan cmp">
             <div className="cmh">
                 <div>
-                    <div className="pt">Comisiones de {p.n}</div>
+                    <div className="fz-pt">Comisiones de {p.n}</div>
                     <div className="cms">{d.rows.length} {d.rows.length === 1 ? 'cobro' : 'cobros'} · {d.regla}</div>
                 </div>
                 <div className="cmk">
@@ -85,7 +85,7 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
                 <span className="cmmsg">{p.comManual ? 'Comisión escrita a mano en Registros › Nómina' : '* estimado: pago sin verificar'}</span>
                 <Button variant="primary" icon={<FileText />} onClick={() => setRecibo(true)}>Ver recibo</Button>
             </div>
-            {recibo && createPortal(<Recibo p={p} d={d} titulo={titulo} onCerrar={() => setRecibo(false)} />, document.body)}
+            {recibo && createPortal(<div className="dc-shell menu-capa"><Recibo p={p} d={d} titulo={titulo} onCerrar={() => setRecibo(false)} /></div>, document.body)}
         </div>
     );
 };

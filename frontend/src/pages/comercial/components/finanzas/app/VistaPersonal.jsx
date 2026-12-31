@@ -4,7 +4,7 @@ import { Button, Input, InputGroup, Segmented, Select } from '../../../../../com
 import { numero } from './PanelAjustes';
 import { Humo, Titulo } from './piezas';
 import { Barra, Editar, Leyenda, coma } from './profitPiezas';
-import { CATEGORIAS, aReales, categoriaDe, pagadoEnMes, personalDe, plata } from './personalModelo';
+import { CATEGORIAS, aReales, categoriaDe, enOrden, pagadoEnMes, personalDe, plata } from './personalModelo';
 import usePersonal, { mesDe } from './usePersonal';
 import './personal.css';
 
@@ -18,6 +18,8 @@ const OPCIONES_CATEGORIA = CATEGORIAS.map(([value, label]) => ({ value, label })
 const hoyIso = () => { const d = new Date(); return `${mesDe(d)}-${String(d.getDate()).padStart(2, '0')}`; };
 const diaMes = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const nombreMes = (mes) => new Date(`${mes}-15T12:00:00`).toLocaleDateString('es-AR', { month: 'long' });
+/** Con un − adelante es un descuento o un reintegro. */
+const conSigno = (txt) => (/^\s*[-−]/.test(txt) ? -numero(txt.replace(/^\s*[-−]/, '')) : numero(txt));
 const vacio = () => ({ concepto: '', monto: '', moneda: 'BRL', categoria: 'otros', fecha: hoyIso() });
 
 /** Un monto en reales con su equivalente en dólares debajo. */
@@ -48,19 +50,19 @@ const Formulario = ({ inicial, onGuardar, onCancelar }) => {
     const [g, setG] = useState(inicial);
     const [ocupado, setOcupado] = useState(false);
     const poner = (campo) => (x) => setG((a) => ({ ...a, [campo]: x }));
-    const listo = g.concepto.trim() && numero(g.monto) > 0 && g.fecha;
+    const listo = g.concepto.trim() && conSigno(g.monto) !== 0 && g.fecha;
     const enviar = async (e) => {
         e.preventDefault();
         if (!listo || ocupado) return;
         setOcupado(true);
-        const ok = await onGuardar({ ...g, concepto: g.concepto.trim(), monto: numero(g.monto) });
+        const ok = await onGuardar({ ...g, concepto: g.concepto.trim(), monto: conSigno(g.monto) });
         setOcupado(false);
         if (ok && !onCancelar) setG((a) => ({ ...vacio(), moneda: a.moneda, categoria: a.categoria, fecha: a.fecha }));
     };
     return (
         <form className="fzp-form" onSubmit={enviar}>
             <label className="fzp-c1"><span>Gasto</span><Input value={g.concepto} maxLength={80} autoComplete="off" onChange={(e) => poner('concepto')(e.target.value)} /></label>
-            <label className="fzp-c2"><span>Monto</span><Input value={g.monto} inputMode="decimal" autoComplete="off" onChange={(e) => poner('monto')(e.target.value)} /></label>
+            <label className="fzp-c2"><span>Monto</span><Input value={g.monto} title="Con − adelante es un descuento" autoComplete="off" onChange={(e) => poner('monto')(e.target.value)} /></label>
             <div className="fzp-c3"><span>Moneda</span><Segmented label="Moneda" value={g.moneda} options={MONEDAS} onChange={poner('moneda')} /></div>
             <div className="fzp-c4"><span>Categoría</span><Select label="Categoría" value={g.categoria} options={OPCIONES_CATEGORIA} onChange={poner('categoria')} /></div>
             <label className="fzp-c5"><span>Fecha</span><Input type="date" value={g.fecha} onChange={(e) => poner('fecha')(e.target.value)} /></label>
@@ -78,7 +80,7 @@ const Gastos = ({ gastos, tasa, datos }) => {
     const [ocupado, setOcupado] = useState(null);
     const mes = mesDe(new Date());
     // Primero lo que falta pagar, del más viejo al más nuevo; después lo pagado este mes.
-    const pendientes = gastos.filter((g) => !g.pagado_at).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const pendientes = gastos.filter((g) => !g.pagado_at).sort(enOrden);
     const pagados = gastos.filter((g) => g.pagado_at).sort((a, b) => b.fecha.localeCompare(a.fecha));
     const delMes = pagados.filter((g) => g.fecha >= mes);
     const viejos = pagados.length - delMes.length;
@@ -109,7 +111,7 @@ const Gastos = ({ gastos, tasa, datos }) => {
                                     <td className="fzp-pc">{g.concepto}</td>
                                     <td className="fzp-pk"><i style={{ background: color }} aria-hidden="true" />{cat}</td>
                                     <td className="fzp-pf">{diaMes(g.fecha)}</td>
-                                    <td className="fzp-pn fzp-pm">{plata(g.monto, g.moneda)}</td>
+                                    <td className={`fzp-pn fzp-pm${g.monto < 0 ? ' fzp-desc' : ''}`}>{plata(g.monto, g.moneda)}</td>
                                     <td className="fzp-pn fzp-po">{g.moneda === 'BRL' ? plata(reales / tasa, 'USD') : plata(reales, 'BRL')}</td>
                                     <td className="fzp-pa">
                                         <button type="button" className="fzp-ic" aria-label={`Editar ${g.concepto}`} title="Editar" onClick={() => setEditando(g.id)}><Pencil /></button>

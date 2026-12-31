@@ -24,6 +24,8 @@ export const emitidoEl = () => {
     return `Emitido el ${String(hoy.getDate()).padStart(2, '0')}/${String(hoy.getMonth() + 1).padStart(2, '0')}/${hoy.getFullYear()}`;
 };
 
+export const archivoDelRecibo = (p, titulo) => `Recibo comisiones ${p.n} - ${titulo}.pdf`;
+
 export const descargarRecibo = async (p, d, titulo) => {
     const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -88,5 +90,5 @@ export const descargarRecibo = async (p, d, titulo) => {
     doc.text(doc.splitTextToSize(NOTA_RECIBO, bx - M - 8), M, y + 6);
     doc.text(emitidoEl(), M, 290);
     doc.text('Learnation · Payroll', W - M, 290, { align: 'right' });
-    doc.save(`Recibo comisiones ${p.n} - ${titulo}.pdf`);
+    doc.save(archivoDelRecibo(p, titulo));
 };

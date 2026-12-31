@@ -15,7 +15,7 @@ from app.services.tasa_brl_service import tasa_brl
 from . import bp
 from .finance import puede_ver_finanzas
 
-CATEGORIAS = ('casa', 'comida', 'transporte', 'salud', 'salidas', 'otros')
+CATEGORIAS = ('casa', 'comida', 'anterior', 'salud', 'transporte', 'otros')
 MONEDAS = ('BRL', 'USD')
 MONTO_MAXIMO = 10_000_000
 
@@ -42,6 +42,14 @@ def _monto(valor, minimo=0.0):
     return monto
 
 
+def _monto_de_gasto(valor):
+    """Negativo es un descuento o un reintegro; cero no es un gasto."""
+    monto = _monto(valor, -MONTO_MAXIMO)
+    if not monto:
+        raise ValueError('Revisá el monto')
+    return monto
+
+
 def _campos(datos, gasto):
     """Pone en `gasto` lo que vino, validado."""
     if 'concepto' in datos:
@@ -49,7 +57,7 @@ def _campos(datos, gasto):
         if not gasto.concepto:
             raise ValueError('Falta en qué es el gasto')
     if 'monto' in datos:
-        gasto.monto = _monto(datos['monto'], 0.01)
+        gasto.monto = _monto_de_gasto(datos['monto'])
     if 'moneda' in datos:
         if datos['moneda'] not in MONEDAS:
             raise ValueError('La moneda es BRL o USD')

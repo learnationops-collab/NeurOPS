@@ -6,7 +6,7 @@ import VistaPayroll, { PESTANA_PAYROLL } from './VistaPayroll';
 import VistaConciliacion, { PESTANA_GUARDADA } from './VistaConciliacion';
 import VistaPersonal from './VistaPersonal';
 import VistaProfit from './VistaProfit';
-import { heroDe, money, montoParaBanco } from './modelo';
+import { montoParaBanco } from './modelo';
 import { MenuDelTitulo, copiar } from './piezas';
 import './finanzasApp.css';
 
@@ -64,33 +64,6 @@ export const copiarFaltantes = async (personas) => {
     if (!faltan.length) return 'nada';
     const ok = await copiar(faltan.map((p) => `${p.n} · ${p.metodo === 'airtm' ? 'AirTM' : 'Mercury'} · ${montoParaBanco(p)}`).join('\n'));
     return ok ? 'ok' : 'error';
-};
-
-/** «Falta pagar»: el widget del dock con el anillo de lo pagado; lleva a Payroll. */
-export const FlujoFalta = ({ personas, onIr }) => {
-    if (!personas) return null;
-    const h = heroDe(personas);
-    const falta = h.faltan.reduce((s, p) => s + p.falta, 0);
-    const pagado = h.tot ? Math.min(1, Math.max(0, (h.tot - falta) / h.tot)) : 1;
-    const listo = falta < 0.005;
-    return (
-        <button type="button" className={`fz-flow${listo ? ' listo' : ''}`} onClick={() => onIr('payroll')}
-            title={listo ? 'Payroll al día' : 'Lo que falta transferir'}>
-            <span className="fs" aria-hidden="true">
-                <svg viewBox="0 0 64 64">
-                    <rect className="fs-c" x="2" y="2" width="60" height="60" rx="18" />
-                    <circle className="fs-p" cx="32" cy="32" r="18" />
-                    <circle className="fs-a" cx="32" cy="32" r="18" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - pagado * 100} />
-                    <circle className="fs-n" cx="32" cy="32" r="6" />
-                </svg>
-            </span>
-            <span className="fl-tx">
-                <b className="fk">{listo ? 'Al día' : 'Falta pagar'}</b>
-                <b className="ft">{money(falta, 0)}</b>
-                <span className="fn">{listo ? 'todo transferido' : `${h.faltan.length} ${h.faltan.length === 1 ? 'persona' : 'personas'}`}</span>
-            </span>
-        </button>
-    );
 };
 
 export default FinanzasApp;

@@ -198,7 +198,8 @@
 .dc-shell .fz .pr.open{border-color:color-mix(in srgb,var(--mag) 50%,var(--line))}
 .dc-shell .fz .pan{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
 @media (max-width:720px){.dc-shell .fz .pan{grid-template-columns:minmax(0,1fr)}}
-.dc-shell .fz .pt{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--meta);margin-bottom:8px}
+/* No `.pt`: esa clase es del Portal, una capa fija que tapaba la pantalla entera y se comía los clics. */
+.dc-shell .fz .fz-pt{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--meta);margin-bottom:8px}
 .dc-shell .fz .mv{display:grid;grid-template-columns:120px 110px minmax(0,1fr) 32px;gap:6px;margin-bottom:6px}
 @media (max-width:520px){.dc-shell .fz .mv{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}
 .dc-shell .fz .mv .mn{grid-column:1/-1;grid-row:2}}
@@ -463,35 +464,12 @@
 .dc-shell .fz .mvt.ds{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
 .dc-shell .fz .wr.pf b.neg{color:var(--bad)}
 
-/* Falta pagar: el widget del dock (a la derecha de las secciones, antes de la sesión). */
-.dc-shell .fz-flow{display:flex;align-items:center;gap:10px;height:44px;padding:4px 14px 4px 4px;border-radius:999px;border:1px solid var(--border-subtle);
-  background:color-mix(in srgb,var(--brand-secondary) 8%,transparent);color:var(--text-on-surface);white-space:nowrap;cursor:pointer;font:inherit;
-  transition:transform .26s cubic-bezier(.34,1.56,.64,1),background .2s}
-.dc-shell .fz-flow:hover{background:color-mix(in srgb,var(--brand-secondary) 14%,transparent)}
-.dc-shell .fz-flow:active{transform:scale(.96)}
-.dc-shell .fz-flow .fs{display:block;width:36px;height:36px;flex:none}
-.dc-shell .fz-flow .fs svg{display:block;width:100%;height:100%;overflow:visible}
-.dc-shell .fz-flow .fs-c{fill:color-mix(in srgb,var(--brand-secondary) 18%,transparent);stroke:color-mix(in srgb,var(--brand-secondary) 45%,transparent);stroke-width:2}
-.dc-shell .fz-flow .fs-p{fill:none;stroke:var(--hueco);stroke-width:5}
-.dc-shell .fz-flow .fs-a{fill:none;stroke:var(--brand-secondary);stroke-width:5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px;transition:stroke-dashoffset 1s cubic-bezier(.34,1.56,.64,1)}
-.dc-shell .fz-flow .fs-n{fill:var(--brand-secondary);transform-origin:32px 32px;animation:fz-fstick 1.6s ease-in-out infinite}
-.dc-shell .fz-flow.listo .fs-a{stroke:var(--success)}
-.dc-shell .fz-flow.listo .fs-n{fill:var(--success);animation:none}
-.dc-shell .fz-flow .fl-tx{display:flex;flex-direction:column;gap:2px;line-height:1;text-align:left}
-.dc-shell .fz-flow .fk{font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-secondary)}
-.dc-shell .fz-flow.listo .fk{color:var(--success)}
-.dc-shell .fz-flow .ft{font-size:15px;font-weight:900;letter-spacing:-.02em}
-.dc-shell .fz-flow .fn{font-size:11px;font-weight:500;color:var(--text-muted)}
-@keyframes fz-fstick{0%,100%{transform:scale(.82)}30%{transform:scale(1.08)}}
-@media (max-width:1100px){.dc-shell .fz-flow .fn{display:none}}
-@media (max-width:900px){.dc-shell .fz-flow{padding:4px}.dc-shell .fz-flow .fl-tx{display:none}}
-
 /* Learnito: el isotipo animado (handoff «Nodos que convergen»). Va en cualquier lugar: no cuelga de `.fz`. */
 .ln-iso{display:block;overflow:visible;flex:none}
 .ln-iso .ln-aura{animation:fz-lnaura 4s ease-in-out infinite}
 .ln-iso .ln-spark{transform-box:fill-box;transform-origin:center;animation:fz-lnbloom 4s cubic-bezier(.2,.7,.2,1) infinite}
 .ln-iso .ln-n{animation:fz-lngather 4s cubic-bezier(.65,0,.35,1) infinite}
-@media (prefers-reduced-motion:reduce){.ln-iso *,.dc-shell .fz *,.dc-shell .fz-flow *{animation:none!important}.ln-iso .ln-n{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ln-iso *,.dc-shell .fz *{animation:none!important}.ln-iso .ln-n{opacity:1}}
 /* Conciliación (04/12/2026): la franja de totales (ingresado, cada plataforma, comisiones) y la barra del reparto. */
 .dc-shell .fz .fz-prk{position:relative;overflow:hidden;display:grid;gap:18px;padding:24px 28px}
 .dc-shell .fz .fz-prk-fila{position:relative;display:grid;grid-template-columns:1.5fr repeat(var(--n,4),minmax(0,1fr));gap:20px;align-items:start}

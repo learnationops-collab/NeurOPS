@@ -91,7 +91,9 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // Desde el 07/12/2026 todos los docks muestran todos los nombres (Mario): solo el de la activa no se entendía.
     siempreNombres = true,
     // La sección de la app en la que se está (ADR-W462, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
-    area = null }) => {
+    area = null,
+    // Fijadas que esta pantalla no muestra en el dock (ids); siguen en Toolbox.
+    sinFijadas = [] }) => {
     const auth = useAuth();
     const usuario = auth?.user;
     // Chats (ADR-W373, ADR-W488): lo dibuja HostVentanas (no la pantalla), así que abrirlo lo pone encima y elegir otra
@@ -271,7 +273,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // Dock 2.0 (09/12/2026, igual en la Academia y Leadership): Herramientas abre la izquierda y lo fijado va después.
     // El Portal (las áreas: Marketing, Ventas, Cortex…) va siempre al lado de Herramientas (ADR-W477): no se fija, ya está.
     const portal = acciones.find(o => o.id === 'portal') || null;
-    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones.filter(o => o.id !== 'portal')} onElegir={correr} sep={lateral ? null : 'antes'}
+    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones.filter(o => o.id !== 'portal' && !sinFijadas.includes(o.id))} onElegir={correr} sep={lateral ? null : 'antes'}
         tope={plegada ? 3 : null} onMas={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />;
     const herr = (
         <>

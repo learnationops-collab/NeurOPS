@@ -1,9 +1,31 @@
-/* La vista previa del recibo (31/12/2026): va en un portal. La hoja usa los colores del PDF, con cualquier tema. */
-.rcb.ui-modal{color:var(--ui-text, #fff);width:min(780px,100%);max-height:min(92vh,1000px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
-.rcb-marco{min-height:0;overflow:auto;border-radius:14px;background:var(--ui-inset);padding:18px}
-.rcb-marco:focus-visible{outline:2px solid var(--ui-focus, #5B7CFF);outline-offset:2px}
-.rcb-hoja{--navy:#0A0E3D;--mag:#D61F7C;--gris:#5F6789;background:#fff;color:var(--navy);border-radius:6px;overflow:hidden;font-size:12.5px;line-height:1.45;
-  box-shadow:0 14px 40px -18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+/* El recibo como un PDF abierto (31/12/2026): va en un portal. La hoja usa los colores del PDF, con cualquier tema. */
+.rcb.ui-modal{color:var(--ui-text, #fff);width:min(820px,100%);height:min(94vh,1080px);max-height:none;padding:0;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.rcb .ui-modal-head{flex-wrap:nowrap;padding:12px 16px}
+.rcb .ui-modal-head__title{font-size:14px;font-weight:600;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcb-pdf{display:grid;place-items:center;width:34px;height:40px;border-radius:5px 12px 5px 5px;background:#E5342B;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
+.rcb-marco{min-height:0;overflow:auto;background:#2A2F45;padding:26px 28px 34px}
+.rcb-marco:focus-visible{outline:2px solid var(--ui-focus, #5B7CFF);outline-offset:-2px}
+.rcb-pliego{position:relative;max-width:700px;margin:0 auto;container-type:inline-size;perspective:1800px;perspective-origin:50% 30%}
+.rcb-hoja{--navy:#0A0E3D;--mag:#D61F7C;--gris:#5F6789;box-sizing:border-box;display:flex;flex-direction:column;min-height:141.4cqw;background:#fff;color:var(--navy);border-radius:3px;overflow:hidden;
+  font-size:12.5px;line-height:1.45;box-shadow:0 18px 44px -16px rgba(0,0,0,.65);font-variant-numeric:tabular-nums}
+.rcb-hoja > *{flex:none}
+
+/* El despliegue: la hoja de verdad da el alto y espera escondida; encima, tres tercios que se abren. */
+.rcb-pliego.plegado > .rcb-hoja{visibility:hidden}
+.rcb-pliegues{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;animation:rcb-llega .4s cubic-bezier(.2,.8,.2,1) backwards}
+.rcb-pl{position:absolute;left:0;right:0;top:0;height:33.334%;transform-style:preserve-3d}
+.rcb-pl2,.rcb-pl3{top:100%;height:100%;transform-origin:50% 0}
+.rcb-pl2{top:33.333%;height:33.334%;animation:rcb-abre .6s .35s cubic-bezier(.45,.05,.25,1) both}
+.rcb-pl3{animation:rcb-abre3 .55s .85s cubic-bezier(.45,.05,.25,1) both}
+.rcb-frente,.rcb-dorso{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden}
+.rcb-frente > div{position:absolute;left:0;right:0;height:300%}
+.rcb-frente .rcb-hoja{height:100%;min-height:0;box-shadow:none}
+.rcb-frente::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,14,61,.26),rgba(10,14,61,.04) 45%);animation:rcb-luz .5s 1s both}
+.rcb-dorso{display:grid;place-items:center;background:linear-gradient(#EDEFF7,#fff 60%);color:#0A0E3D;transform:rotateX(180deg);box-shadow:0 0 30px rgba(10,14,61,.2)}
+@keyframes rcb-llega{from{opacity:0;transform:translateY(46px) scale(.94)}}
+@keyframes rcb-abre{from{transform:rotateX(179deg)}to{transform:rotateX(0)}}
+@keyframes rcb-abre3{from{transform:rotateX(178deg)}to{transform:rotateX(0)}}
+@keyframes rcb-luz{to{opacity:0}}
 .rcb-hoja header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 28px;background:var(--navy);color:#fff;border-bottom:4px solid #FF3FA4}
 .rcb-marca{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.14em}
 .rcb-marca i{width:12px;height:12px;background:#FF3FA4;transform:rotate(45deg)}
@@ -33,15 +55,20 @@
 .rcb-pie .fin{margin-top:3px;padding-top:9px;border-top:1px solid #D2D6E6;font-size:14.5px}
 .rcb-pie .fin dt{color:var(--navy);font-weight:800}
 .rcb-pie .fin dd{color:var(--mag);font-weight:800}
-.rcb-hoja footer{display:flex;justify-content:space-between;gap:12px;padding:0 28px 18px;font-size:11.5px;color:var(--gris)}
-.rcb-acc{display:flex;justify-content:flex-end;gap:10px}
+.rcb-hoja footer{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding:0 28px 18px;font-size:11.5px;color:var(--gris)}
 @media (max-width:640px){
-  .rcb-marco{padding:8px}
+  .rcb.ui-modal{height:94dvh}
+  .rcb-marco{padding:10px}
+  .rcb .ui-modal-head{gap:10px;padding:10px 12px}
   .rcb-hoja header,.rcb-quien{padding-inline:16px}
   .rcb-tabla,.rcb-pie{padding-inline:16px}
+  /* La hoja entera entra en el teléfono, como un PDF ajustado al ancho. */
+  .rcb-tabla{padding-inline:10px}
+  .rcb-hoja table{min-width:0;font-size:11px}
+  .rcb-hoja th{font-size:10.5px}
+  .rcb-hoja :is(th,td){padding:7px 4px}
   .rcb-hoja footer{padding-inline:16px}
   .rcb-tit b{font-size:15px}
   .rcb-pie{grid-template-columns:minmax(0,1fr)}
   .rcb-pie p{order:2}
-  .rcb-acc > *{flex:1;justify-content:center}
 }

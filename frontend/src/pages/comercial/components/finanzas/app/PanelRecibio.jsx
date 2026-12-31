@@ -16,7 +16,7 @@ const PanelRecibio = ({ p }) => {
         <div className="pan cmp">
             <div className="cmh">
                 <div>
-                    <div className="pt">Lo que recibió {p.n}</div>
+                    <div className="fz-pt">Lo que recibió {p.n}</div>
                     <div className="cms">Pagos de clientes por transferencia a su cuenta: se le descuentan</div>
                 </div>
                 <div className="cmk"><span>Recibió<b style={{ color: 'var(--bad)' }}>−{money(p.recibio)}</b></span></div>

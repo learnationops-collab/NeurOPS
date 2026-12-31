@@ -49,7 +49,7 @@ const PanelAjustes = ({ p, titulo, onGuardar, editable }) => {
     return (
         <div className="pan">
             <div className="pl">
-                <div className="pt">Pagos y descuentos</div>
+                <div className="fz-pt">Pagos y descuentos</div>
                 {movs.map((x, i) => (
                     <div key={`${x.e}-${i}`} className="mv">
                         <button type="button" className={`mvt${x.t === 'desc' ? ' ds' : ''}`} disabled={!editable}

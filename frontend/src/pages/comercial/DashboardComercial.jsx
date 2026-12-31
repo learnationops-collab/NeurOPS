@@ -47,7 +47,7 @@ import { sincronizarAcademia as sincronizarAcademiaApi } from './comercialApi';
 import Finanzas, { TABS_FINANZAS } from './components/finanzas/Finanzas';
 import { MenuPeriodoFinanzas, guardarPeriodo, leerPeriodoGuardado, periodoDe } from './components/finanzas/comun';
 import './components/finanzas/finanzas.css';
-import FinanzasApp, { FlujoFalta, IDS_FINANZAS, SECCIONES_FINANZAS, SECCION_REGISTROS, copiarFaltantes } from './components/finanzas/app/FinanzasApp';
+import FinanzasApp, { IDS_FINANZAS, SECCIONES_FINANZAS, SECCION_REGISTROS, copiarFaltantes } from './components/finanzas/app/FinanzasApp';
 import LearnitoIsotipo from './components/finanzas/app/LearnitoIsotipo';
 import useFinanzasApp from './components/finanzas/app/useFinanzasApp';
 
@@ -200,6 +200,9 @@ const huellaIds = ({ agendas, agendas_previo: previo }) => {
     `${agendas.join(',')}|${previo.join(',')}`.split('').forEach((c) => { h = ((h << 5) - h + c.charCodeAt(0)) | 0; });
     return `${agendas.length}.${previo.length}.${h}`;
 };
+
+// En Finanzas no van los pedidos a los devs aunque estén fijados (Mario, 31/12/2026): siguen en Toolbox.
+const SIN_FIJADAS_EN_FINANZAS = ['mis-reportes', 'tool:pedido-devs'];
 
 const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion = null, onAbrirCliente = null, espacio = null, tablaFija = null, triage = false }) => {
     const [params, setParams] = useSearchParams();
@@ -1088,12 +1091,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     <DockSecciones secciones={secciones.filter(s => !s.fueraDelDock)} activa={seccion}
                         onElegir={(id) => set({ s: id, ver: null })}
                         ariaLabel="Secciones del dashboard comercial" siempreNombres
-                        despues={(
-                            <>
-                                {enFinanzas && !sinPermiso && <FlujoFalta personas={appFinanzas.personas} onIr={(s) => set({ s })} />}
-                                <MenuSesion nombre={contexto.yo.nombre} rol={rotuloDeRol} grupos={gruposDeSesion} />
-                            </>
-                        )}
+                        sinFijadas={enFinanzas ? SIN_FIJADAS_EN_FINANZAS : undefined}
+                        despues={<MenuSesion nombre={contexto.yo.nombre} rol={rotuloDeRol} grupos={gruposDeSesion} />}
                         antes={contexto.puede_elegir_equipo && !delEspacio && (
                             <div className="dock-rol caja">
                                 <Humo colores={HUMO_DOCK} />
