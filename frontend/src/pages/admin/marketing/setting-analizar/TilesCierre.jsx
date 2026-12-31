@@ -35,6 +35,7 @@ const TilesCierre = ({ t, fuente, rango: { desde, hasta }, ver, baja }) => {
     const fueron = t.asistieron + t.triage_asistieron;
     const llamadas = t.base + t.triage_base;
     const senas = t.cierres + t.senas;
+    const ventas = t.cierres === 1 ? '1 venta' : `${num(t.cierres)} ventas`;
     return (
         <>
             <Tile label="Show up" valor={p0(div(fueron, llamadas))} color={v('success')}
@@ -53,16 +54,16 @@ const TilesCierre = ({ t, fuente, rango: { desde, hasta }, ver, baja }) => {
                 ]} />} />
             <Tile label="Close rate" color={v('error')}
                 cifras={[
-                    { rot: 'by call', valor: p0(div(t.cierres, t.asistieron)), titulo: `${t.cierres} ventas de ${t.asistieron} llamadas tomadas por closers` },
-                    { rot: 'por presentación', valor: p0(div(t.cierres, t.presentaron)), titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
+                    { rot: 'By call', valor: p0(div(t.cierres, t.asistieron)), parte: ventas, base: `de ${num(t.asistieron)} presentes`, titulo: `${t.cierres} ventas de ${t.asistieron} llamadas tomadas por closers` },
+                    { rot: 'Por presentación', valor: p0(div(t.cierres, t.presentaron)), parte: ventas, base: `de ${num(t.presentaron)} presentaciones`, titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
                 ]}
                 help="Solo llamadas con closers: las del triage no entran. By call: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Por presentación: sobre los que vieron la oferta. Con seña: contando también a los que dejaron seña."
                 humo={[v('error')]} baja={baja}
                 ver={ver && (() => ver('ventas', { titulo: `Ventas de ${de}` }))}
                 sub={<Fichas cols={2} items={[
-                    { clave: 'sc', Icono: Coins, rot: 'Con seña', pct: 100 * (div(senas, t.asistieron) || 0), base: t.asistieron, color: v('error'),
+                    { clave: 'sc', Icono: Coins, rot: 'Con seña', pct: 100 * (div(senas, t.asistieron) || 0), base: t.asistieron, color: v('error'), extra: <small>{num(senas)} de {num(t.asistieron)}</small>,
                         titulo: `By call: ${t.cierres} ventas y ${t.senas} señas de ${t.asistieron} llamadas tomadas` },
-                    { clave: 'sp', Icono: Coins, rot: 'Con seña', pct: 100 * (div(senas, t.presentaron) || 0), base: t.presentaron, color: v('error'),
+                    { clave: 'sp', Icono: Coins, rot: 'Con seña', pct: 100 * (div(senas, t.presentaron) || 0), base: t.presentaron, color: v('error'), extra: <small>{num(senas)} de {num(t.presentaron)}</small>,
                         titulo: `Por presentación: ${t.cierres} ventas y ${t.senas} señas de ${t.presentaron} presentaciones` },
                 ]} />} />
             <RecorridoAgendas t={t} lista={lista} />

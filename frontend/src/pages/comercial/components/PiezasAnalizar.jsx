@@ -134,6 +134,7 @@ export const bajarA = (id) => {
  * `cuenta` {a, b}: la tasa va sola y su «N de M» en un tooltip (Kerwin, 28/10/2026). El numerador abre la lista del
  * tile (`ver`) si la tiene; el denominador no tiene lista propia todavía y solo se lee.
  */
+/** `cifras` [{ rot, valor, parte, base }]: dos tasas del mismo peso, cada una con su nombre arriba y su cuenta debajo. */
 /**
  * `antes` (09/11/2026): la cifra del período comparado, `{ actual, previo, texto, vs, mejorBaja }`. Arriba a la
  * derecha va el cambio relativo y abajo, discreto y junto a los botones, «antes $7,811». Reemplaza a `delta`.
@@ -162,7 +163,9 @@ export const Tile = ({ label, help, valor, cifras = null, color, sub, delta, hum
                 <div className="kpi-par">
                     {cifras.map((c) => (
                         <p key={c.rot} title={c.titulo}>
-                            <Cifra className="kpi-n" valor={c.valor} style={{ color }} /><small>{c.rot}</small>
+                            <b>{c.rot}</b>
+                            <Cifra className="kpi-n" valor={c.valor} style={{ color }} />
+                            <small><strong>{c.parte}</strong> {c.base}</small>
                         </p>
                     ))}
                 </div>

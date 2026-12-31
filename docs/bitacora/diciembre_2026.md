@@ -2244,3 +2244,6 @@
 ### 31/12/2026 · Workshop: Evolución con métricas superpuestas y paneles animados (ADR-W720)
 - Los tres gráficos por día pasan a uno solo: hasta tres métricas juntas por día, semana, quincena o mes, y una línea que dice si se mueven juntas ([Evolucion.jsx](../../frontend/src/pages/admin/marketing/anuncios/Evolucion.jsx), [tramosEvolucion.js](../../frontend/src/pages/admin/marketing/anuncios/tramosEvolucion.js)). Las ventas, el cash y los leads por día salen de los mismos cobros y clics que las tarjetas ([fuentes_service.py](../../app/services/fuentes_service.py), [workshop_meta_service.py](../../app/services/workshop_meta_service.py)).
 - «Quién agenda y quién compra», «Público de Meta» y «En la clase» se dibujan con puntos por persona, anillos y barras enfrentadas, con entrada animada ([Dibujos.jsx](../../frontend/src/pages/admin/marketing/workshop-publico/Dibujos.jsx), [useEntrada.js](../../frontend/src/pages/admin/marketing/workshop-publico/useEntrada.js)).
+
+### 31/12/2026 · Anuncios: la tarjeta Close rate dice sobre quiénes se calcula
+- «By call» y «Por presentación» van de título de su columna y debajo la cuenta: «12 ventas de 32 presentes», «12 ventas de 25 presentaciones»; con seña, «17 de 32». En Setting, Workshop y General ([TilesCierre.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/TilesCierre.jsx)).
