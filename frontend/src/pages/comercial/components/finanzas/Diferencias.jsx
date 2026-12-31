@@ -189,7 +189,7 @@ const Diferencias = ({ periodo }) => {
                             <label className="busca busca--sm fz-dif-busca">
                                 <Search aria-hidden="true" />
                                 <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                                    placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
+                                    placeholder="Buscar…" aria-label="Buscar cliente, correo, procesador o monto" />
                             </label>
                         </div>
                     )}
@@ -200,7 +200,7 @@ const Diferencias = ({ periodo }) => {
                     <div className="fz-scroll">
                         <div className="fz-dl">
                             <div className="fz-dl-cab">
-                                <span>Cliente</span><span>Qué pasó</span><span>Equipo</span><span>Bancos</span>
+                                <span>Cliente</span><span>Procesador</span><span>Qué pasó</span><span>Equipo</span><span>Bancos</span>
                                 <span className="fz-der">Diferencia</span><span />
                             </div>
                             {visibles.map((fila) => (

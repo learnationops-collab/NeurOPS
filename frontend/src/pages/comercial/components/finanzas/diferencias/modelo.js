@@ -6,6 +6,8 @@
 import { money } from '../app/modelo';
 
 export const PASARELAS = { stripe: 'Stripe', hotmart: 'Hotmart', paypal: 'PayPal' };
+/** Los colores de Procesadores, para reconocer la plataforma igual en las dos pantallas. */
+export const COLOR_PASARELA = { stripe: 'var(--neu)', hotmart: 'var(--amb)', paypal: 'var(--vio)' };
 
 /** Hasta acá una diferencia es chica (redondeos, un cupón, el cambio de moneda). */
 export const UMBRAL_CHICA = 10;
@@ -70,7 +72,7 @@ export const pasaFiltro = (fila, filtro) => {
 export const normal = (texto) => String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
 export const textoDeFila = (fila) => [
-    fila.venta?.nombre, fila.venta?.email, fila.venta?.tipo_pago, fila.reportado, fila.ingresado,
+    fila.venta?.nombre, fila.venta?.email, fila.venta?.tipo_pago, PASARELAS[fila.pasarela], fila.reportado, fila.ingresado,
     ...fila.movimientos.flatMap((m) => [m.nombre, m.email, m.nota]),
 ].map(normal).join(' ');
 

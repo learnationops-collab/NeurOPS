@@ -1,6 +1,8 @@
 /* Diferencias (Mario, 04/12/2026): Equipo / Bancos, qué pasó legible y un solo botón «Accionar». */
 
-.dc-shell .fz-dl{--cols:minmax(200px,1.3fr) minmax(230px,1.4fr) 124px 150px 116px 132px;display:grid;min-width:980px}
+/* Sin esto la tabla ensancha la vista entera en vez de deslizarse dentro del panel. */
+.dc-shell .fz-legado{min-width:0}
+.dc-shell .fz-dl{--cols:minmax(200px,1.3fr) 104px minmax(210px,1.3fr) 124px 150px 116px 132px;display:grid;min-width:1156px}
 .dc-shell .fz-dl-cab,
 .dc-shell .fz-dl-fila{display:grid;grid-template-columns:var(--cols);align-items:center;gap:16px;padding:14px 12px}
 .dc-shell .fz-dl-cab{padding-block:10px;border-bottom:1px solid var(--line, rgba(255,255,255,.08));

@@ -2253,3 +2253,7 @@
 - Todos los mensajes de inactividad llevan el grupo nuevo (clase del 3/1) y ninguno dice el día. Los flujos de siempre no cambian.
 - Se prendió la inactividad en producción. Para volver atrás: el interruptor de Inbox › Campañas, o `python scripts/inactividad_flujos.py --apagar`.
 - Corregido: quien comentaba una publicación recibía solo «Buenas». Ahora le llega todo en un mensaje, con el link y los botones ([motor.py](../../app/automatizaciones/motor.py)).
+
+### 31/12/2026 · Diferencias: cada fila dice su procesador
+- Columna «Procesador» (Stripe, Hotmart o PayPal) al lado del cliente, con los colores de Procesadores; el buscador también la encuentra. En «Bancos» la plataforma se nombra solo si el cobro entró por otra que la reportada ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
+- En pantallas angostas la tabla se desliza dentro del panel en vez de ensanchar la vista ([diferencias.css](../../frontend/src/pages/comercial/components/finanzas/diferencias/diferencias.css)).

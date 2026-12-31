@@ -1,9 +1,10 @@
 import { Zap } from 'lucide-react';
+import { Chip } from '../../../../../components/standard';
 import { money } from '../app/modelo';
-import { PASARELAS, TIPOS, dia, diaHora, emailDe, esCambio, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
+import { COLOR_PASARELA, PASARELAS, TIPOS, dia, diaHora, emailDe, esCambio, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
 
 /**
- * Una fila (Mario, 04/12/2026): el cliente, qué pasó dicho con los dos lados (Equipo / Bancos), lo de
+ * Una fila (Mario, 04/12/2026): el cliente, por qué procesador va (31/12/2026), qué pasó dicho con los dos lados (Equipo / Bancos), lo de
  * cada lado, la diferencia y un solo botón, «Accionar», que abre las decisiones.
  */
 const Lado = ({ monto, sub }) => (monto == null ? <span className="fz-dl-monto fz-dl-falta">—</span> : (
@@ -15,6 +16,8 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
     const venta = fila.venta;
     const cobros = fila.movimientos;
     const abierta = pendiente(fila);
+    // El cobro pudo entrar por otra plataforma que la reportada: ahí Bancos dice cuál.
+    const entroPor = cobros[0]?.pasarela && cobros[0].pasarela !== fila.pasarela ? `${PASARELAS[cobros[0].pasarela]} · ` : '';
     const transf = fila.transferencia;
     const dif = !cobros.length && transf && venta ? Math.round((transf.monto - venta.monto) * 100) / 100 : fila.diferencia;
     return (
@@ -29,6 +32,9 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
                         {venta.setter && <>Setter <b>{venta.setter}</b></>}
                     </small>
                 ) : <small>{emailDe(fila) || '—'}</small>}
+            </span>
+            <span className="fz-dl-proc">
+                <Chip color={COLOR_PASARELA[fila.pasarela]} subtle>{PASARELAS[fila.pasarela] || fila.pasarela || '—'}</Chip>
             </span>
             <span className="fz-dl-que" style={{ '--c': `var(--${fila.revisada ? 'text-muted' : tipo.tono})` }}>
                 <b><i aria-hidden="true" />{fila.revisada ? 'Revisada' : tipo.label}</b>
@@ -45,7 +51,7 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
             {/* Sin cobro en la pasarela pero con una transferencia de la misma persona: esa es la de bancos. */}
             {!cobros.length && transf ? <Lado monto={transf.monto} sub={`Transferencia · ${dia(transf.fecha)}`} /> : (
                 <Lado monto={cobros.length ? fila.ingresado : null}
-                    sub={cobros.length && `${PASARELAS[fila.pasarela]} · ${cobros.length > 1 ? nCobros(cobros.length) : diaHora(cobros[0].fecha)}`} />
+                    sub={cobros.length && `${entroPor}${cobros.length > 1 ? nCobros(cobros.length) : diaHora(cobros[0].fecha)}`} />
             )}
             <span className="fz-dl-dif" style={{ color: `var(--${dif > 0.004 ? 'success' : dif < -0.004 ? 'error' : 'text-muted'})` }}>
                 {dif > 0.004 ? '+' : ''}{money(dif)}
