@@ -202,6 +202,25 @@ def _landings_entre(inicio, fin):
     return resultado
 
 
+def leads_por_dia(desde, hasta, campanas, zona=None):
+    """{fecha: clics al grupo de WhatsApp} de esas campañas, por el día de `zona`: suman `totales.clics_whatsapp` del período."""
+    from app.api.metrics import EVENTO_CLIC_WHATSAPP
+    from app.services.utm_etiquetas import codigos_de_workshop, resolver
+
+    zona = zona or pytz.timezone('America/La_Paz')
+    inicio, fin = _limites_utc(desde, hasta, zona)
+    dia = db.func.date(db.func.timezone(zona.zone, db.func.timezone('UTC', LandingTracking.created_at)))
+    filas = db.session.query(LandingTracking.utm_campaign, LandingTracking.utm_content, dia, db.func.count(LandingTracking.id)).filter(
+        LandingTracking.created_at >= inicio, LandingTracking.created_at < fin, LandingTracking.evento == EVENTO_CLIC_WHATSAPP,
+        LandingTracking.utm_campaign.isnot(None), ~LandingTracking.page_path.like('%/replay%'),
+    ).group_by(LandingTracking.utm_campaign, LandingTracking.utm_content, dia).all()
+    codigos, campanas, dias = codigos_de_workshop(), set(campanas), defaultdict(int)
+    for campana, contenido, fecha, clics in filas:
+        if resolver(campana, contenido, codigos)[0] in campanas:
+            dias[fecha.isoformat()] += clics
+    return dict(sorted(dias.items()))
+
+
 def desglose(evento, zona=None):
     """Los anuncios de workshop del taller: en su franja por hora si la tiene (`franjas`); si no, en sus
     días (del siguiente al anterior hasta el suyo)."""

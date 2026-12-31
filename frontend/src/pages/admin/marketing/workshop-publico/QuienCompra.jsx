@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Panel, PanelCab, Tabs, Vacio } from '../../../comercial/components/PiezasAnalizar';
 import { BANDERA, div, num, usd } from '../setting-analizar/cuentas';
 import { POCOS, SIN, lecturaCierre, pctDe, suma } from './datos';
+import { Anillo, Puntos, personasPorPunto } from './Dibujos';
 import { ThOrden, useOrden } from './orden';
+import { useEntrada } from './useEntrada';
 
+const PERSONAS = [['compro', 'Compró'], ['vino', 'Vino'], ['falto', 'No vino']];
 const VALORES = {
+    llamadas: (f) => f.llamadas || null,
     agendas: (f) => f.agendas || null, show_up: (f) => div(f.presentes, f.llamadas), close: (f) => div(f.cierres, f.presentes),
     ventas: (f) => f.ventas || null, cash: (f) => f.cash || null, ticket: (f) => div(f.cash_ventas, f.ventas),
 };
@@ -31,15 +35,15 @@ const Estados = ({ estados, ver }) => {
     );
 };
 
-/** Una tasa con su cuenta debajo. Verde o rojo contra la de todo Workshop, solo si el grupo tiene base. */
-const Tasa = ({ a, b, ref0, onClick, que }) => {
+/** Una tasa en su anillo, con la cuenta al lado. Verde o rojo contra la de todo Workshop, solo si el grupo tiene base. */
+const Tasa = ({ a, b, ref0, onClick, que, i }) => {
     if (!b) return <td className="wp-n">—</td>;
     const t = a / b;
-    const tono = b < POCOS || Math.abs(t - ref0) < 0.02 ? '' : t > ref0 ? ' wp-bien' : ' wp-mal';
+    const color = b < POCOS || Math.abs(t - ref0) < 0.02 ? 'var(--info)' : t > ref0 ? 'var(--success)' : 'var(--error)';
     return (
-        <td className={`wp-n wp-tasa${tono}`}>
+        <td className="wp-n wp-tasa">
             <button type="button" onClick={onClick} title={`${que}: ${a} de ${b} · Workshop: ${Math.round(100 * ref0)}%${b < POCOS ? ' · poca base' : ''}`}>
-                <b>{Math.round(100 * t)}%</b><small>{a} de {b}</small>
+                <Anillo parte={t} color={color} n={i} /><span><b>{Math.round(100 * t)}%</b><small>{a} de {b}</small></span>
             </button>
         </td>
     );
@@ -55,9 +59,10 @@ const QuienCompra = ({ d, ver }) => {
     const { filas, orden, tocar } = useOrden(todas.filter((f) => f.agendas || f.llamadas || f.cash), VALORES);
     const th = (k, rot, className) => <ThOrden k={k} orden={orden} tocar={tocar} className={className}>{rot}</ThOrden>;
     const t = Object.fromEntries(['agendas', 'llamadas', 'presentes', 'cierres', 'ventas', 'cash', 'cash_ventas'].map((k) => [k, suma(filas, k)]));
-    const max = Math.max(...filas.map((f) => f.agendas), 1);
     const maxCash = Math.max(...filas.map((f) => f.cash), 1);
     const lectura = lecturaCierre(filas, corte);
+    const por = personasPorPunto(Math.max(...filas.map((f) => f.llamadas), 1));
+    const caja = useEntrada(corte);
     const abrir = (que, rot, f) => () => ver(que, { corte, valor: f.key, titulo: `${rot} · ${f.label}` });
     return (
         <Panel id="p-ws-quien" cab={
@@ -68,11 +73,15 @@ const QuienCompra = ({ d, ver }) => {
             {t.agendas > 0 && <Estados estados={d.estados} ver={ver} />}
             {!filas.length ? <Vacio texto="Sin agendas de Workshop en el período." /> : (
                 <>
-                    <div className="wp-caja" tabIndex={0} role="region" aria-label={`Workshop por ${label.toLowerCase()}`}>
+                    <div className="wd-ley">
+                        {PERSONAS.map(([k, rot]) => <span key={k}><i className={`wd--${k}`} aria-hidden="true" />{rot}</span>)}
+                        <small>{por === 1 ? 'Cada punto, una persona con llamada de closer' : `Cada punto, ${por} personas con llamada de closer`}</small>
+                    </div>
+                    <div ref={caja} className="wp-caja" tabIndex={0} role="region" aria-label={`Workshop por ${label.toLowerCase()}`}>
                         <table className="wp-tabla wp-tabla--quien">
                             <thead>
                                 <tr>
-                                    <th scope="col">{label}</th>{th('agendas', 'Agendas', 'wp-izq')}{th('show_up', 'Show up')}{th('close', 'Close rate')}
+                                    <th scope="col">{label}</th>{th('agendas', 'Agendas')}{th('llamadas', 'Con closer', 'wp-izq')}{th('show_up', 'Show up')}{th('close', 'Close rate')}
                                     {th('ventas', 'Ventas')}{th('cash', 'Cash', 'wp-izq')}{th('ticket', 'Ticket')}
                                 </tr>
                             </thead>
@@ -85,13 +94,17 @@ const QuienCompra = ({ d, ver }) => {
                                                 <span className={f.key === SIN ? 'mut' : undefined}>{f.label}</span>
                                             </span>
                                         </th>
-                                        <td><button type="button" className="wp-barra" style={{ '--w': f.agendas / max, '--c': 'var(--info)' }} onClick={abrir('agendas', 'Agendas', f)}
-                                            title={`${f.agendas} de ${t.agendas} agendas (${pctDe(f.agendas, t.agendas)})`}><i /><b>{num(f.agendas)}</b><small>{pctDe(f.agendas, t.agendas)}</small></button></td>
-                                        <Tasa a={f.presentes} b={f.llamadas} ref0={div(t.presentes, t.llamadas)} que="Se presentaron" onClick={abrir('llamadas', 'Llamadas', f)} />
-                                        <Tasa a={f.cierres} b={f.presentes} ref0={div(t.cierres, t.presentes)} que="Compraron" onClick={abrir('presentes', 'Presentes', f)} />
+                                        <td className="wp-n wp-ag">{f.agendas ? <button type="button" onClick={abrir('agendas', 'Agendas', f)}
+                                            title={`${f.agendas} de ${t.agendas} agendas (${pctDe(f.agendas, t.agendas)})`}><b>{num(f.agendas)}</b><small>{pctDe(f.agendas, t.agendas)}</small></button> : '—'}</td>
+                                        <td className="wp-gente">{f.llamadas ? <button type="button" onClick={abrir('llamadas', 'Llamadas con closer', f)}
+                                            title={`${f.llamadas} con llamada: ${f.cierres} compraron, ${f.presentes - f.cierres} vinieron y no compraron, ${f.llamadas - f.presentes} no vinieron`}>
+                                            <Puntos fila={i} por={por} partes={[{ n: f.cierres, tipo: 'compro' }, { n: f.presentes - f.cierres, tipo: 'vino' }, { n: f.llamadas - f.presentes, tipo: 'falto' }]} />
+                                        </button> : <span className="wp-nada">—</span>}</td>
+                                        <Tasa i={i} a={f.presentes} b={f.llamadas} ref0={div(t.presentes, t.llamadas)} que="Se presentaron" onClick={abrir('llamadas', 'Llamadas', f)} />
+                                        <Tasa i={i} a={f.cierres} b={f.presentes} ref0={div(t.cierres, t.presentes)} que="Compraron" onClick={abrir('presentes', 'Presentes', f)} />
                                         <td className="wp-n">{f.ventas ? <button type="button" onClick={abrir('ventas', 'Ventas', f)}><b>{num(f.ventas)}</b></button> : '—'}</td>
                                         <td>{f.cash ? <button type="button" className="wp-barra" style={{ '--w': f.cash / maxCash, '--c': 'var(--success)' }} onClick={abrir('cash', 'Cash', f)}
-                                            title={`${usd(f.cash)} de ${usd(t.cash)} (${pctDe(f.cash, t.cash)})`}><i /><b>{usd(f.cash)}</b><small>{pctDe(f.cash, t.cash)}</small></button> : <span className="wp-nada">—</span>}</td>
+                                            title={`${usd(f.cash)} de ${usd(t.cash)} (${pctDe(f.cash, t.cash)})`}><i data-m="barra" data-n={i} /><b>{usd(f.cash)}</b><small>{pctDe(f.cash, t.cash)}</small></button> : <span className="wp-nada">—</span>}</td>
                                         <td className="wp-n">{usd(div(f.cash_ventas, f.ventas))}</td>
                                     </tr>
                                 ))}

@@ -5,16 +5,27 @@ import { mensajeDeError } from '../anuncios/marketingApi';
 import { Lectura } from '../setting-analizar/AudienciaMeta';
 import { num, usd } from '../setting-analizar/cuentas';
 import { pctDe, pedirAudienciaWorkshop, suma } from './datos';
+import { useEntrada } from './useEntrada';
 import '../setting-analizar/audienciaMeta.css';
 
 const useCorte = (corte, { desde, hasta }, version) => useDatosCacheados(`mk:ws-audiencia:${desde}:${hasta}:${corte}`,
     (signal) => pedirAudienciaWorkshop(desde, hasta, corte, { signal }), { version });
 
-/** Un corte de Meta: cada fila con su gasto, sus leads y lo que costó cada uno. */
+// Con menos del 5% del gasto, el costo por lead de un grupo no se colorea: lo mueven dos o tres leads.
+const PESO = 0.05;
+const colorCosto = (f, total, medio) => (f.costo == null || f.gasto < total * PESO || !medio ? 'var(--text-muted)'
+    : f.costo <= medio * 0.9 ? 'var(--success)' : f.costo >= medio * 1.2 ? 'var(--error)' : 'var(--warning)');
+
+/** Un corte de Meta, en espejo: a la izquierda la parte del gasto que se lleva cada grupo y a la derecha la de los leads que deja. Las
+ *  dos con la misma escala: si la derecha es más larga, rinde. La luz que corre va del gasto a los leads. */
 const Corte = ({ pedido: { datos, error }, titulo, renglones, conLectura }) => {
     const filas = (datos?.filas || []).filter((f) => f.gasto >= 1 || f.resultados);
     const total = suma(filas, 'gasto');
-    const max = Math.max(...filas.map((f) => f.gasto), 1);
+    const leads = suma(filas, 'resultados');
+    const parte = (n, t) => (t ? n / t : 0);
+    const max = Math.max(...filas.flatMap((f) => [parte(f.gasto, total), parte(f.resultados, leads)]), 0.01);
+    const medio = leads ? total / leads : null;
+    const caja = useEntrada(filas.length ? titulo : '');
 
     if (error && !datos) return <Vacio texto={mensajeDeError(error, 'Meta no respondió el desglose.')} />;
     if (!datos) {
@@ -26,14 +37,16 @@ const Corte = ({ pedido: { datos, error }, titulo, renglones, conLectura }) => {
     }
     if (!filas.length) return <Vacio texto={`Sin gasto de Workshop por ${titulo.toLowerCase()} en el período.`} />;
     return (
-        <div>
-            <div className="sa-aud sa-aud-cab wp-aud"><span>{titulo}</span><span>Gasto</span><span>Leads</span><span>$ / lead</span></div>
-            {filas.map((f) => (
-                <div key={f.key} className="sa-aud wp-aud">
-                    <span className="wp-aud-nom">{f.label}</span>
-                    <span className="wp-barra" style={{ '--w': f.gasto / max, '--c': 'var(--info)' }}><i /><b>{usd(f.gasto)}</b><small>{pctDe(f.gasto, total)}</small></span>
-                    <span className="sa-ppx-n">{num(f.resultados)}</span>
-                    <span className="sa-ppx-n">{usd(f.costo)}</span>
+        <div ref={caja}>
+            <div className="wm-fila wm-cab"><span>Gasto</span><span>{titulo}</span><span>Leads</span><span>$ / lead</span></div>
+            {filas.map((f, i) => (
+                <div key={f.key} className="wm-fila" style={{ '--i': i }} title={`${f.label}: ${pctDe(f.gasto, total)} del gasto y ${pctDe(f.resultados, leads)} de los leads`}>
+                    <span className="wm-lado wm-lado--izq"><small>{pctDe(f.gasto, total)}</small><b>{usd(f.gasto)}</b>
+                        <span className="wm-pista"><i data-m="izq" data-n={i} style={{ width: `${(100 * parte(f.gasto, total)) / max}%` }} /></span></span>
+                    <span className="wm-nom">{f.label}</span>
+                    <span className="wm-lado"><span className="wm-pista"><i data-m="barra" data-n={i + 3} style={{ width: `${(100 * parte(f.resultados, leads)) / max}%` }} /></span>
+                        <b>{num(f.resultados)}</b><small>{pctDe(f.resultados, leads)}</small></span>
+                    <span className="wm-costo" style={{ '--c': colorCosto(f, total, medio) }}>{usd(f.costo)}</span>
                 </div>
             ))}
             {conLectura && <Lectura filas={filas} total={total} />}
@@ -49,7 +62,7 @@ const PublicoMeta = ({ rango, version }) => {
     const caido = edad.error && !edad.datos && genero.error && !genero.datos;
     return (
         <Panel id="p-ws-meta" className="tc-c7" cab={
-            <PanelCab titulo="Público de Meta" ayuda="Gasto y leads del píxel de los anuncios de Workshop, como los cuenta Meta (clic 7 días + vista 1 día). La edad y el género solo se conocen acá: el formulario de la agenda no los pregunta." />
+            <PanelCab titulo="Público de Meta" ayuda="Gasto y leads del píxel de los anuncios de Workshop, como los cuenta Meta (clic 7 días + vista 1 día). A la izquierda, la parte del gasto; a la derecha, la de los leads: si la derecha es más larga, ese grupo rinde. El costo por lead va en verde si está por debajo del promedio y en rojo si está bien por encima. La edad y el género solo se conocen acá: el formulario de la agenda no los pregunta." />
         }>
             <div className="wp-meta">
                 <Corte pedido={edad} titulo="Edad" renglones={6} conLectura />

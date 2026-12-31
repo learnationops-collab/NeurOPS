@@ -299,7 +299,9 @@ def embudo_workshop():
         zona = pytz.timezone(getattr(current_user, 'timezone', None) or 'America/La_Paz')
     except pytz.UnknownTimeZoneError:
         zona = pytz.timezone('America/La_Paz')
-    return jsonify(workshop_meta_service.desglose_periodo(desde, hasta, zona)), 200
+    datos = workshop_meta_service.desglose_periodo(desde, hasta, zona)
+    campanas = [c['campana_id'] for c in datos['campanas']]
+    return jsonify({**datos, 'leads_dias': workshop_meta_service.leads_por_dia(desde, hasta, campanas, zona)}), 200
 
 
 @bp.route('/meta/<meta_ad_id>/embudo', methods=['PUT'])

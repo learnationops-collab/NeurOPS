@@ -74,15 +74,34 @@
 .dc-shell .wp-tabla--quien tbody tr > :first-child { border-radius: 10px 0 0 10px; width: 22%; }
 .dc-shell .wp-tabla--quien tbody tr > :last-child { border-radius: 0 10px 10px 0; }
 .dc-shell .wp-tabla--quien td { height: 44px; }
-.dc-shell .wp-tasa > button { display: grid; justify-items: end; gap: 1px; padding: 4px 0; }
+.dc-shell .wp-tasa > button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 9px; padding: 4px 0; }
+.dc-shell .wp-tasa > button > span { display: grid; justify-items: start; gap: 1px; min-width: 50px; }
 .dc-shell .wp-tasa b { font-size: 14px; }
-.dc-shell .wp-bien b { color: var(--success); }
-.dc-shell .wp-mal b { color: var(--error); }
+.dc-shell .wp-ag > button { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 6px; padding: 10px 0; }
+.dc-shell .wp-ag small { min-width: 28px; text-align: right; }
+.dc-shell .wp-gente { width: 24%; }
+.dc-shell .wp-gente > button { padding: 8px; }
+
+/* Los dibujos: un punto por persona, anillos y el reloj. */
+.dc-shell .wd-puntos { display: flex; flex-wrap: wrap; gap: 3px; }
+.dc-shell .wd-puntos i, .dc-shell .wd-ley i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; }
+.dc-shell .wd--compro { background: var(--success); }
+.dc-shell .wd--vino { background: var(--info); }
+.dc-shell .wd--falto { border: 1.5px solid color-mix(in srgb, var(--text-muted) 75%, transparent); }
+.dc-shell .wd-ley { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .wd-ley > span { display: inline-flex; align-items: center; gap: 7px; }
+.dc-shell .wd-ley b { color: var(--text-on-surface); font-weight: 800; }
+.dc-shell .wd-ley small { font-size: 11.5px; }
+.dc-shell .wp .wd-ley + .wp-caja { margin-top: 8px; }
+.dc-shell .wd-anillo { flex: none; }
+.dc-shell .wd-anillo circle { fill: none; stroke: color-mix(in srgb, var(--text-on-surface) 12%, transparent); stroke-width: 5; }
+.dc-shell .wd-anillo circle + circle { stroke-linecap: butt; transform: rotate(-90deg); transform-origin: 18px 18px; }
+.dc-shell .wd-reloj line { stroke: var(--text-on-surface); stroke-width: 2; stroke-linecap: round; transform-origin: 18px 18px; }
+.dc-shell .wd-reloj .wd-eje { fill: var(--text-on-surface); stroke: none; }
+
 .dc-shell .wp-barra { display: grid; grid-template-columns: minmax(48px, 1fr) auto auto; align-items: center; gap: 8px; min-width: 150px; padding: 8px; }
-.dc-shell .wp-barra > i { display: block; width: calc(var(--w) * 100%); min-width: 4px; height: 8px; border-radius: 0 4px 4px 0; background: var(--c); transform-origin: left;
-    animation: wp-crece .6s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+.dc-shell .wp-barra > i { display: block; width: calc(var(--w) * 100%); min-width: 4px; height: 8px; border-radius: 0 4px 4px 0; background: var(--c); transform-origin: left; }
 .dc-shell .wp-barra > small { min-width: 28px; text-align: right; }
-@keyframes wp-crece { from { transform: scaleX(0); } }
 
 .dc-shell .wp .sa-ppx-pais { white-space: nowrap; }
 .dc-shell .wp .panel-cab-der { min-width: 0; max-width: 100%; }
@@ -104,17 +123,44 @@
     border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; font-variant-numeric: tabular-nums; }
 .dc-shell button.wp-cl { cursor: pointer; }
 .dc-shell button.wp-cl:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
-.dc-shell .wp-cl .wp-barra { min-width: 0; padding: 0; grid-template-columns: minmax(30px, 1fr) 24px; }
-.dc-shell .wp-cl .wp-barra b { font-size: 13px; font-weight: 800; text-align: right; }
 .dc-shell .wp-cl-cab { min-height: 24px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .wp-cl-cab > span:nth-child(n+3) { text-align: right; }
 .dc-shell .wp-nota { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .wp-meta { display: grid; gap: 22px; }
-.dc-shell .wp-aud { grid-template-columns: 76px minmax(150px, 2fr) 64px 76px; min-height: 38px; }
-.dc-shell .wp-aud-nom { font-size: 13px; font-weight: 700; }
-.dc-shell .wp-aud .wp-barra { min-width: 0; padding: 0; grid-template-columns: minmax(30px, 1fr) 52px 32px; font-variant-numeric: tabular-nums; }
-.dc-shell .wp-aud .wp-barra b { font-size: 13px; font-weight: 800; text-align: right; }
-.dc-shell .wp-aud .wp-barra small { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+/* Público de Meta, en espejo: el gasto hacia la izquierda, los leads hacia la derecha. */
+.dc-shell .wm-fila { display: grid; grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr) 64px; align-items: center; gap: 10px; min-height: 38px; font-variant-numeric: tabular-nums; }
+.dc-shell .wm-cab { min-height: 26px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .wm-cab > :first-child, .dc-shell .wm-cab > :last-child { text-align: right; }
+.dc-shell .wm-cab > :nth-child(2) { text-align: center; }
+.dc-shell .wm-nom { font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap; }
+.dc-shell .wm-lado { display: grid; grid-template-columns: minmax(20px, 1fr) 34px 32px; align-items: center; gap: 8px; }
+.dc-shell .wm-lado--izq { grid-template-columns: 32px 48px minmax(20px, 1fr); }
+.dc-shell .wm-lado b { font-size: 13px; font-weight: 800; }
+.dc-shell .wm-lado--izq b { text-align: right; }
+.dc-shell .wm-lado small { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .wm-pista { display: flex; height: 16px; }
+.dc-shell .wm-lado--izq .wm-pista { justify-content: flex-end; }
+.dc-shell .wm-pista i { position: relative; overflow: hidden; min-width: 3px; border-radius: 0 5px 5px 0; background: var(--cat-2); transform-origin: left; }
+.dc-shell .wm-lado--izq .wm-pista i { border-radius: 5px 0 0 5px; background: var(--cat-3); transform-origin: right; }
+.dc-shell .wm-pista i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .38), transparent) 0 0 / 46px 100% no-repeat;
+    transform: translateX(-60px); animation: wm-luz 4.2s linear infinite; animation-delay: calc(var(--i) * 160ms); }
+.dc-shell .wm-lado:not(.wm-lado--izq) .wm-pista i::after { animation-delay: calc(var(--i) * 160ms + 700ms); }
+@keyframes wm-luz { 0% { transform: translateX(-60px); } 34%, 100% { transform: translateX(480px); } }
+.dc-shell .wm-costo { justify-self: end; padding: 3px 8px; border-radius: 99px; font-size: 12.5px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+
+/* En la clase: la sala en puntos, cuánto se quedan y cuántos llegan al pitch. */
+.dc-shell .wc-sala { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.dc-shell .wc-publico { grid-column: 1 / -1; display: grid; gap: 10px; }
+.dc-shell .wc-publico p { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .wc-n { margin-right: 4px; font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -.025em; color: var(--text-on-surface); }
+.dc-shell .wc-dato { display: flex; align-items: center; gap: 12px; }
+.dc-shell .wc-dato > span { display: grid; gap: 2px; }
+.dc-shell .wc-dato b { font-size: 19px; line-height: 1; font-weight: 800; white-space: nowrap; }
+.dc-shell .wc-dato small { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .wc-gente { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: 8px; }
+.dc-shell .wc-gente b { font-size: 13px; font-weight: 800; text-align: right; }
+.dc-shell .wc-min { display: grid; justify-items: end; gap: 4px; }
+.dc-shell .wc-min i { height: 3px; border-radius: 9px; background: var(--cat-6); transform-origin: right; }
 
 /* Teléfono: el nombre queda fijo mientras la tabla se desliza. */
 @media (max-width: 760px) {
@@ -122,10 +168,14 @@
     .dc-shell .wp-tabla tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-flotante); max-width: 140px; }
     .dc-shell .wp-tabla--quien tbody tr > :first-child { width: 132px; }
     .dc-shell .wp-tabla tr > :first-child .sa-ppx-pais > span { overflow: hidden; text-overflow: ellipsis; }
-    .dc-shell .wp-aud { grid-template-columns: 58px minmax(0, 1fr) 36px 46px; gap: 8px; }
-    .dc-shell .wp-aud .wp-barra { grid-template-columns: minmax(16px, 1fr) 48px 28px; gap: 4px; }
-    .dc-shell .wp-cl { grid-template-columns: 122px minmax(0, 1fr) 46px 62px; gap: 6px; }
-    .dc-shell .wp-cl .wp-barra { grid-template-columns: minmax(10px, 1fr) 20px; gap: 4px; }
+    .dc-shell .wm-fila { grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr) 56px; gap: 6px; }
+    .dc-shell .wm-lado { grid-template-columns: minmax(12px, 1fr) 30px; gap: 5px; }
+    .dc-shell .wm-lado--izq { grid-template-columns: 46px minmax(12px, 1fr); }
+    .dc-shell .wm-lado small { display: none; }
+    .dc-shell .wp-cl { grid-template-columns: minmax(0, 1fr) 62px 50px 66px; gap: 6px; }
+    .dc-shell .wp-cl .wc-gente { display: contents; }
+    .dc-shell .wp-cl .wc-gente .wd-puntos { grid-row: 2; grid-column: 1 / -1; padding-bottom: 6px; }
+    .dc-shell .wp-cl-cab > span:nth-child(2) { text-align: right; }
 }
-@media (prefers-reduced-motion: reduce) { .dc-shell .wp-barra > i, .dc-shell .wf-corre { animation: none; } }
-html[data-efectos="no"] .dc-shell :is(.wp-barra > i, .wf-corre) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dc-shell .wf-corre, .dc-shell .wm-pista i::after { animation: none; } }
+html[data-efectos="no"] .dc-shell .wf-corre, html[data-efectos="no"] .dc-shell .wm-pista i::after { animation: none; }

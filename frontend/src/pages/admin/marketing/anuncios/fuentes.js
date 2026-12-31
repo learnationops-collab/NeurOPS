@@ -4,7 +4,6 @@
  * mostrarlas. ROAS New Cash = venta nueva ÷ gastado; ROAS Total = todo lo cobrado de los clientes de la
  * fuente ÷ gastado. Sin gasto, ambos son null («—»).
  */
-import { diasDelRango } from './metricas';
 
 /**
  * Las filas de la comparación. `mejor`: 'mas' o 'menos' marca qué fuente rinde más en una tasa (un
@@ -52,17 +51,4 @@ export const ganadoraDe = (fila, fuentes) => {
     if (con.length < 2) return null;
     const orden = [...con].sort((a, b) => (fila.mejor === 'mas' ? b[campo] - a[campo] : a[campo] - b[campo]));
     return orden[0][campo] === orden[1][campo] ? null : orden[0].key;
-};
-
-const dividir = (num, den) => (den ? Number((num / den).toFixed(2)) : 0);
-
-/** La serie por día de una fuente con todos los días del período: gasto (de `tablero.embudos`), agendas
- *  (`fuente.agendas_dias`) y costo por agenda (0 el día sin agendas: no hay con qué dividir). */
-export const serieDeFuente = (embudos, fuente, desde, hasta) => {
-    const dias = diasDelRango(desde, hasta, { gasto: 0, agendas: 0, costo_agenda: 0 });
-    const indice = Object.fromEntries(dias.map((x, i) => [x.dia, i]));
-    const gastos = (embudos || []).find((e) => e.embudo === fuente?.key)?.dias || {};
-    Object.entries(gastos).forEach(([dia, g]) => { if (dias[indice[dia]]) dias[indice[dia]].gasto = g; });
-    Object.entries(fuente?.agendas_dias || {}).forEach(([dia, n]) => { if (dias[indice[dia]]) dias[indice[dia]].agendas = n; });
-    return dias.map((x) => ({ ...x, costo_agenda: dividir(x.gasto, x.agendas) }));
 };

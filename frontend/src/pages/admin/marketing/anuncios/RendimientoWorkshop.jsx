@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Columnas } from './SerieDiaria';
+import Evolucion from './Evolucion';
 import { Kpi } from './TablaAnuncios';
-import { ErrorDeCarga, EsqueletoKpis, HuesosSerie } from '../esqueletos';
-import { dinero, formatear } from './metricas';
-import { serieDeFuente } from './fuentes';
+import { ErrorDeCarga, EsqueletoKpis } from '../esqueletos';
+import { diasDeFuente } from './tramosEvolucion';
+import { formatear } from './metricas';
 import { EsqueletoTarjetasFuente } from './FuentesResumen';
 import TilesWorkshop from './TilesWorkshop';
 import PublicoWorkshop from '../workshop-publico/PublicoWorkshop';
@@ -12,11 +12,10 @@ import { mensajeDeError, pedirWorkshopDelPeriodo } from './marketingApi';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
 
 /**
- * Rendimiento › Workshop: las cifras de la fuente, el tráfico que trajeron sus anuncios (embudo «workshop»), las series por día y
- * el público. La tabla por campaña, conjunto y anuncio se retiró (Mario, 31/12/2026).
+ * Rendimiento › Workshop: las cifras de la fuente, el tráfico que trajeron sus anuncios (embudo «workshop»), su evolución (métricas
+ * superpuestas por día, semana, quincena o mes, ADR-W720) y el público. La tabla por campaña, conjunto y anuncio se retiró (Mario, 31/12/2026).
  *
- * Su pedido sale apenas se abre, sin esperar al tablero; el gráfico por día (que sale de los `embudos` del tablero) espera solo
- * a ese dato.
+ * Su pedido sale apenas se abre, sin esperar al tablero; la evolución espera además a los `embudos` del tablero.
  */
 const pct = (v) => (v == null ? '—' : `${Number(v).toFixed(2)}%`);
 
@@ -32,33 +31,10 @@ const RendimientoWorkshop = ({ desde, hasta, moneda, embudos, fuente, version = 
         (signal) => pedirWorkshopDelPeriodo(desde, hasta, { signal }), { version: version + intento });
     const error = fallo ? mensajeDeError(fallo, 'No se pudieron traer los anuncios de Workshop.') : null;
 
-    // Gasto, agendas y costo por agenda por día: la serie de Workshop con lo mismo que la de Setting.
-    const dias = useMemo(() => (embudos && fuente ? serieDeFuente(embudos, fuente, desde, hasta) : null),
-        [embudos, fuente, desde, hasta]);
-
-    const grafico = (titulo, key, label, color, formato, vacio) => (
-        <section className="panel mk-panel-serie">
-            <div className="panel-cab">
-                <div className="mk-cab-txt">
-                    <p className="t-eyebrow">{titulo} · Workshop</p>
-                </div>
-            </div>
-            {!dias ? <HuesosSerie /> : (
-                <Columnas dias={dias} capas={[{ key, label, color }]} formato={formato}
-                    etiqueta={`${titulo} de Workshop`} vacio={vacio} />
-            )}
-        </section>
-    );
-    const serie = (
-        <div className="mk-series3">
-            {grafico('Importe gastado por día', 'gasto', 'Gastado', 'var(--info)', (v) => dinero(v, moneda),
-                'Los anuncios de Workshop no gastaron en estos días.')}
-            {grafico('Agendas por día', 'agendas', 'Agendas', 'var(--cat-2)', (v) => Number(v).toLocaleString('en-US'),
-                'No se agendó nadie de Workshop en el período.')}
-            {grafico('Costo por agenda por día', 'costo_agenda', 'Costo por agenda', 'var(--warning)', (v) => dinero(v, moneda),
-                'Sin agendas o sin gasto en estos días.')}
-        </div>
-    );
+    // Gasto, leads, agendas, ventas y cash de cada día. Espera a los leads (de este pedido) para no dibujar en cero lo que falta.
+    const dias = useMemo(() => (embudos && fuente && datos ? diasDeFuente({ embudos, fuente, leads: datos.leads_dias }, desde, hasta) : null),
+        [embudos, fuente, datos, desde, hasta]);
+    const serie = <Evolucion dias={dias} de="Workshop" />;
 
     if (error && !datos) {
         return <ErrorDeCarga titulo={error} onReintentar={() => setIntento((n) => n + 1)} />;

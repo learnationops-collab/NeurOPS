@@ -55,7 +55,6 @@
 .dc-shell .sa-rec-n { font-size: 30px; line-height: 1; font-weight: 900; letter-spacing: -.025em; color: var(--info); }
 .dc-shell .sa-rec-ley button:hover, .dc-shell .sa-rec-paso:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
 .dc-shell .sa-rec button:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: -2px; }
-.dc-shell [data-espera] [data-m] { opacity: 0; }
 
 /* El aura: un solo color, el de la cifra del tile. Va siempre, también en los temas sin humo; quieta con movimiento reducido
    (comercial.css). */

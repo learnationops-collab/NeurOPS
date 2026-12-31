@@ -102,14 +102,23 @@ def clientes_nuevos(filas):
     return {f['cliente'] for f in filas if f.get('es_nuevo', f['es_venta'])}
 
 
+def _sumar_dia(dias, c, monto):
+    """Suma un cobro a su día: `{fecha: {ventas, new_cash, cash}}`, con las mismas reglas que los totales de la fuente."""
+    dia = dias.setdefault(c['dia'], {'ventas': 0, 'new_cash': 0.0, 'cash': 0.0})
+    dia['cash'] = round(dia['cash'] + monto, 2)
+    if c.get('es_nuevo', c['es_venta']):
+        dia['new_cash'] = round(dia['new_cash'] + monto, 2)
+        dia['ventas'] += 1 if c['es_venta'] else 0
+
+
 def sumar_cobros(cobros):
     """{fuente: {new_cash, cash_total, cash_anterior, ventas, clientes_nuevos (personas), cuotas, cuotas_monto, upsells, upsells_monto,
-    clientes, clientes_upsell}} y el resto en `otras` (cash_total, cobros y su `detalle` por procedencia).
+    clientes, clientes_upsell, cobros_dias}} y el resto en `otras` (cash_total, cobros y su `detalle` por procedencia).
 
     `cobros`: dicts `{monto, es_venta, es_cuota, es_upsell, cliente, por_clave, balde}`. Un reembolso (monto
     negativo) resta, como en el Cash collected."""
     fuentes = {f['key']: {'new_cash': 0.0, 'cash_total': 0.0, 'cash_anterior': 0.0, 'ventas': 0, 'cuotas': 0,
-                          'cuotas_monto': 0.0, 'upsells': 0, 'upsells_monto': 0.0, 'senas_monto': 0.0}
+                          'cuotas_monto': 0.0, 'upsells': 0, 'upsells_monto': 0.0, 'senas_monto': 0.0, 'cobros_dias': {}}
                for f in FUENTES}
     clientes = {f['key']: set() for f in FUENTES}
     compran_upsell = {f['key']: set() for f in FUENTES}
@@ -134,6 +143,8 @@ def sumar_cobros(cobros):
         fila = fuentes[destino]
         fila['cash_total'] += monto
         clientes[destino].add(c['cliente'])
+        if c.get('dia'):
+            _sumar_dia(fila['cobros_dias'], c, monto)
         if c['es_upsell']:
             fila['upsells'] += 1
             fila['upsells_monto'] += monto
@@ -170,7 +181,8 @@ def _cobros_para_sumar(cobros, claves):
     filas = []
     for cobro in cobros:
         _programa, tipo, es_venta = ComercialService.clasificar_venta(cobro)
-        filas.append({'monto': round(cash_neto(cobro), 2), 'es_venta': es_venta, 'es_nuevo': tipo in NEW_CASH_TIPOS,
+        filas.append({'dia': cobro.date.date().isoformat() if cobro.date else None,
+                      'monto': round(cash_neto(cobro), 2), 'es_venta': es_venta, 'es_nuevo': tipo in NEW_CASH_TIPOS,
                       'es_cuota': tipo == 'cuota',
                       'es_upsell': tipo == 'upsell', 'cliente': cliente_de.get(cobro.id) or f'cobro-{cobro.id}',
                       'por_clave': bool(claves.get(cobro.id)), 'balde': baldes[cobro.id][0],

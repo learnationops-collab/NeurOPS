@@ -6393,3 +6393,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **También:** General volvió a pedir estas cifras. Desde el ADR-W692 esas tarjetas quedaban cargando y la fila «Close rate» de Métrica por métrica, vacía.
 - **Límites:** el show up grande es sobre llamadas: quien tuvo las dos cuenta en cada una. En Setting puede haber llamadas del período agendadas antes, así que su recorrido no suma exacto las agendas creadas.
 - **Consecuencias:** sin migración. `/workshop/cierre` pasa a `/cierre/<setting|workshop|todos>`, con `/lista`.
+
+## ADR-W720: Evolución de Workshop con métricas superpuestas, y el público en dibujos
+- **Fecha:** 2026-12-31 · **Subsistema:** Marketing (Anuncios › Workshop) · **Estado:** implementado
+- **Contexto:** los tres gráficos por día (gasto, agendas, costo por agenda) iban separados y no decían si más inversión trae más agendas o si más agendas traen ventas. Los paneles de público eran tablas y barras.
+- **Decisión:** un solo panel, «Evolución», con hasta tres métricas a la vez (inversión, leads, agendas, ventas, cash, costo por agenda, ROAS) por día, semana, quincena o mes. La primera va en barras y las otras en línea. No hay doble eje: cada una se dibuja contra su propio máximo y su valor se lee en la ficha y en el recuadro. Costos y ROAS salen de la suma del tramo, no del promedio de los días. Una línea dice si cada métrica se mueve junto con la siguiente (correlación sobre tramos completos, mínimo 4) y aclara que no prueba causa. Lo elegido se recuerda.
+- **Público:** «Quién agenda y quién compra» dibuja una persona por punto (compró, vino, no vino) y las tasas en anillos; «Público de Meta» enfrenta la parte del gasto con la de los leads; «En la clase» muestra la sala en puntos, los minutos y el pitch. La entrada usa `element.animate`, que también se ve en modo liviano; lo continuo queda en CSS y ahí se apaga. Con «reducir movimiento», todo quieto.
+- **Límites:** las ventas van por fecha de cobro y llegan días después de la agenda: por día casi no se ve la relación, por semana sí.
+- **Consecuencias:** sin migración. `fuentes_service` suma `cobros_dias` a cada fuente y `/embudos/workshop`, `leads_dias`. Se retira `serieDeFuente`.
