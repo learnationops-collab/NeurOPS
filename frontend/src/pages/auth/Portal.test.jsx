@@ -36,8 +36,9 @@ const montar = (url = '/admin/comercial') => render(
     </MemoryRouter>,
 );
 const abrir = (paso) => act(() => { abrirPortal(paso); });
-const tarjetas = () => screen.getAllByRole('button').filter((b) => b.className.includes('el-tarjeta'))
-    .map((b) => b.querySelector('b').textContent);
+// Cada grupo con sus áreas, esté adelante o atrás.
+const tarjetas = () => Object.fromEntries([...document.querySelectorAll('.pc-lamina')]
+    .map((l) => [l.getAttribute('aria-label'), [...l.querySelectorAll('.pc-mini b, .pc-area b')].map((b) => b.textContent)]));
 const portalAbierto = () => screen.queryByRole('dialog', { name: 'Portal' });
 
 const MARIO = { id: 3, username: 'mario', role: 'operator', roles: ['operator', 'admin', 'director_comercial'], can_view_finance: true };
@@ -59,22 +60,22 @@ describe('El Portal', () => {
         expect(screen.getByTestId('donde').textContent).toBe('/admin/comercial');
     });
 
-    it('una sola grilla sin áreas repetidas: Finanzas al final, y después Cortex y Simular', () => {
+    it('las áreas en sus grupos, sin repetir', () => {
         sesion.user = MARIO;
         montar();
         abrir();
-        expect(screen.getByText('¿A dónde vamos?')).toBeTruthy();
         // Sin «Administrador» (10/10/2026): lo suyo que ningún otro rol ofrece va con Operador.
-        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Anuncios', 'Workshop', 'Talent', 'Comercial', 'Thalamus', 'Finanzas', 'Sales Max', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
-        // Sin el rol ni «Para todos» arriba del título (ADR-W680).
-        expect(document.querySelector('.el-tarjeta small')).toBeNull();
+        expect(tarjetas()).toEqual({
+            Ventas: ['Comercial', 'Sales Max'], Marketing: ['Workshop', 'Anuncios'], Sistemas: ['Operaciones', 'Inbox', 'Thalamus', 'Simulador'],
+            'Dirección': ['Finanzas', 'Talent'], Learning: ['Academy', 'Cortex', 'Leadership'],
+        });
     });
 
     it('con un solo rol: sus áreas, Cortex y Leadership', () => {
         sesion.user = CLOSER;
         montar('/closer/deck');
         abrir();
-        expect(tarjetas()).toEqual(['Closing', 'Sales Max', 'Cortex', 'Academy', 'Leadership']);
+        expect(tarjetas()).toEqual({ Ventas: ['Closing', 'Sales Max'], Learning: ['Academy', 'Cortex', 'Leadership'] });
     });
 
     it('un área del rol de ahora navega y cierra el Portal; la de otro rol cambia de rol', () => {
@@ -90,11 +91,11 @@ describe('El Portal', () => {
         expect(portal.cambiarDeRolEnLaCuenta).toHaveBeenCalledWith('director_comercial', '/finanzas');
     });
 
-    it('«Simular a alguien» elige a un miembro del equipo en el mismo Portal; la «w» abre ahí', () => {
+    it('«Simulador» elige a un miembro del equipo en el mismo Portal; la «w» abre ahí', () => {
         sesion.user = DIR;
         montar();
         abrir();
-        fireEvent.click(screen.getByRole('button', { name: /Simular a alguien/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Simulador/ }));
         expect(screen.getByTestId('simular')).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: /Volver al Portal/ }));
         expect(screen.queryByTestId('simular')).toBeNull();
@@ -115,9 +116,11 @@ describe('El Portal', () => {
         sesion.user = DIR;
         montar();
         abrir();
-        fireEvent.click(screen.getByRole('button', { name: /Simular a alguien/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Simulador/ }));
         fireEvent.keyDown(window, { key: 'Escape' });
-        expect(tarjetas()).toEqual(['Comercial', 'Thalamus', 'Inbox', 'Sales Max', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual({
+            Ventas: ['Comercial', 'Sales Max'], Sistemas: ['Inbox', 'Thalamus', 'Simulador'], Learning: ['Academy', 'Cortex', 'Leadership'],
+        });
         fireEvent.keyDown(window, { key: 'Escape' });
         expect(portalAbierto()).toBeNull();
     });
@@ -126,15 +129,15 @@ describe('El Portal', () => {
         sesion.user = DIR;
         const { unmount } = montar();
         abrir();
-        fireEvent.click(screen.getByRole('checkbox'));
+        fireEvent.click(screen.getByRole('switch'));
         fireEvent.click(screen.getByRole('button', { name: /Thalamus/ }));
         expect(localStorage.getItem('portal_por_defecto_v2_7')).toBe('director_comercial:agendamiento');
         unmount();
 
         montar();
         abrir();
-        expect(screen.getByText('Por defecto')).toBeTruthy();
-        expect(screen.getByRole('checkbox').checked).toBe(true);
+        expect(screen.getByRole('button', { name: 'Sistemas', expanded: true })).toBeTruthy();
+        expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true');
     });
 
     it('un link viejo a /portal va a la pantalla de su rol con el Portal abierto', () => {

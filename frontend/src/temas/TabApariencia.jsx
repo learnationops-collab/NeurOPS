@@ -66,9 +66,9 @@ export default function TabApariencia() {
                 </Fila>
             </section>
 
-            <section className="ap-bloque" aria-label="Fondo del Portal">
-                <p className="t-eyebrow">Fondo del Portal y del login</p>
-                <div className="ap-fondos" role="radiogroup" aria-label="Fondo del Portal">
+            <section className="ap-bloque" aria-label="Fondo del login">
+                <p className="t-eyebrow">Fondo del login y del Simulador</p>
+                <div className="ap-fondos" role="radiogroup" aria-label="Fondo del login">
                     {FONDOS.map(([id, nombre, descripcion]) => (
                         <button key={id} type="button" role="radio" aria-label={nombre} aria-checked={fondo === id}
                             className="ap-fondo" onClick={() => setFondo(id)}>
@@ -79,7 +79,7 @@ export default function TabApariencia() {
                     ))}
                 </div>
                 {movimientoReducido() && (
-                    <p className="t-sm mut">Tu equipo tiene activado «reducir movimiento»: el Portal se ve con el fondo Simple.</p>
+                    <p className="t-sm mut">Tu equipo tiene activado «reducir movimiento»: se ve el fondo Simple.</p>
                 )}
             </section>
         </div>

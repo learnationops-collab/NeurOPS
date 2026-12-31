@@ -17,7 +17,7 @@ import './portal.css';
 
 export function saludo(fecha = new Date(), zona = null) {
     const h = horaEn(fecha, zona);
-    return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
+    return h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 20 ? 'Buenas tardes' : 'Buenas noches';
 }
 
 // "mario_bueller" → "Mario".

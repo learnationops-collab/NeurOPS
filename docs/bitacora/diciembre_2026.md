@@ -2218,3 +2218,7 @@
 ### 31/12/2026 · Workshop: quién agenda y quién compra (ADR-W716)
 - Rendimiento de Workshop suma cuatro paneles: el camino del anuncio a la venta por país, quién agenda y quién compra (país, segmento, etapa, examen, inversión, quién decide), el público de Meta por edad y género, y quién entra a la clase ([workshop-publico/](../../frontend/src/pages/admin/marketing/workshop-publico/), [workshop_publico_service.py](../../app/services/workshop_publico_service.py)).
 - El público de Meta se puede pedir para Workshop y por género ([meta_audiencia_service.py](../../app/services/meta_audiencia_service.py)).
+
+### 31/12/2026 · Portal: las áreas en cinco grupos, con la ciudad (ADR-W717)
+- El Portal es una ciudad de noche con un edificio y una lámina por grupo: Ventas, Marketing, Sistemas, Dirección y Learning ([PortalCiudad.jsx](../../frontend/src/pages/auth/ciudad/PortalCiudad.jsx), [grupos.js](../../frontend/src/pages/auth/ciudad/grupos.js)).
+- «Simular a alguien» se llama Simulador, también en el menú ([DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).

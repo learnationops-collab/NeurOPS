@@ -184,7 +184,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
         { id: 'guias', label: 'Guías', Icono: BookOpen, onClick: guias.abrirGuias,
             cuenta: guias.pendingCount > 0 ? guias.pendingCount : null,
             titulo: guias.pendingCount > 0 ? `${guias.pendingCount} ${guias.pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` : null },
-        ...(puedeSimular(usuario) ? [{ id: 'simular', label: 'Simular a alguien', Icono: Eye, onClick: abrirSimulacion }] : []),
+        ...(puedeSimular(usuario) ? [{ id: 'simular', label: 'Simulador', Icono: Eye, onClick: abrirSimulacion }] : []),
     ];
     const opciones = [...(sinNuevo ? [] : [nuevo]), ...acciones, reportar, ...herramientas, ...globales, ...ocultas];
     // Atajos, como en la Academia: Ctrl+K busca un lead, Ctrl+L abre Learnito y Ctrl+J, Herramientas.

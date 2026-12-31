@@ -33,7 +33,7 @@ const horaDe = (fecha, zona) => fecha.toLocaleTimeString('es', { hour: '2-digit'
 export const horaEn = (fecha, zona) => (zona ? Number(horaDe(fecha, zona).split(':')[0]) : fecha.getHours());
 
 /** El país de una zona, con su bandera; si no está en la lista, la ciudad sola. */
-function paisDeLaZona(zona) {
+export function paisDeLaZona(zona) {
     if (/^America\/(Argentina\/|Buenos_Aires)/.test(zona)) return { c: 'AR', pais: 'Argentina' };
     return lugarDe(zona);
 }

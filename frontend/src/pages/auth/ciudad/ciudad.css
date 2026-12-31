@@ -1,0 +1,156 @@
+/* El Portal, la ciudad (diseño «Home Learnation», ADR-W717). Todo cuelga de `.pc`. Los `!important` de la letra le ganan a los de
+   `.pt *` (login.css), que igualan los pesos del resto del Portal. */
+
+.pc { --ola: cubic-bezier(.22, 1, .36, 1); --sale: cubic-bezier(.16, 1, .3, 1); --margen: 64px;
+    position: relative; isolation: isolate; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+    min-height: max(100vh, 720px); min-height: max(100dvh, 720px); background: #050724; color: #fff; font-size: 16px; line-height: 24px; }
+@supports (transition-timing-function: linear(0, 1)) {
+    .pc { --ola: linear(0, 0.045, 0.153, 0.288, 0.428, 0.56, 0.676, 0.773, 0.85, 0.908, 0.951, 0.981, 1, 1.012, 1.018, 1.02, 1.019, 1.018, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1); }
+}
+.pc button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pc button:disabled { cursor: default; }
+.pc button:focus-visible { outline: 3px solid var(--focus-blue, #5b7cff); outline-offset: 3px; border-radius: 12px; }
+
+/* --- La ciudad ----------------------------------------------------------------------------------- */
+.pc-escena { position: absolute; inset: 0; z-index: -1; animation: pc-aparece .8s ease both; }
+@keyframes pc-aparece { from { opacity: 0; } }
+.pc-gl, .pc-dibujo, .pc-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pc-fb { transition: opacity 1.2s ease-out; }
+.pc-escena--viva .pc-fb { opacity: 0; }
+.pc-lit { opacity: 0; transition: opacity .7s var(--sale); }
+.pc-escena[data-encendido="0"] .pc-lit[data-i="0"], .pc-escena[data-encendido="1"] .pc-lit[data-i="1"], .pc-escena[data-encendido="2"] .pc-lit[data-i="2"],
+.pc-escena[data-encendido="3"] .pc-lit[data-i="3"], .pc-escena[data-encendido="4"] .pc-lit[data-i="4"] { opacity: 1; }
+.pc-hay-0 [data-g="0"], .pc-hay-1 [data-g="1"], .pc-hay-2 [data-g="2"], .pc-hay-3 [data-g="3"], .pc-hay-4 [data-g="4"] { cursor: pointer; }
+.pc-star { opacity: .8; animation: pc-tw 5s ease-in-out infinite; }
+@keyframes pc-tw { 50% { opacity: .24; } }
+.pc-blink { animation: pc-blink 7s steps(1) infinite; }
+@keyframes pc-blink { 0%, 100% { opacity: 1; } 46% { opacity: 0; } }
+.pc-beam { transform-box: view-box; transform-origin: 427px 392px; animation: pc-beam 14s ease-in-out infinite alternate; }
+@keyframes pc-beam { from { transform: rotate(-34deg); } to { transform: rotate(38deg); } }
+.pc-shim { animation: pc-shim 6.4s ease-in-out infinite; }
+@keyframes pc-shim { 50% { transform: translateX(18px); opacity: .06; } }
+.pc-cloud { animation: pc-cloud 40s ease-in-out infinite alternate; }
+@keyframes pc-cloud { to { transform: translateX(90px); } }
+.pc-shoot { opacity: 0; animation: pc-shoot 11s ease-in infinite 2s; }
+@keyframes pc-shoot { 0% { opacity: 0; transform: translate(160px, -64px); } 3% { opacity: .9; } 8%, 100% { opacity: 0; transform: translate(-200px, 80px); } }
+.pc-tip { animation: pc-tip 2.4s ease-in-out infinite; }
+@keyframes pc-tip { 50% { opacity: .2; } }
+.pc-boat { transform: translateX(720px); animation: pc-sail 70s linear infinite; }
+@keyframes pc-sail { from { transform: translateX(-60px); } to { transform: translateX(1500px); } }
+/* Con el WebGL andando, lo de atrás (cielo y agua planos) no se ve: que tampoco se mueva. */
+.pc-escena--viva .pc-fb * { animation: none; }
+
+/* --- Arriba --------------------------------------------------------------------------------------- */
+.pc-barra { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 48px; margin: 40px var(--margen) 0; }
+.pc-reloj, .pc-acciones { display: flex; align-items: center; gap: 16px; }
+.pc-hora { font-size: 32px; line-height: 40px; font-weight: 300 !important; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pc-donde { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 16px; white-space: nowrap; }
+.pc .pc-pais { display: flex; align-items: center; gap: 8px; font-weight: 500 !important; }
+.pc-pais .rp-bandera { display: inline-flex; flex: none; width: 24px; height: 16px; border-radius: 3px; overflow: hidden; }
+.pc-pais .rp-bandera svg { display: block; width: 100%; height: 100%; }
+.pc-fecha { color: rgba(255, 255, 255, .72); }
+.pc-fecha::first-letter { text-transform: uppercase; }
+.pc-fecha--larga { display: inline-block; }
+.pc-fecha--corta { display: none; }
+.pc .pc-directo { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 14px; font-weight: 500 !important; color: rgba(255, 255, 255, .84); transition: color .2s; }
+.pc .pc-directo:hover { color: #fff; }
+.pc-llave { box-sizing: border-box; width: 40px; height: 24px; padding: 3px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .12); transition: background-color .24s; }
+.pc-llave i { display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .24s var(--sale); }
+[aria-checked="true"] > .pc-llave { background: #ff3fa4; }
+[aria-checked="true"] > .pc-llave i { transform: translateX(16px); }
+.pc .pc-cerrar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); background: rgba(8, 11, 46, .58); transition: background-color .2s; }
+.pc .pc-cerrar:hover { background: rgba(255, 255, 255, .14); }
+.pc .pc-cerrar:focus-visible { border-radius: 50%; }
+
+.pc-hero { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 16px 24px 0; pointer-events: none; }
+.pc-hero > svg { flex: none; width: 72px; height: 72px; filter: drop-shadow(0 0 26px rgba(255, 63, 164, .34)); }
+.pc .pc-hola { margin: 0; font-size: 64px; line-height: 72px; font-weight: 300 !important; letter-spacing: -.035em; text-wrap: balance; text-shadow: 0 2px 24px rgba(3, 6, 23, .6); }
+.pc .pc-hola span { font-weight: 300 !important; }
+.pc-quien { color: #ff6ad5; }
+/* Simulando: el saludo chico y el nombre completo, para que no quede duda de con qué cuenta se entra. */
+.pc .pc-hola--sim small { display: block; font-weight: 400 !important; font-size: 16px; line-height: 24px; letter-spacing: 0; color: rgba(255, 255, 255, .84); }
+.pc-hola--sim span { overflow-wrap: anywhere; }
+.pc-error { position: relative; z-index: 3; width: auto; max-width: 480px; margin: 16px auto 0; background: #3b0f38; }
+
+/* --- Las láminas ---------------------------------------------------------------------------------- */
+.pc-laminas { --alto: clamp(200px, 44.5vh - 176px, 384px); position: relative; flex: none; width: min(1120px, 88%); height: calc(var(--alto) + 44px * var(--atras)); margin: auto auto 48px; }
+.pc-lamina { position: absolute; inset: calc(44px * var(--atras)) 0 0; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .18);
+    background: linear-gradient(170deg, color-mix(in srgb, currentColor 24%, rgba(20, 22, 80, .4)), color-mix(in srgb, currentColor 8%, rgba(8, 11, 46, .58)) 64%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 48px -24px currentColor, 0 32px 64px -24px rgba(0, 2, 16, .8);
+    transform-origin: 50% 0; transition: transform .6s var(--ola), translate .55s var(--ola), border-color .25s, filter .25s; will-change: transform, translate; }
+.pc-lamina--atras { background: linear-gradient(170deg, color-mix(in srgb, currentColor 26%, rgba(16, 20, 72, .62)), rgba(8, 12, 44, .6)); }
+.pc-franja { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; flex: none; padding: 0 24px; transition: translate .55s var(--ola); }
+.pc-lamina--atras .pc-franja { height: 44px; }
+.pc .pc-abrir { align-self: stretch; flex: 1; font-size: 24px; line-height: 32px; letter-spacing: -.02em; color: #fff; }
+.pc .pc-lamina--atras .pc-abrir { font-size: 20px; line-height: 24px; letter-spacing: 0; }
+.pc .pc-abrir--volver { display: flex; align-items: center; gap: 12px; }
+.pc-minis { display: flex; gap: 24px; }
+.pc .pc-mini { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.pc-mini b { font-size: 16px; color: rgba(255, 255, 255, .88); white-space: nowrap; }
+.pc-mini:hover b { color: #fff; }
+.pc-chip { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; background: currentColor; transition: transform .24s var(--sale); }
+.pc-chip svg { width: 28px; height: 28px; color: #fff; }
+.pc-mini .pc-chip { width: 32px; height: 32px; border-radius: 8px; }
+.pc-mini .pc-chip svg { width: 20px; height: 20px; }
+.pc-mini:hover .pc-chip { transform: scale(1.1); }
+.pc-lamina--alta { border-color: color-mix(in srgb, currentColor 75%, #fff); filter: brightness(1.22) saturate(1.1); }
+.pc-lamina--alta .pc-franja { translate: 0 16px; }
+.pc-lamina--alta .pc-chip { transform: scale(1.12); }
+.pc-lamina--alta .pc-mini:hover .pc-chip { transform: scale(1.24); }
+
+.pc-frente { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; padding: 0 24px 24px; }
+.pc .pc-area { position: relative; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 16px; border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .12); background: linear-gradient(160deg, color-mix(in srgb, currentColor 26%, rgba(8, 12, 44, .5)), rgba(6, 9, 36, .5)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+    transition: transform .24s var(--sale), border-color .24s, box-shadow .24s; animation: pc-sube .5s var(--sale) backwards; }
+.pc-area:nth-child(2) { animation-delay: .05s; } .pc-area:nth-child(3) { animation-delay: .1s; } .pc-area:nth-child(n+4) { animation-delay: .15s; }
+@keyframes pc-sube { from { opacity: .25; transform: translateY(16px); } }
+.pc .pc-area:is(:hover, :focus-visible):not(:disabled) { transform: translateY(-8px); border-color: color-mix(in srgb, currentColor 80%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 24px 40px -24px currentColor; }
+.pc .pc-area:active:not(:disabled) { transform: scale(.985); }
+.pc-nombre { position: relative; display: grid; gap: 2px; color: #fff; }
+.pc .pc-nombre b { font-size: 20px; line-height: 24px; font-weight: 400 !important; letter-spacing: -.015em; }
+.pc-nombre small { font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, .76); }
+.pc-eco { position: absolute; right: -32px; top: -16px; width: 160px; height: 160px; opacity: .14; transition: opacity .24s; }
+.pc-area:hover .pc-eco { opacity: .26; }
+.pc-aviso { position: absolute; top: 16px; right: 16px; font-size: 13px; line-height: 16px; color: #fff; }
+
+/* --- Tamaños -------------------------------------------------------------------------------------- */
+@media (max-height: 820px) {
+    .pc .pc-hola { font-size: 48px; line-height: 56px; }
+    .pc-hero > svg { width: 56px; height: 56px; }
+    .pc-laminas { --alto: 200px; margin-bottom: 24px; }
+    .pc .pc-area { padding: 12px 16px; }
+    .pc-area .pc-chip { width: 40px; height: 40px; }
+    .pc-barra { margin-top: 24px; }
+}
+@media (max-width: 1000px) {
+    .pc { --margen: 32px; }
+    .pc-minis { gap: 16px; }
+    .pc-mini b { display: none; }
+    .pc .pc-mini { min-width: 44px; justify-content: center; }
+}
+@media (max-width: 680px) {
+    .pc { --margen: 16px; }
+    .pc-barra { margin-top: 16px; }
+    .pc-reloj { gap: 12px; } .pc-acciones { gap: 12px; }
+    .pc-hora { font-size: 24px; line-height: 32px; }
+    .pc-fecha--larga { display: none; }
+    .pc-fecha--corta { display: inline-block; }
+    .pc-hero { gap: 16px; padding: 24px 16px 0; }
+    .pc-hero > svg { width: 48px; height: 48px; }
+    .pc .pc-hola { font-size: 32px; line-height: 40px; }
+    .pc-laminas { --alto: calc(72px + 104px * var(--filas)); width: calc(100% - 32px); margin-bottom: 16px; }
+    .pc-franja { padding: 0 16px; }
+    .pc-minis { gap: 0; }
+    .pc-frente { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 8px; padding: 0 16px 16px; }
+    .pc .pc-area { padding: 12px; }
+    .pc-area .pc-chip { width: 40px; height: 40px; }
+    .pc-area .pc-chip svg { width: 24px; height: 24px; }
+    .pc .pc-nombre b { font-size: 16px; line-height: 20px; }
+    .pc-aviso { top: 12px; right: 12px; font-size: 12px; }
+    .pt:has(.pt-sim) .pc-laminas { margin-bottom: 72px; }
+}
+
+/* --- Quieto: simulando, en modo liviano o con «reducir movimiento». Sin desenfoque, el vidrio va macizo. ---------------- */
+.pc--quieto, .pc--quieto * { animation: none !important; transition: none !important; }
+.pc--quieto .pc-lamina { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(170deg, color-mix(in srgb, currentColor 26%, #14163f), color-mix(in srgb, currentColor 9%, #0a0d33) 64%); }
