@@ -163,7 +163,8 @@ def composicion(clave, mes, hoy):
 
     historia, pagos_del_mes = [], []
     for m in meses:
-        pagos = [_pago(f, concepto_de(f, clave)) for f in filas_nomina if (f.get('date') or '').startswith(m)]
+        pagos = [_pago(f, concepto_de(f, clave)) for f in filas_nomina
+                 if (f.get('mes_de_pago') or f.get('date') or '').startswith(m)]
         conceptos = _conceptos(pagos)
         fila = filas.get(m)
         base = (fila.base_salary if fila else (miembro.base_salary if miembro and miembro.is_active else 0.0)) or 0.0

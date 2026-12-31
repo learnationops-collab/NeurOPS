@@ -6403,3 +6403,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Público:** «Quién agenda y quién compra» dibuja una persona por punto (compró, vino, no vino) y las tasas en anillos; «Público de Meta» enfrenta la parte del gasto con la de los leads; «En la clase» muestra la sala en puntos, los minutos y el pitch. La entrada usa `element.animate`, que también se ve en modo liviano; lo continuo queda en CSS y ahí se apaga. Con «reducir movimiento», todo quieto.
 - **Límites:** las ventas van por fecha de cobro y llegan días después de la agenda: por día casi no se ve la relación, por semana sí.
 - **Consecuencias:** sin migración. `fuentes_service` suma `cobros_dias` a cada fuente y `/embudos/workshop`, `leads_dias`. Se retira `serieDeFuente`.
+
+## ADR-W721: una venta puede pagarle la comisión a otro closer, en la nómina de otro mes
+
+- **Fecha:** 31/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Payroll (`nomina_service.py`, `mi_sueldo_service.py`, `PanelComision.jsx`, `Recibo.jsx`).
+- **Contexto:** cuando un closer hereda cobros de otro, se le pagaban como un bono a mano, sin decir de qué clientes eran.
+- **Decisión:** `FinancialSale.raw_data['comision_para'] = {'clave', 'mes'}` la suma como un cobro más de ese closer en ese mes, con su % de ese mes. Al closer de la venta no le paga; el setter, el director y el cash del mes original no cambian. En el panel y en el recibo van aparte, con el mes y de quién eran, sin el botón «No cuenta», que cambiaría una nómina ya pagada.
+- **Recibo:** «Ver recibo» muestra la hoja antes de descargar el PDF. Es HTML con los mismos datos, para que se lea también en el teléfono.
+- **Qué se pierde (nombrado):** no hay pantalla para asignar una venta a otro closer; se carga por datos.
+- **Consecuencias:** sin migración. Sin ventas marcadas, las nóminas dan lo mismo que antes. Para volver atrás: sacar `comision_para` de la venta y volver a cargar el bono.

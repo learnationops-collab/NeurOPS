@@ -1,0 +1,47 @@
+/* La vista previa del recibo (31/12/2026): va en un portal. La hoja usa los colores del PDF, con cualquier tema. */
+.rcb.ui-modal{color:var(--ui-text, #fff);width:min(780px,100%);max-height:min(92vh,1000px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+.rcb-marco{min-height:0;overflow:auto;border-radius:14px;background:var(--ui-inset);padding:18px}
+.rcb-marco:focus-visible{outline:2px solid var(--ui-focus, #5B7CFF);outline-offset:2px}
+.rcb-hoja{--navy:#0A0E3D;--mag:#D61F7C;--gris:#5F6789;background:#fff;color:var(--navy);border-radius:6px;overflow:hidden;font-size:12.5px;line-height:1.45;
+  box-shadow:0 14px 40px -18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.rcb-hoja header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 28px;background:var(--navy);color:#fff;border-bottom:4px solid #FF3FA4}
+.rcb-marca{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.14em}
+.rcb-marca i{width:12px;height:12px;background:#FF3FA4;transform:rotate(45deg)}
+.rcb-tit{display:grid;text-align:right}
+.rcb-tit b{font-size:19px;font-weight:800;line-height:1.2}
+.rcb-tit small{font-size:12.5px;color:#BEC4E1}
+.rcb-quien{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:24px 28px 18px}
+.rcb-quien span{display:grid;gap:2px}
+.rcb-quien span:last-child{text-align:right}
+.rcb-quien b{font-size:22px;font-weight:800;line-height:1.2}
+.rcb-quien strong{font-size:25px;font-weight:800;line-height:1.15;color:var(--mag)}
+.rcb-quien small{font-size:12px;color:var(--gris)}
+.rcb-tabla{overflow-x:auto;padding:0 28px}
+.rcb-hoja table{width:100%;min-width:520px;border-collapse:collapse}
+.rcb-hoja th{padding:8px 9px;text-align:left;font-size:11.5px;font-weight:700;color:#fff;background:var(--navy)}
+.rcb-hoja td{padding:8px 9px;border-bottom:1px solid #E4E7F2;color:var(--navy)}
+.rcb-hoja .n{text-align:right;white-space:nowrap}
+.rcb-hoja tr.g td{font-size:11.5px;font-weight:700;color:var(--gris);background:#F0F2FA}
+.rcb-hoja tr.fuera td{color:var(--gris)}
+.rcb-hoja tfoot td{font-weight:800;background:#F5F7FB}
+.rcb-pie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px 28px}
+.rcb-pie p{margin:0;font-size:11.5px;color:var(--gris)}
+.rcb-pie dl{display:grid;gap:7px;margin:0;padding:14px 16px;border-radius:10px;background:#F5F7FB}
+.rcb-pie dl > div{display:flex;justify-content:space-between;gap:12px}
+.rcb-pie dt{color:var(--gris)}
+.rcb-pie dd{margin:0;font-weight:700}
+.rcb-pie .fin{margin-top:3px;padding-top:9px;border-top:1px solid #D2D6E6;font-size:14.5px}
+.rcb-pie .fin dt{color:var(--navy);font-weight:800}
+.rcb-pie .fin dd{color:var(--mag);font-weight:800}
+.rcb-hoja footer{display:flex;justify-content:space-between;gap:12px;padding:0 28px 18px;font-size:11.5px;color:var(--gris)}
+.rcb-acc{display:flex;justify-content:flex-end;gap:10px}
+@media (max-width:640px){
+  .rcb-marco{padding:8px}
+  .rcb-hoja header,.rcb-quien{padding-inline:16px}
+  .rcb-tabla,.rcb-pie{padding-inline:16px}
+  .rcb-hoja footer{padding-inline:16px}
+  .rcb-tit b{font-size:15px}
+  .rcb-pie{grid-template-columns:minmax(0,1fr)}
+  .rcb-pie p{order:2}
+  .rcb-acc > *{flex:1;justify-content:center}
+}

@@ -93,6 +93,9 @@ export const heroDe = (personas) => {
     return { tot, seg, metodos, faltan: act.filter((p) => p.falta > 0) };
 };
 
+/** Las filas con un renglón de título delante de cada grupo nuevo (`grupo`): los cobros de otro mes. */
+export const conTitulos = (rows) => rows.flatMap((r, i) => (r.grupo && r.grupo !== rows[i - 1]?.grupo ? [{ titulo: r.grupo, id: `t-${r.grupo}` }, r] : [r]));
+
 /** El texto que se le manda a cada persona con su pago. */
 export const resumenDe = (p, titulo) => {
     const L = [`${titulo} · ${p.n}`, `Te corresponde: ${money(p.tot)}`];

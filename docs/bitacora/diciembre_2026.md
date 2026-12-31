@@ -2257,3 +2257,7 @@
 ### 31/12/2026 · Diferencias: cada fila dice su procesador
 - Columna «Procesador» (Stripe, Hotmart o PayPal) al lado del cliente, con los colores de Procesadores; el buscador también la encuentra. En «Bancos» la plataforma se nombra solo si el cobro entró por otra que la reportada ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
 - En pantallas angostas la tabla se desliza dentro del panel en vez de ensanchar la vista ([diferencias.css](../../frontend/src/pages/comercial/components/finanzas/diferencias/diferencias.css)).
+
+### 31/12/2026 · Payroll: cobros heredados de otro closer y recibo con vista previa (ADR-W721)
+- Los cobros de otro mes que se le pagan a otro closer se ven con su cliente en Comisiones y en el recibo ([nomina_service.py](../../app/services/nomina_service.py), [PanelComision.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PanelComision.jsx)).
+- «Ver recibo» muestra la hoja y desde ahí se descarga el PDF ([Recibo.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Recibo.jsx)).

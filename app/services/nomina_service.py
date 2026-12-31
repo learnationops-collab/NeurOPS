@@ -84,6 +84,34 @@ def ventas_del_rango(desde=None, hasta=None):
     return query.all()
 
 
+# Una venta que cerró un closer y cobra otro, en la nómina de otro mes (Mario, 31/12/2026): `FinancialSale.
+# raw_data['comision_para']` = {'clave': <closer>, 'mes': 'AAAA-MM'}. Al closer de la venta no le suma; al director y al setter, igual.
+COMISION_PARA = 'comision_para'
+
+
+def _comision_para(venta):
+    raw = venta.raw_data if isinstance(venta.raw_data, dict) else {}
+    para = raw.get(COMISION_PARA)
+    return para if isinstance(para, dict) and para.get('clave') and para.get('mes') else None
+
+
+def _heredadas_del_rango(desde, hasta):
+    """[(venta, {'clave', 'mes'})] de las que se pagan en un mes que empieza dentro del rango."""
+    from sqlalchemy import String, cast
+    from app.models import FinancialSale
+
+    candidatas = FinancialSale.query.filter(cast(FinancialSale.raw_data, String).contains(COMISION_PARA)).all()
+    heredadas = []
+    for venta in candidatas:
+        para = _comision_para(venta)
+        if not para or not venta_completada(venta):
+            continue
+        primero = f"{para['mes']}-01"
+        if (not desde or primero >= desde.isoformat()) and (not hasta or primero <= hasta.isoformat()):
+            heredadas.append((venta, para))
+    return heredadas
+
+
 def comisiones_del_rango(desde=None, hasta=None):
     """La nómina variable entre dos fechas (`date`, ambas inclusive; None = sin límite).
 
@@ -123,10 +151,11 @@ def comisiones_del_rango(desde=None, hasta=None):
     mes_de_cierre = (hasta or datetime.utcnow()).strftime('%Y-%m')
 
     # El cliente de cada venta, de su persona (`FinancialSale.contacto`).
-    contactos = FinancialSale.contactos(sales)
+    heredadas = _heredadas_del_rango(desde, hasta)
+    contactos = FinancialSale.contactos(sales + [v for v, _ in heredadas])
     # La base de la comisión es lo que llegó a bancos (Mario, 04/12/2026, ADR-W358; `base_comision_service`).
     from app.services.base_comision_service import bases
-    base_de = bases([s for s in sales if venta_completada(s)])
+    base_de = bases(list({s.id: s for s in [*sales, *(v for v, _ in heredadas)] if venta_completada(s)}.values()))
     for s in sales:
         if not venta_completada(s):
             continue
@@ -162,7 +191,7 @@ def comisiones_del_rango(desde=None, hasta=None):
         tasas = tasas_de_mes(s.date.strftime('%Y-%m') if s.date else mes_de_cierre)
 
         def sumar(clave, grupo):
-            pct = tasas[grupo][clave]
+            pct = 0 if grupo == 'closers' and _comision_para(s) else tasas[grupo][clave]
             porcentajes[(clave, grupo)].add(pct)
             fila = {**sale_data, "porcentaje": pct, "comision": round(monto_ajustado * pct / 100, 2)}
             if clave == DIRECTOR_DE_VENTAS:
@@ -185,6 +214,30 @@ def comisiones_del_rango(desde=None, hasta=None):
         de_todas = bool(s.date) and s.date.strftime('%Y-%m') >= TODAS_LAS_VENTAS_DESDE
         if (closer_clave or de_todas) and closer_clave != DIRECTOR_DE_VENTAS and not es_renovacion(s.tipo_pago):
             sumar(DIRECTOR_DE_VENTAS, 'director')
+
+    # Las que cobra otro closer en este mes, con su % de este mes. No son cash del período: ya se contó.
+    for s, para in heredadas:
+        partida = (para['clave'], 'closers')
+        if partida not in comision:
+            continue
+        base = base_de.get(s.id) or {'monto': cash_neto(s), 'origen': 'reportado'}
+        pct = tasas_de_mes(para['mes'])['closers'][para['clave']]
+        excluida = s.is_excluded_from_payroll or False
+        ventas_de[para['clave']].append({
+            "id": s.id, "date": s.date.isoformat() if s.date else None, "person_uuid": s.person_uuid,
+            "nombre_cliente": contactos[s.id]['nombre_cliente'], "instagram": contactos[s.id]['instagram'],
+            "monto_neto": round(base['monto'], 2), "monto_bruto": round(float(s.monto or 0.0), 2),
+            "metodo_pago": s.metodo_pago, "tipo_pago": s.tipo_pago,
+            "closer": resolver_nombre_closer(s.email_vendedor), "setter": s.setter or 'Sin Setter',
+            "is_excluded_from_payroll": excluida, "verificacion": s.transaction_status or 'pending',
+            "base_origen": base['origen'], "porcentaje": pct, "comision": round(base['monto'] * pct / 100, 2),
+            "heredada": True, "mes_de_pago": para['mes'],
+        })
+        porcentajes[partida].add(pct)
+        if not excluida:
+            recaudado[partida] += base['monto']
+            comision[partida] += base['monto'] * pct / 100
+            contadas[partida] += 1
 
     def porcentaje_de(partida):
         # Un solo % en el rango es el de la persona; si el rango cruza un cambio, no hay uno solo

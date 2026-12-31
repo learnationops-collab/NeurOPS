@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import toast from 'react-hot-toast';
-import { money, pctTxt, r2, sum } from './modelo';
-import { descargarRecibo } from './reciboPdf';
+import { Button } from '../../../../../components/standard';
+import { FileText } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import Recibo from './Recibo';
+import { conTitulos, money, pctTxt, r2, sum } from './modelo';
 
 /**
  * Las comisiones de una persona: cada cobro con el cliente, lo que pagó (el neto que llegó, o el
@@ -10,6 +12,9 @@ import { descargarRecibo } from './reciboPdf';
  */
 const FUENTES = { renovacion: 'Renovación', upsell: 'Upsell', conversion: 'Conversión', cuota: 'Cuota' };
 const PROGRAMAS = { AL: 'Ace Learners', RR: 'Residency Roadmap', SI: 'SI' };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** Un cobro de otro mes que cerró otro closer y se paga en este (`heredada`). */
+const grupoDe = (s) => (s.heredada ? `De ${MESES[Number((s.date || '').slice(5, 7)) - 1] || 'otro mes'} · eran de ${s.closer}` : '');
 const fecha = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '—');
 
 /** Las filas del detalle de comisiones de `p` (de Payroll) y la regla que las explica. */
@@ -20,11 +25,11 @@ export const comisionDe = (p, payroll) => {
     const tri = (s) => s.concepto === 'triage';
     const ventas = !p.parte ? d.sales : d.sales.filter((s) => (p.parte === 'triage') === tri(s));
     const ff = ventas.some((s) => s.fuente);
-    const rows = [...ventas].sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1)).map((s) => ({
+    const rows = [...ventas].sort((a, b) => (!!a.heredada - !!b.heredada) || ((a.date || '') < (b.date || '') ? -1 : 1)).map((s) => ({
         id: s.id, c1: tri(s) && ff ? 'Triage' : ff ? PROGRAMAS[s.programa] || s.programa : fecha(s.date), cli: s.nombre_cliente || '—',
         sub: s.concepto === 'director' || tri(s) ? s.closer : '', tipo: ff && !tri(s) ? FUENTES[s.fuente] || s.fuente : s.tipo_pago || '—',
         pago: r2(s.monto_neto), pct: s.porcentaje, com: r2(s.comision), fuera: !!s.is_excluded_from_payroll,
-        sinVerificar: s.verificacion !== 'verified',
+        sinVerificar: s.verificacion !== 'verified', grupo: grupoDe(s),
     }));
     const pcts = [...new Set(rows.map((r) => r.pct))];
     const conTriage = !!d.desglose?.triage && p.parte !== 'fulfillment';
@@ -35,15 +40,10 @@ export const comisionDe = (p, payroll) => {
 };
 
 const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
-    const [bajando, setBajando] = useState(false);
+    const [recibo, setRecibo] = useState(false);
     const d = comisionDe(p, payroll);
     if (!d) return <div className="pan cmp"><div className="vacio">Cargando las comisiones…</div></div>;
     const ok = d.rows.filter((r) => !r.fuera);
-    const bajar = async () => {
-        setBajando(true);
-        try { await descargarRecibo(p, d, titulo); } catch { toast.error('No se pudo generar el PDF'); }
-        setBajando(false);
-    };
     return (
         <div className="pan cmp">
             <div className="cmh">
@@ -60,7 +60,7 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
                 <table className="dt">
                     <thead><tr><th>{d.h1}</th><th>Cliente</th><th>Tipo</th><th className="n">Pagó</th><th className="n">%</th><th className="n">Comisión</th><th className="n" aria-label="Cuenta" /></tr></thead>
                     <tbody>
-                        {d.rows.map((r) => (
+                        {conTitulos(d.rows).map((r) => (r.titulo ? <tr key={r.id} className="dt-g"><td colSpan={7}>{r.titulo}</td></tr> : (
                             <tr key={`${r.id}-${r.sub}`} className={r.fuera ? 'nul' : ''}>
                                 <td>{r.c1}</td>
                                 <td>{r.cli}{r.sub ? <small> · {r.sub}</small> : null}</td>
@@ -71,19 +71,21 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
                                 <td className="n">{pctTxt(r.pct)}</td>
                                 <td className="n">{money(r.com)}</td>
                                 <td className="n">
-                                    <button type="button" className="aj" disabled={!editable}
+                                    {/* La de otro mes no se saca desde acá: cambiaría una nómina ya pagada. */}
+                                    {!r.grupo && <button type="button" className="aj" disabled={!editable}
                                         title={r.fuera ? 'Volver a contar este cobro' : 'Sacar este cobro de la nómina (no llegó o fue impugnado)'}
-                                        onClick={() => onExcluir(r.id, !r.fuera)}>{r.fuera ? 'Contar' : 'No cuenta'}</button>
+                                        onClick={() => onExcluir(r.id, !r.fuera)}>{r.fuera ? 'Contar' : 'No cuenta'}</button>}
                                 </td>
                             </tr>
-                        ))}
+                        )))}
                     </tbody>
                 </table>
             </div>
             <div className="cmf">
                 <span className="cmmsg">{p.comManual ? 'Comisión escrita a mano en Registros › Nómina' : '* estimado: pago sin verificar'}</span>
-                <button type="button" className="pdfb" onClick={bajar} disabled={bajando}>{bajando ? 'Preparando…' : 'Descargar recibo PDF'}</button>
+                <Button variant="primary" icon={<FileText />} onClick={() => setRecibo(true)}>Ver recibo</Button>
             </div>
+            {recibo && createPortal(<Recibo p={p} d={d} titulo={titulo} onCerrar={() => setRecibo(false)} />, document.body)}
         </div>
     );
 };

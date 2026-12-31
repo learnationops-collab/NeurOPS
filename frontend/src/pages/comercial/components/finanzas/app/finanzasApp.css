@@ -249,13 +249,12 @@
 .dc-shell .fz .cmp .dscroll{border:1px solid var(--line);border-radius:14px;max-height:420px;overflow:auto}
 .dc-shell .fz .cmp .dt td small{color:var(--meta)}
 .dc-shell .fz .cmp .dt thead th{position:sticky;top:0;background:var(--surface2)}
+.dc-shell .fz .cmp .dt tr.dt-g td,.dc-shell .fz .cmp .dt tr.dt-g td:last-child{padding-block:7px;font-size:11.5px;font-weight:700;color:var(--sec);background:color-mix(in srgb,var(--surface2) 55%,transparent)}
 .dc-shell .fz .cmp .dt tr.nul td{color:var(--meta)}
 .dc-shell .fz .cmp .dt tr.nul td.x{color:var(--bad)}
 .dc-shell .fz .cmp .dt td:last-child{font-weight:700;color:var(--mag)}
 .dc-shell .fz .cmf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .dc-shell .fz .cmmsg{font-size:11.5px;color:var(--meta);font-weight:500}
-.dc-shell .fz .pdfb{appearance:none;cursor:pointer;border:0;border-radius:999px;padding:9px 18px;font:700 12.5px var(--font);color:#fff;background:var(--mag);box-shadow:0 6px 22px -8px var(--mag)}
-.dc-shell .fz .pdfb:hover{transform:translateY(-1px)}
 .dc-shell .fz .estb{appearance:none;width:100%;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:14px;padding:9px 12px;font:700 12.5px var(--font);color:var(--sc);
   background:color-mix(in srgb,var(--sc) 12%,transparent);border:1px solid color-mix(in srgb,var(--sc) 38%,transparent);transition:background .18s,border-color .18s,transform .2s cubic-bezier(.32,.72,0,1)}
 .dc-shell .fz .estb:hover{background:color-mix(in srgb,var(--sc) 20%,transparent)}
