@@ -141,7 +141,7 @@ const SECCIONES = [
     // sección, como en una tab: solo para quien tiene «ver finanzas» (ver `puede_ver_finanzas` en
     // app/api/comercial.py). Desde el 07/11/2026 son la app de Finanzas (Dashboard, Conciliación,
     // Payroll con Fijos, Comisiones y A pagar, Profit) y Registros, con las pestañas que antes eran «Finanzas».
-    ...SECCIONES_FINANZAS.map((s) => ({ ...s, tabs: [], permiso: 'puede_ver_finanzas' })),
+    ...SECCIONES_FINANZAS.map((s) => ({ permiso: 'puede_ver_finanzas', ...s, tabs: [] })),
     // Registros sale del dock (Mario, 04/12/2026: «no me hace falta en el proceso»); un link a ella
     // (`?s=registros`, «Registros › Nómina») sigue abriéndola.
     { ...SECCION_REGISTROS, tabs: TABS_FINANZAS, permiso: 'puede_ver_finanzas', fueraDelDock: true },

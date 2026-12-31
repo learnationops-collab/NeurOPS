@@ -20,6 +20,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.models import Appointment
 from app.api.public.finance import puede_ver_finanzas
+from app.api.public.finance_personal import puede_ver_personal
 from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR, ROLE_SETTER, ROLE_TRIAGE
 from app.services import comercial_analitica as analitica
 from app.services import comercial_reporte as reporte
@@ -144,6 +145,8 @@ def contexto():
         # Las secciones Finanzas y Payroll del dock: el mismo criterio con el que responden sus
         # endpoints (`finance_admin_required`), admin o dirección con el permiso «ver finanzas».
         'puede_ver_finanzas': puede_ver_finanzas(current_user),
+        # Finanzas › Personal: solo quien tiene su fila creada, y nunca simulando.
+        'puede_ver_personal': puede_ver_personal(current_user),
         'yo': {'id': current_user.id, 'nombre': current_user.username, 'rol': current_user.role},
         'miembros': (ComercialService.con_yo(ComercialService.miembros(rol), rol, current_user)
                      if puede_elegir or ve_equipo else []),

@@ -14,6 +14,7 @@ from .public_registration import PublicRegistration
 from .financial import FinancialSale, FinancialAgenda, ExcludedSale, TeamMember, MonthlyPayroll, MonthlyPaymentMethodBalance, MonthlySaving
 from .conciliacion import ConciliacionCarga, ConciliacionMovimiento, ConciliacionRevision
 from .liquidez import FinanceLiquidity
+from .personal import PersonalExpense, PersonalFinance
 from .triage_report import TriageDailyReport
 from .daily_close import DailyClose
 from .triage_tracker import TriageTrackerReport

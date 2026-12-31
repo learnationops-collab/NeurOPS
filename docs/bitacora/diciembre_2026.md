@@ -2261,3 +2261,6 @@
 ### 31/12/2026 · Payroll: cobros heredados de otro closer y recibo con vista previa (ADR-W721)
 - Los cobros de otro mes que se le pagan a otro closer se ven con su cliente en Comisiones y en el recibo ([nomina_service.py](../../app/services/nomina_service.py), [PanelComision.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PanelComision.jsx)).
 - «Ver recibo» muestra la hoja y desde ahí se descarga el PDF ([Recibo.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Recibo.jsx)).
+
+### 31/12/2026 · Finanzas: sección Personal (ADR-W722)
+- Total en reales y en dólares, saldo en reales editable, gastos por pagar y pagados, y cuánto se puede gastar ([VistaPersonal.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPersonal.jsx), [finance_personal.py](../../app/api/public/finance_personal.py)). Solo la ve su dueño.

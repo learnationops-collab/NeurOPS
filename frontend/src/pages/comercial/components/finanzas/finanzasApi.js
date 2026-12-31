@@ -129,3 +129,11 @@ export const actualizarProcesadores = (periodo) => api.post('/public/finance/pro
 // Un pago cargado a mano (una transferencia): {fecha, nombre, email?, monto, medio?, nota?}; y borrarlo.
 export const crearPagoManual = (pago) => api.post('/public/finance/procesadores/manual', pago).then(datos);
 export const borrarPagoManual = (id) => api.delete(`/public/finance/procesadores/manual/${id}`).then(datos);
+
+// Personal (31/12/2026): lo de quien entra, {saldo_brl, saldo_at, tasa, tasa_at, tasa_vieja, gastos: [{id, concepto,
+// categoria, monto, moneda, fecha, pagado_at}]}. Un gasto se cambia por partes ({pagado: true}).
+export const getPersonal = () => api.get('/public/finance/personal').then(datos);
+export const guardarSaldoPersonal = (saldo) => api.put('/public/finance/personal', { saldo_brl: saldo }).then(datos);
+export const crearGastoPersonal = (gasto) => api.post('/public/finance/personal/gastos', gasto).then(datos);
+export const cambiarGastoPersonal = (id, cambio) => api.put(`/public/finance/personal/gastos/${id}`, cambio).then(datos);
+export const borrarGastoPersonal = (id) => api.delete(`/public/finance/personal/gastos/${id}`).then(datos);

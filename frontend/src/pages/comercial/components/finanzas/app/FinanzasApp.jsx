@@ -1,9 +1,10 @@
 import React from 'react';
-import { BarChart3, Banknote, BookOpen, CreditCard, TrendingUp } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, CreditCard, PiggyBank, TrendingUp } from 'lucide-react';
 import { textoPeriodo } from '../comun';
 import VistaDashboard from './VistaDashboard';
 import VistaPayroll, { PESTANA_PAYROLL } from './VistaPayroll';
 import VistaConciliacion, { PESTANA_GUARDADA } from './VistaConciliacion';
+import VistaPersonal from './VistaPersonal';
 import VistaProfit from './VistaProfit';
 import { heroDe, money, montoParaBanco } from './modelo';
 import { MenuDelTitulo, copiar } from './piezas';
@@ -22,6 +23,8 @@ export const SECCIONES_FINANZAS = [
     // Comisiones es una pestaña de Payroll desde el 04/12/2026 (Fijos, Comisiones, A pagar).
     { id: 'payroll', label: 'Payroll', Icono: Banknote },
     { id: 'profit', label: 'Profit', Icono: TrendingUp },
+    // «Personal» (31/12/2026, Mario): no es de la empresa; la ve solo quien la tiene habilitada.
+    { id: 'personal', label: 'Personal', Icono: PiggyBank, permiso: 'puede_ver_personal' },
 ];
 export const SECCION_REGISTROS = { id: 'registros', label: 'Registros', Icono: BookOpen };
 export const IDS_FINANZAS = SECCIONES_FINANZAS.map((s) => s.id);
@@ -47,6 +50,7 @@ const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) =
                 {seccion === 'dashboard' && <VistaDashboard app={app} periodo={periodo} onIr={onIr} />}
                 {seccion === 'payroll' && <VistaPayroll app={app} titulo={titulo} mes={periodo.mes} />}
                 {seccion === 'profit' && <VistaProfit app={app} mes={periodo.mes} />}
+                {seccion === 'personal' && <MenuDelTitulo.Provider value={null}><VistaPersonal /></MenuDelTitulo.Provider>}
                 {seccion === 'procesadores' && <VistaConciliacion periodo={periodo} />}
             </div>
         </div>

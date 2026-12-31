@@ -51,6 +51,7 @@ from . import conciliacion
 from . import procesadores
 from . import finance_cobros
 from . import finance_liquidez
+from . import finance_personal
 from . import workshop_lead
 from . import landing_session
 from . import job_applications
