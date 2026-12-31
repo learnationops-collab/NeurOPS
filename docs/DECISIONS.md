@@ -5633,6 +5633,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Consecuencias:** migración `a4c7e2d91b58` (columna nueva, sin tocar datos).
 - **Ampliación (26/12/2026):** el conector MCP «Learnation Work» suma `estado_inactividad`, de solo lectura, para que el artifact «Automatizaciones de respuesta» muestre en vivo con qué mensajes contesta el Inbox. El interruptor sigue solo en Work.
 - **Ampliación (31/12/2026):** Mario pidió mensajes más directos. En los gemelos de Clase, Guías y Direct Sale el link del grupo va primero y después se pregunta el perfil; otra carrera (y estudiante, en Clase y Guías) contesta por su objetivo, que se guarda en `objetivo`. Dejan de ser «los mismos pasos»: el script los arma y saca los que quedan sueltos. Quien entra sin palabra clave conserva el recorrido anterior (condición «Entró con una palabra clave»), y por eso se fue la que miraba si pidió una guía. Ningún texto dice el día de la clase (la del 3/1 es domingo). Los flujos de siempre no cambian. **Volver atrás:** `--apagar`; las versiones anteriores de cada gemelo quedan en `aut_flujo_versiones`.
+- **Corrección (31/12/2026):** quien entra por un comentario recibía solo «Buenas»: Instagram deja mandar un único mensaje privado hasta que la persona contesta. Si el primer paso tiene varios textos, para un comentario el motor los junta en uno (`mensajes.en_uno`), con el link y los botones. Por DM salen separados, como siempre. Con un adjunto o más de 640 caracteres no se juntan.
 
 ## ADR-W649: los talleres se cargan y se leen en la hora de Brasil
 

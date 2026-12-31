@@ -450,6 +450,8 @@ class Motor:
         # arranque de la vuelta: si el lead contesta en el medio, el chat tiene que quedar en ese orden.
         demora = timedelta()
         nodo, variante = ab.elegir(nodo, contacto.id)  # la variante A/B que le toca (ADR-W628)
+        if ejecucion.comentario_id:
+            nodo = mensajes.en_uno(nodo, variables)
         partes = zip(mensajes.construir(nodo, variables, ejecucion.version_id), mensajes.pausas(nodo))
         for cuerpo, pausa in list(partes)[saltear:]:
             if pausa and not ejecucion.comentario_id:

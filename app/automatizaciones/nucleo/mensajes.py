@@ -10,6 +10,8 @@ viejo se puede ubicar aunque el contacto ya esté en otro lado del flujo.
 import re
 
 PREFIJO_PAYLOAD = 'AUT'
+# Tope de Instagram para el texto de una plantilla de botones.
+MAX_TEXTO_BOTONES = 640
 TIPOS_ADJUNTO = {'imagen': 'image', 'audio': 'audio', 'video': 'video', 'archivo': 'file'}
 
 
@@ -57,6 +59,19 @@ def construir(nodo, variables, version_id):
         else:
             cuerpos.append({'attachment': {'type': TIPOS_ADJUNTO[item['tipo']], 'payload': {'url': item['url']}}})
     return cuerpos
+
+
+def en_uno(nodo, variables):
+    """El nodo con todos sus textos en un solo mensaje, para la respuesta privada a un comentario: Instagram deja
+    mandar una sola hasta que la persona contesta, y las demás partes se perderían. Igual si no se puede juntar:
+    lleva un adjunto o pasa el tope."""
+    contenido = nodo.get('contenido') or []
+    if len(contenido) < 2 or any(item['tipo'] != 'texto' for item in contenido):
+        return nodo
+    texto = '\n\n'.join(completar(item['texto'], variables) for item in contenido)
+    if len(texto) > MAX_TEXTO_BOTONES:
+        return nodo
+    return {**nodo, 'contenido': [{**contenido[0], 'texto': texto}]}
 
 
 def pausas(nodo):

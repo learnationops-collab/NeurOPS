@@ -299,6 +299,15 @@ class Lead:
                                          mid=f'sim-in-{uuid.uuid4().hex}', texto=texto, payload=payload, historia=historia))
         return self._salio(*antes)
 
+    def comenta(self, texto):
+        """Comenta una publicación en vez de escribir por DM."""
+        from app.automatizaciones.nucleo import eventos as ev
+        self.t += timedelta(minutes=1)
+        antes = len(self.transporte.enviados), len(self.transporte.pausas)
+        self._motor().procesar(ev.Evento(ev.COMENTARIO, self.contacto.igsid, self.t, texto=texto,
+                                         comentario_id=f'sim-{uuid.uuid4().hex[:12]}', publicacion_id='sim'))
+        return self._salio(*antes)
+
     def pasa(self, minutos):
         self.t += timedelta(minutes=minutos)
         antes = len(self.transporte.enviados), len(self.transporte.pausas)
@@ -375,6 +384,14 @@ class Prueba:
             self._sigue(que, lead, base, palabra, rama)
             if not primera:
                 continue
+            if entrada:
+                # Por un comentario Instagram deja mandar un solo mensaje: va todo junto, con el link y los botones.
+                comento = Lead(momento)
+                junto, _ = comento.comenta(texto)
+                self.es(f'{que} · por comentario', junto == ['\n\n'.join(t.replace('{{primer_nombre}}', 'Valen') for t, _ in entrada)]
+                        and set(comento.botones()) == set(RAMAS), junto)
+                textos, _ = comento.manda(boton, payload=comento.botones().get(boton))
+                self.es(f'{que} · por comentario, contesta', bool(textos), textos)
             # Otro lead, sin nombre, que no contesta: le llega el recordatorio (una vez por mensaje) y después contesta.
             callado = Lead(momento, nombre='')
             saludo, _ = callado.manda(texto)

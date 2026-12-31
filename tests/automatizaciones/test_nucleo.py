@@ -86,6 +86,18 @@ def test_una_conexion_desde_una_salida_que_no_existe_o_repetida():
     assert any('nodos que no existen' in e for e in errores)
 
 
+def test_por_comentario_los_textos_van_en_un_solo_mensaje():
+    nodo = {'id': 'x', 'contenido': [{'tipo': 'texto', 'texto': 'Buenas, {{nombre}}', 'escribiendo': 2},
+                                     {'tipo': 'texto', 'texto': 'https://link'}, {'tipo': 'texto', 'texto': 'Sos médico?'}],
+            'botones': [{'id': 'si', 'titulo': 'Sí'}]}
+    [cuerpo] = mensajes.construir(mensajes.en_uno(nodo, {'nombre': 'Ana'}), {}, 1)
+    assert cuerpo['attachment']['payload']['text'] == 'Buenas, Ana\n\nhttps://link\n\nSos médico?'
+    assert len(cuerpo['attachment']['payload']['buttons']) == 1 and len(nodo['contenido']) == 3
+    con_imagen = {**nodo, 'contenido': nodo['contenido'] + [{'tipo': 'imagen', 'url': 'https://i'}]}
+    largo = {**nodo, 'contenido': [{'tipo': 'texto', 'texto': 'a' * 400}] * 2}
+    assert mensajes.en_uno(con_imagen, {}) == con_imagen and mensajes.en_uno(largo, {}) == largo
+
+
 def test_por_comentario_arranca_con_un_mensaje_de_un_solo_contenido():
     grafo = guia(disparadores=[{'id': 'd1', 'canal': 'comentario', 'palabras': ['GUIA']}], inicio='general')
 

@@ -2252,3 +2252,4 @@
 - Con Inactividad prendida, Clase, Guías y Direct Sale mandan primero el link del grupo de WhatsApp y después preguntan el perfil. Otra carrera va directo a su objetivo y, cuando lo cuenta, el flujo termina sin contestarle y sigue un setter; en Clase y Guías, también estudiante. En Direct Sale, el cierre de estudiante nombra su problema ([inactividad_flujos.py](../../scripts/inactividad_flujos.py)).
 - Todos los mensajes de inactividad llevan el grupo nuevo (clase del 3/1) y ninguno dice el día. Los flujos de siempre no cambian.
 - Se prendió la inactividad en producción. Para volver atrás: el interruptor de Inbox › Campañas, o `python scripts/inactividad_flujos.py --apagar`.
+- Corregido: quien comentaba una publicación recibía solo «Buenas». Ahora le llega todo en un mensaje, con el link y los botones ([motor.py](../../app/automatizaciones/motor.py)).
