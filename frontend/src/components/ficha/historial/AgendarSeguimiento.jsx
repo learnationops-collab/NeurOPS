@@ -193,12 +193,12 @@ const AgendarSeguimiento = ({ agendas = [], seguimientos = [], tipos = [], close
             <div style={{ display: 'grid', gap: 'var(--s1)' }}>
                 {closerInactivo ? (
                     <small className="t-cap" style={{ color: 'var(--warning)' }}>
-                        {agenda.closer || 'El closer de esa agenda'} ya no está activo: en Sales Maximization
+                        {agenda.closer || 'El closer de esa agenda'} ya no está activo: en Sales Max
                         queda sin asignar hasta que le cambies el closer a la agenda.
                     </small>
                 ) : agenda.closer && (
                     <small className="t-cap mut">
-                        Le va a aparecer a {agenda.closer} en Sales Maximization
+                        Le va a aparecer a {agenda.closer} en Sales Max
                         {dia ? ` desde el ${diaLegible(dia)}` : ''}.
                     </small>
                 )}

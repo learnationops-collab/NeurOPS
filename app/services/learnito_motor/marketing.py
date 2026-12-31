@@ -157,7 +157,7 @@ def marketing(user, t, original):
         # Una sola palabra ya dice lo suyo contra Meta; la lista lleva el aviso del período.
         aviso = None if any(x.startswith('Contra Meta') for x in lineas) else vm.aviso(datos.get('verificacion'))
         return '\n'.join([f'{cab}', *lineas, *([aviso] if aviso else []),
-                          'Lo mismo que la tabla de Marketing › Palabras clave.'])
+                          'Lo mismo que la tabla de Anuncios › Palabras clave.'])
     fuentes = datos['fuentes']['fuentes']
     una = [f for f in fuentes if _contiene(t, f['key'])]
     lineas = [cab]
@@ -173,7 +173,7 @@ def marketing(user, t, original):
     aviso = vm.aviso(datos.get('verificacion'))
     if aviso:
         lineas.append(aviso)
-    lineas.append('Los mismos números que Marketing.')
+    lineas.append('Los mismos números que Anuncios.')
     return '\n'.join(lineas)
 
 

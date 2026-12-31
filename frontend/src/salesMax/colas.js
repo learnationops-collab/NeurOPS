@@ -2,7 +2,7 @@
 // mismos nombres, íconos y colores en el checklist, el Flowmodoro, el calendario y lo que ve la dirección.
 import { CircleDollarSign, ClipboardList, GraduationCap, History, ListChecks, PhoneMissed } from 'lucide-react';
 
-export const TITULO = 'Sales Maximization';
+export const TITULO = 'Sales Max';
 export const RUTA = '/sales-maximization';
 export const RUTA_HOY = `${RUTA}?s=hoy`;
 export const Icono = CircleDollarSign;

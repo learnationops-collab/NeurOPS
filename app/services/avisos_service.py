@@ -37,7 +37,7 @@ TIPOS = {
     'chat_mencion': {'rotulo': 'Te etiquetaron en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
     'chat_directa': {'rotulo': 'Te escribieron directo en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
     'pedido_actualizacion': {'rotulo': 'Te piden una actualización', 'canales': ['centro'], 'obligatorio': True},
-    'tarea_sales_max': {'rotulo': 'Te sumaron una tarea en Sales Maximization', 'canales': ['centro'], 'obligatorio': False},
+    'tarea_sales_max': {'rotulo': 'Te sumaron una tarea en Sales Max', 'canales': ['centro'], 'obligatorio': False},
     'taller_mensaje_grupo': {'rotulo': 'Toca un mensaje al grupo del taller', 'canales': ['centro'],
                              'obligatorio': False},
     'taller_alerta': {'rotulo': 'Al taller le falta algo (grupos, landing, campaña, anuncio sin embudo)',

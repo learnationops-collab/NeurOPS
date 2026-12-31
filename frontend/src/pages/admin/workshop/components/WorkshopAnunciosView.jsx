@@ -124,7 +124,7 @@ const WorkshopAnunciosView = ({ evento, formatCurrency = dineroPorDefecto, anter
                 <section className="panel wt-panel">
                     <p className="t-body mut">
                         Todavía no hay anuncios clasificados como Workshop. Se clasifican solos al sincronizar con Meta y se
-                        corrigen en Marketing › Meta Ads.
+                        corrigen en Anuncios › Meta Ads.
                     </p>
                 </section>
             ) : !datos.campanas.length ? (

@@ -13,7 +13,7 @@ const PASOS = [
     {
         id: 'sinfecha',
         mock: { Icono: CalendarClock, chips: ['Reprogramó sin fecha', 'Te aviso', 'Fin de mes', 'La semana que viene'], on: 0,
-            nota: 'Va a Sales Maximization › Calls, sin fecha: no traba el reporte.' },
+            nota: 'Va a Sales Max › Calls, sin fecha: no traba el reporte.' },
         titulo: 'Reprogramó, pero sin fecha',
         texto: 'Desde la tarjeta de una llamada que ya pasó o desde el resultado del triage. Si dijo un momento, ese día vuelve a tus pendientes.',
     },
@@ -29,7 +29,7 @@ const PASOS = [
         mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Dashboard', 'Mi cartera'],
             nota: 'Salieron del dock: ahora están en Toolbox.' },
         titulo: 'Un dock más corto',
-        texto: 'En el dock quedan Confirmar, Conversaciones, Llamadas y Reporte. Sales Maximization se abre desde el Portal y lo demás está en Toolbox, solo con lo que es tuyo.',
+        texto: 'En el dock quedan Confirmar, Conversaciones, Llamadas y Reporte. Sales Max se abre desde el Portal y lo demás está en Toolbox, solo con lo que es tuyo.',
     },
     {
         id: 'inbox',

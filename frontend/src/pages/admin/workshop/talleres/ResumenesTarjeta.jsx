@@ -57,7 +57,7 @@ export const ResumenAnuncios = ({ evento }) => {
         return (
             <p className="t-cap mut wt-mini-vacio">
                 Todavía no hay anuncios clasificados como Workshop.
-                <Tip titulo="Anuncios de Workshop" texto="Se corrigen en Marketing › Meta Ads." />
+                <Tip titulo="Anuncios de Workshop" texto="Se corrigen en Anuncios › Meta Ads." />
             </p>
         );
     }

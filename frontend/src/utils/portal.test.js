@@ -34,27 +34,27 @@ describe('roles y áreas en el Portal', () => {
         expect(claves(dir)).toEqual(['director_comercial:ventas', 'director_comercial:agendamiento', 'director_comercial:inbox']);
         const [g] = gruposDelPortal(dir);
         expect(g).toMatchObject({ clave: 'director_comercial', titulo: 'Dirección comercial' });
-        expect(g.tarjetas[0]).toMatchObject({ titulo: 'Ventas', rol: 'director_comercial', ruta: '/admin/comercial' });
+        expect(g.tarjetas[0]).toMatchObject({ titulo: 'Comercial', rol: 'director_comercial', ruta: '/admin/comercial' });
     });
 
     it('un grupo por rol y por cuenta vinculada; Finanzas es un área del rol con el que se entra', () => {
         const mario = { id: 3, role: 'operator', roles: ['operator', 'director_comercial', 'closer'], can_view_finance: true };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop']],
-            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finanzas']],
-            ['Closer', ['Cierres']],
+            ['Operador', ['Operaciones', 'Inbox', 'Anuncios', 'Workshop']],
+            ['Dirección comercial', ['Comercial', 'Thalamus', 'Inbox', 'Finanzas']],
+            ['Closer', ['Closing']],
         ]);
         expect(tarjetasDelPortal(mario).find((t) => t.titulo === 'Finanzas')).toMatchObject({ clave: 'director_comercial:finanzas', rol: 'director_comercial', ruta: '/finanzas' });
         expect(gruposDelPortal(marlon).at(-1)).toMatchObject({ clave: 'cuenta-2', titulo: 'Closer', detalle: 'Cuenta vinculada · marlon_closer' });
-        expect(gruposDelPortal(marlon).at(-1).tarjetas[0]).toMatchObject({ clave: 'cuenta-2:cierres', titulo: 'Cierres', cuenta: 2 });
+        expect(gruposDelPortal(marlon).at(-1).tarjetas[0]).toMatchObject({ clave: 'cuenta-2:cierres', titulo: 'Closing', cuenta: 2 });
     });
 
     it('el admin no es un grupo: con operador, sus áreas que nadie más ofrece van a Operador (10/10/2026)', () => {
         const kerwin = { id: 4, role: 'operator', roles: ['operator', 'admin', 'director_comercial', 'director_marketing'], can_view_finance: true };
         expect(gruposDelPortal(kerwin).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent']],
-            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finanzas']],
-            ['Dirección de marketing', ['Marketing']],
+            ['Operador', ['Operaciones', 'Inbox', 'Anuncios', 'Workshop', 'Talent']],
+            ['Dirección comercial', ['Comercial', 'Thalamus', 'Inbox', 'Finanzas']],
+            ['Dirección de marketing', ['Anuncios']],
         ]);
         // Talent entra con el rol admin: es el que la abre en esa cuenta.
         expect(tarjetasDelPortal(kerwin).find((t) => t.titulo === 'Talent')).toMatchObject({ clave: 'admin:talent', rol: 'admin', ruta: '/admin/hiring' });
@@ -62,13 +62,13 @@ describe('roles y áreas en el Portal', () => {
         // Con hiring, Talent ya está en su grupo y Operador no la repite.
         const mario = { id: 3, role: 'operator', roles: ['operator', 'admin', 'hiring'] };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Ventas', 'Thalamus']],
+            ['Operador', ['Operaciones', 'Inbox', 'Anuncios', 'Workshop', 'Comercial', 'Thalamus']],
             ['Hiring', ['Talent']],
         ]);
 
         // Una cuenta que solo es admin sigue viendo su grupo, que arranca en Operaciones.
         expect(gruposDelPortal({ id: 5, role: 'admin', roles: ['admin'] })[0].tarjetas.map((t) => t.titulo))
-            .toEqual(['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing', 'Workshop', 'Talent']);
+            .toEqual(['Operaciones', 'Comercial', 'Thalamus', 'Inbox', 'Anuncios', 'Workshop', 'Talent']);
     });
 
     it('simulando, el Portal muestra solo el rol simulado, y no cuenta para entrar', () => {

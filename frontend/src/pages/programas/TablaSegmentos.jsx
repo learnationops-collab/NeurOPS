@@ -9,7 +9,7 @@ import { COLOR_SEGMENTO } from '../admin/marketing/todos/segmentos';
  * formulario. Cada cifra abre su lista (`ver({ metrica, segmento }, titulo)`; el total, todo Setting).
  */
 const COLUMNAS = [
-    { key: 'agendas', label: 'Agendas', tip: 'Personas con agenda de Setting en el período (fecha de alta), como en Marketing › Segmentos.' },
+    { key: 'agendas', label: 'Agendas', tip: 'Personas con agenda de Setting en el período (fecha de alta), como en Anuncios › Segmentos.' },
     { key: 'gasto', label: 'Gasto estimado', tip: 'El gasto de Setting × la parte de las agendas que es de este segmento. Meta no conoce al lead: es un reparto.' },
     { key: 'leads', label: 'Leads', tip: 'Entradas por palabra clave con el segmento de quien llenó el formulario.' },
     { key: 'ventas', label: 'Ventas', tip: 'Pagos de venta nueva de leads del segmento.' },

@@ -139,7 +139,7 @@ export default function PasarARecuperacion({ llamadaIso, onAccion, antes = null 
 
                         <MotivoDelFallo motivo={error} />
                         <div className="fi-deriva-pie">
-                            <small className="t-cap mut">La llamada queda sin reporte y el lead pasa a Sales Maximization.</small>
+                            <small className="t-cap mut">La llamada queda sin reporte y el lead pasa a Sales Max.</small>
                             <button type="button" className="btn btn--cta" disabled={guardando || !listo} onClick={pasar}>
                                 {guardando && <span className="ln-spinner" />}
                                 Pasar a seguimiento

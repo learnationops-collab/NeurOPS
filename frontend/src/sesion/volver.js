@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 const CLAVE = 'ln_volver', MAX = 12;
 const FUERA = ['/login', '/session-entry'];
-const NOMBRES = { '/closer/deck': 'tus llamadas', '/sales-maximization': 'Sales Maximization', '/portal': 'el Portal', '/inbox': 'Inbox' };
+const NOMBRES = { '/closer/deck': 'tus llamadas', '/sales-maximization': 'Sales Max', '/portal': 'el Portal', '/inbox': 'Inbox' };
 const nada = (uid) => ({ uid, aca: null, pila: [] });
 
 let estado = nada(null);

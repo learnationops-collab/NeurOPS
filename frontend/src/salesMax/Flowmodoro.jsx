@@ -61,7 +61,7 @@ export default function Flowmodoro({ sugerida, bloques = [] }) {
             <div className="sm-flow-hoy">
                 <dl className="sm-vs">
                     <div data-tip="Esperado|Tus horas libres de llamadas, hoy"><dt>Esperado</dt><dd className="num">{duracion(esperado)}</dd></div>
-                    <div className="sm-vs-o" data-tip="Obtenido|Lo que trabajaste en Sales Maximization, hoy"><dt>Obtenido</dt><dd className="num">{duracion(total)}</dd></div>
+                    <div className="sm-vs-o" data-tip="Obtenido|Lo que trabajaste en Sales Max, hoy"><dt>Obtenido</dt><dd className="num">{duracion(total)}</dd></div>
                 </dl>
                 <LineaDelDia bloques={bloques} tramos={hoy.tramos} abierto={abierto} ahora={ahora} />
                 {usadas.length > 0 && (

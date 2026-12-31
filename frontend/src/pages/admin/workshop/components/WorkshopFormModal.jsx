@@ -298,8 +298,8 @@ const WorkshopFormModal = ({
                                             </label>
                                             <p className="form-field wide de-meta-nota">
                                                 {deMeta?.inversion
-                                                    ? 'Inversión, CPM, CPC y clics vienen de las campañas de workshop marcadas en Marketing › Meta Ads, desde el día siguiente al taller anterior hasta el de este.'
-                                                    : 'Si las campañas de workshop están marcadas en Marketing › Meta Ads, estos números se completan solos con lo que dice Meta.'}
+                                                    ? 'Inversión, CPM, CPC y clics vienen de las campañas de workshop marcadas en Anuncios › Meta Ads, desde el día siguiente al taller anterior hasta el de este.'
+                                                    : 'Si las campañas de workshop están marcadas en Anuncios › Meta Ads, estos números se completan solos con lo que dice Meta.'}
                                             </p>
                                         </div>
                                     </div>

@@ -326,7 +326,7 @@ const Anuncios = ({ periodo }) => {
             </Cifron>
             <Cifron rotulo="Gastado (B)" valor={dinero(datos.spent)} tono="warning" humo={HUMOS.gasto}
                 sub="Sale del registro de inversión de Marketing"
-                ayuda="La inversión real según los períodos de gasto cargados en Marketing que tocan el período." />
+                ayuda="La inversión real según los períodos de gasto cargados en Anuncios que tocan el período." />
             <Cifron rotulo="Diferencia (A − B)" valor={conSigno(diferencia)} tono={tonoDe(diferencia)}
                 humo={HUMOS.info} sub={diferencia >= 0 ? 'Queda presupuesto' : 'Se pasó del presupuesto'}
                 ayuda="Presupuesto menos lo gastado: positivo si sobra, negativo si se gastó de más." />

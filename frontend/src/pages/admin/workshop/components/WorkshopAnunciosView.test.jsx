@@ -81,7 +81,7 @@ describe('Workshop › Talleres › Anuncios del taller', () => {
         api.get.mockResolvedValue({ data: { ...DESGLOSE, anuncios_workshop: 0, campanas: [] } });
         armar();
 
-        expect(await screen.findByText(/se\s+corrigen en Marketing › Meta Ads/)).toBeInTheDocument();
+        expect(await screen.findByText(/se\s+corrigen en Anuncios › Meta Ads/)).toBeInTheDocument();
     });
 
     describe('comparación contra los talleres anteriores', () => {

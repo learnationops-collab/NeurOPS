@@ -83,7 +83,7 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
     ].map((t) => ({ ...t, onElegir: () => entrar(t) }));
 
     const contenido = marketing ? (
-        <Eleccion nombre={user.username} titulo="Marketing" pregunta="¿Mirar cómo rinde o producir?" eligiendo={eligiendo} error={error}
+        <Eleccion nombre={user.username} titulo="Anuncios" pregunta="¿Mirar cómo rinde o producir?" eligiendo={eligiendo} error={error}
             marcada={porDefecto?.clave} opciones={subAreas}
             pie={(
                 <button type="button" className="lg-link pt-atras" onClick={() => setMarketing(null)}>

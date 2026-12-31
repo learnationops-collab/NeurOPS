@@ -2211,3 +2211,6 @@
 ### 30/12/2026 · Ventas Elite: se guarda la oferta y la venta recargada toma la suscripción
 - Lo que el closer ofrece en Elite Learners (individuales, grupales, correcciones) se perdía antes de guardar la venta: faltaba en la lista de campos permitidos. Ahora queda en la venta y viaja a la Academia ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)). Se cargó, desde sus reportes, en las 3 ventas que lo habían perdido.
 - Si una venta se borra y se vuelve a cargar con el mismo vencimiento, la nueva se queda con la suscripción y su programa ([subscription_service.py](../../app/services/subscription_service.py)). Caso: Javier Carpintero.
+
+### 31/12/2026 · Portal: Anuncios, Comercial, Closing y Sales Max (ADR-W715)
+- Cambian de nombre Marketing, Ventas, Cierres y Sales Maximization, en el Portal, el dock y los textos que los nombran ([areas.js](../../frontend/src/utils/areas.js), [cuentasVinculadas.js](../../frontend/src/utils/cuentasVinculadas.js)). Las rutas no cambian.

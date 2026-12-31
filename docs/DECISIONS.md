@@ -6360,3 +6360,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** se borran la página y las rutas que solo usaba (`funnel`, `submit-lead`, `submit-survey`, `slots`, `book` y `setter/booking-link`). Los links viejos redirigen: `workshop` a Workshop, `Elias` a Setting con el código de Elías, y `vsl` y cualquier otro a YouTube con `?o=vsl` (la agenda queda con fuente VSL).
 - **Qué se pierde:** el setter o el closer que iba dentro de un link viejo (`/book/<id>/<evento>`, `<evento>-<usuario>`) no se conserva.
 - **Consecuencias:** sin migración. Las tablas de eventos, preguntas y respuestas quedan, y la ficha las sigue mostrando. `POST /api/public/clients/check` sigue: está documentada para consultarla desde afuera.
+
+## ADR-W715: Anuncios, Comercial, Closing y Sales Max en el Portal
+- **Fecha:** 2026-12-31 · **Subsistema:** Portal · **Estado:** implementado
+- **Contexto:** Mario pidió nombres nuevos para cuatro áreas del Portal.
+- **Decisión:** Marketing pasa a Anuncios, Ventas a Comercial, Cierres a Closing y Sales Maximization a Sales Max, también en el dock, los avisos y los textos que mandan a esas áreas. Los ids, las rutas y el rol «Dirección de marketing» no cambian; tampoco Learnation Marketing, que es otra app, ni «ventas» y «cierres» cuando son cifras.
+- **Consecuencias:** los links guardados y «Entrar directo la próxima vez» siguen andando.

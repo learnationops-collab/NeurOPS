@@ -59,7 +59,7 @@ const useDockNavigation = () => {
                 { id: 'settings', icon: Settings, label: 'Operaciones', path: '/ops/dashboard' },
                 { id: 'agendas', icon: CalendarDays, label: 'Agendas', path: '/ops/agendas' },
                 { id: 'ventas', icon: DollarSign, label: 'Ventas', path: '/ops/ventas' },
-                { id: 'marketing', icon: Zap, label: 'Marketing', path: '/marketing' }
+                { id: 'marketing', icon: Zap, label: 'Anuncios', path: '/marketing' }
             ];
         } else if (user?.role === 'director_comercial') {
             // Rol enfocado en ventas: closing (Closers) y setting (Setters), sin
@@ -73,7 +73,7 @@ const useDockNavigation = () => {
             // Rol enfocado en marketing: talleres/workshops y anuncios (Instagram,
             // UTMs, tráfico de landings), sin acceso al resto del panel de admin.
             return [
-                { id: 'marketing', icon: Zap, label: 'Marketing', path: '/marketing' },
+                { id: 'marketing', icon: Zap, label: 'Anuncios', path: '/marketing' },
                 { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' }
             ];
         } else if (user?.role === 'hiring' || user?.role === 'hiring_closers') {

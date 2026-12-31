@@ -56,7 +56,7 @@ export const rolDeFinanzas = (roles, puedeVerFinanzas) => (
 );
 
 /** Sales Maximization en las mismas pantallas (ADR-W675; hasta el 28/12/2026, Cash Protocol): es de todo el equipo, entra con el rol que se tenga. */
-export const TITULO_CASH = 'Sales Maximization';
+export const TITULO_CASH = 'Sales Max';
 export const RUTA_CASH = '/sales-maximization';
 export const ICONO_CASH = CircleDollarSign;
 

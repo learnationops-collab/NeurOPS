@@ -21,7 +21,7 @@ export default function SinFechaRapido({ agenda, onListo }) {
         setGuardando(true);
         try {
             await api.post(`/closer/followups/triage/${agenda.id}`, { accion: 'reprogramo_sin_fecha', cuando: cuando || null, nota });
-            toast(`${agenda.lead_name}: espera fecha en Sales Maximization`);
+            toast(`${agenda.lead_name}: espera fecha en Sales Max`);
             setAbierto(false);
             onListo?.();
         } catch (e) {

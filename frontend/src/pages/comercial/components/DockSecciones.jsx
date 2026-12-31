@@ -281,7 +281,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             {portal && (
                 <button type="button" className="dock-fijada dock-portal" onClick={() => correr('portal')}
                     aria-label={portal.titulo ? `Portal, ${portal.titulo}` : 'Portal'}
-                    data-dock-tip="Portal|Tus áreas: Marketing, Ventas, Cortex y más">
+                    data-dock-tip="Portal|Tus áreas: Anuncios, Comercial, Cortex y más">
                     <LayoutGrid size={19} aria-hidden="true" />
                     {portal.cuenta != null && <span className="dock-sesion-aviso" aria-hidden="true">{portal.cuenta}</span>}
                 </button>

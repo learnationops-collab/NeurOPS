@@ -57,7 +57,7 @@ const ModalEliminarLead = ({ agendaId = null, clienteId = null, nombre, eliminar
                     <span>
                         {conPlata
                             ? 'Tiene plata registrada. Si es un lead de prueba, también se borra su pago y su venta.'
-                            : 'Se borran el lead, sus agendas y su conversación, así deja de contar en Marketing y en Revisar.'}
+                            : 'Se borran el lead, sus agendas y su conversación, así deja de contar en Anuncios y en Revisar.'}
                     </span>
                     {resumen.pagos.map((p) => (
                         <Fila key={p.id} izquierda={`Pago${p.tipo ? ` · ${p.tipo}` : ''}${p.medio ? ` · ${p.medio}` : ''}`}

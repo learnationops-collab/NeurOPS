@@ -195,7 +195,7 @@ const FilaSeguimiento = ({
                                 titulo="¿Eliminar este seguimiento?" confirmar="Eliminar seguimiento"
                                 disabled={enVuelo !== null || guardando} onBorrar={() => onBorrar?.()}>
                                 <span><strong>{fecha}</strong> · {meta}</span>
-                                <span>El closer deja de tener esa fecha en Sales Maximization.</span>
+                                <span>El closer deja de tener esa fecha en Sales Max.</span>
                             </BorrarConConfirmacion>
                         </>
                     ) : (

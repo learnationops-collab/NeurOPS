@@ -271,7 +271,7 @@ export default function ProtocoloPage() {
             <div className="dc-shell dc-shell--embebido">
                 {ventana && <VentanaPaso casos={ventana.cuales} protocolo={ventana.p} paso={ventana.paso} notaInicial={ventana.nota} motivos={fuentes[ventana.p].datos?.motivos} onMarcar={marcarDeVentana} onCerrar={cerrarVentana} />}
                 {wa.modal}
-                <DockSecciones secciones={secciones} activa={seccion.id} onElegir={(id) => irA(id)} ariaLabel="Secciones de Sales Maximization"
+                <DockSecciones secciones={secciones} activa={seccion.id} onElegir={(id) => irA(id)} ariaLabel="Secciones de Sales Max"
                     despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, TITULO_CASH)} grupos={grupos} />} />
             </div>
             {ficha && createPortal(

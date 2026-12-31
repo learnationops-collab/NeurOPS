@@ -60,7 +60,7 @@ const SECCIONES = [
 
 // Learnation Marketing (el artifact de claude.ai, ADR-W280): solo para las cuentas de `app/marketing_app/acceso.py`.
 // Quien entra solo por Marketing (no es operador ni admin) ve únicamente esa sección.
-const MARKETING = { id: 'marketing', label: 'Marketing', Icono: Megaphone };
+const MARKETING = { id: 'marketing', label: 'Anuncios', Icono: Megaphone };
 const ROLES_DE_OPERACIONES = ['operator', 'admin'];
 const seccionesDe = (user) => {
     const operaciones = ROLES_DE_OPERACIONES.includes(user?.role);

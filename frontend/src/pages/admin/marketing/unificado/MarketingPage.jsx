@@ -142,7 +142,7 @@ const MarketingPage = () => {
             </div>
 
             <div className="dc-shell dc-shell--embebido">
-                <DockSecciones secciones={propias} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Marketing" area="marketing"
+                <DockSecciones secciones={propias} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Anuncios" area="marketing"
                     despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, 'Marketing')} grupos={grupos} />} />
             </div>
         </div>
