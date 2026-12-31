@@ -118,6 +118,12 @@ def otorgar(session, client_id, slug, hasta, kind, *, programa=None, desde=None,
     else:
         deja_de_ser_sena = sub.is_deposit and is_deposit is False
         if hasta == sub.expires_at and not deja_de_ser_sena:
+            # Mismo vencimiento (la venta se borró y se volvió a cargar): no cambia el acceso, pero la venta
+            # nueva se queda con la suscripción y su programa.
+            if sale is not None:
+                sub.sale = sale
+                sale.subscription = sub
+                sub.program_code = programa or sub.program_code
             return None
         if hasta < sub.expires_at and not puede_acortar and not deja_de_ser_sena:
             return None

@@ -734,12 +734,13 @@ def _pago_ya_cargado(appt, datos, venta_):
 # Los campos de una venta tal como los lee `post_to_sheets`. El bloque `venta` del arbol se filtra
 # por esta lista: `post_to_sheets` manda su payload ENTERO a Google Sheets y a n8n, y el plan, el
 # acceso o los referidos no son columnas de la venta.
-# `transferido_a` no es una columna de la hoja: `post_to_sheets` lo saca del payload antes de mandarlo.
+# `transferido_a` y `oferta_elite` no son columnas de la hoja: `post_to_sheets` los saca del payload antes de mandarlo.
 CAMPOS_DE_VENTA = (
     'email_vendedor', 'nombre_cliente', 'telefono', 'mail_cliente', 'instagram',
     'documento_identidad', 'setter', 'tipo_pago', 'monto', 'precio_total', 'segundo_pago',
     'metodo_pago', 'transferido_a', 'examen', 'estado', 'marca_temporal', 'enviar_webhook',
     'enviar_mensaje', 'sold_in_call', 'meses_renovacion', 'inicio_acceso',
+    'oferta_elite',
 )
 CAMPOS_DEL_COMPRADOR = ('email_vendedor', 'nombre_cliente', 'telefono', 'mail_cliente',
                         'instagram', 'documento_identidad', 'setter')

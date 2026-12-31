@@ -2207,3 +2207,7 @@
 ### 30/12/2026 · Se retira la página de reservas vieja (ADR-W714)
 - Los links `/book/…` abren la agenda de Thalamus que corresponde ([LinkViejoDeReserva.jsx](../../frontend/src/pages/public/LinkViejoDeReserva.jsx)). No se borró ningún dato.
 - Salen la página, seis rutas del servidor y el aviso con imagen de Discord que solo usaba ella ([public/__init__.py](../../app/api/public/__init__.py), [booking_avisos.py](../../app/services/booking_avisos.py)).
+
+### 30/12/2026 · Ventas Elite: se guarda la oferta y la venta recargada toma la suscripción
+- Lo que el closer ofrece en Elite Learners (individuales, grupales, correcciones) se perdía antes de guardar la venta: faltaba en la lista de campos permitidos. Ahora queda en la venta y viaja a la Academia ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)). Se cargó, desde sus reportes, en las 3 ventas que lo habían perdido.
+- Si una venta se borra y se vuelve a cargar con el mismo vencimiento, la nueva se queda con la suscripción y su programa ([subscription_service.py](../../app/services/subscription_service.py)). Caso: Javier Carpintero.
