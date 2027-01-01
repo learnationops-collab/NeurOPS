@@ -2273,3 +2273,8 @@
 
 ### 31/12/2026 · Personal: Disponible, Proyección de gastos y Te sobra
 - La cuenta se lee de arriba abajo en tres pasos, en dólares y con los reales debajo: lo disponible (Profit más lo que está en reales), menos la proyección de gastos, lo que sobra. Las tres barras usan la misma escala ([VistaPersonal.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPersonal.jsx)).
+
+### 31/12/2026 · Lauti reemplaza a Andy en el reparto de agendas
+- Dato en producción (grupos de Team), sin cambio de código: Decide solo, Alfa, A, B y C se reparten 50/50 entre Marlon y Lauti; D sigue con Dari. Andy sale de todos los grupos y de la lista para pasar leads; conserva las agendas que ya tenía.
+- Respaldo, solo si ninguno de los dos tiene lugar o al lead no le sirve ningún horario: Mario en Decide solo, Alfa y A; Mario y Dari en B; Dari en C.
+- Lauti recibe por el link cuando conecte Google Calendar y confirme su WhatsApp. Marlon tiene el horario vacío desde el 31/12.
