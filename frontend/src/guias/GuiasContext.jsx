@@ -3,6 +3,7 @@ import api from '../services/api';
 import { toast } from '../components/standard';
 import { useAuth } from '../contexts/AuthContext';
 import { plazoDe } from './estados';
+import { escenarioDe } from './practica/escenarios';
 
 // Las guías narradas (ADR-W459, reemplazan al Playbook): la biblioteca, la guía que se reproduce y el
 // progreso. Una sola cosa abierta a la vez: abrir la biblioteca corta la guía y reproducir cierra la biblioteca.
@@ -41,7 +42,7 @@ export function GuiasProvider({ children }) {
         if (nueva && !avisada) {
             avisada = true;
             toast(`Guía pendiente: «${nueva.titulo}». ${plazoDe(nueva)}.`, 'success',
-                { label: nueva.practica ? 'Practicarla' : 'Verla', onClick: () => setEnCurso({ guia: nueva, desde: nueva.practica ? 0 : nueva.vistos || 0, auto: true }) });
+                { label: escenarioDe(nueva)?.enVivo ? 'Hacerla' : nueva.practica ? 'Practicarla' : 'Verla', onClick: () => setEnCurso({ guia: nueva, desde: nueva.practica ? 0 : nueva.vistos || 0, auto: true }) });
         }
     }, [datos.guias, user, enCurso, biblioteca, editor]);
 

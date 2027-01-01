@@ -2278,3 +2278,6 @@
 - Dato en producción (grupos de Team), sin cambio de código: Decide solo, Alfa, A, B y C se reparten 50/50 entre Marlon y Lauti; D sigue con Dari. Andy sale de todos los grupos y de la lista para pasar leads; conserva las agendas que ya tenía.
 - Respaldo, solo si ninguno de los dos tiene lugar o al lead no le sirve ningún horario: Mario en Decide solo, Alfa y A; Mario y Dari en B; Dari en C.
 - Lauti recibe por el link cuando conecte Google Calendar y confirme su WhatsApp. Marlon tiene el horario vacío desde el 31/12.
+
+### 31/12/2026 · Guías que se hacen en la cuenta real: «Conectá todo para recibir agendas» (ADR-W723)
+- La guía resalta cada botón de Configuración, espera a que la persona lo haga y avanza sola: Google Calendar, WhatsApp y horario. Al volver de Google sigue donde estaba, y al final dice qué quedó conectado ([EnVivo.jsx](../../frontend/src/guias/practica/EnVivo.jsx), [recibirAgendas.js](../../frontend/src/guias/practica/escenarios/recibirAgendas.js)).

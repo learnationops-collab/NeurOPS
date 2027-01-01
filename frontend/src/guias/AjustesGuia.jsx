@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import api from '../services/api';
 import { Segmented, Select } from '../components/standard';
-import { OPCIONES_PRACTICA } from './practica/escenarios';
+import { OPCIONES_PRACTICA, escenarioDe } from './practica/escenarios';
 
 const IMPORTANCIA = {
     critica: 'Vence a los 3 días. Al vencer se abre sola y hay que terminarla.',
@@ -25,7 +25,7 @@ export default function AjustesGuia({ guia, onChange }) {
                 <span>Práctica</span>
                 <Select size="sm" label="Práctica" value={guia.practica || ''} onChange={(v) => onChange({ practica: v })}
                     options={[{ value: '', label: 'Sin práctica: se mira' }, ...OPCIONES_PRACTICA]} />
-                <small>{guia.practica ? 'Se hace con leads de ejemplo y se evalúa. Cada sección es una misión.' : 'Se termina al llegar al último paso.'}</small>
+                <small>{escenarioDe(guia)?.enVivo ? 'Se hace en la cuenta de cada uno. Termina cuando todo quedó conectado.' : guia.practica ? 'Se hace con leads de ejemplo y se evalúa. Cada sección es una misión.' : 'Se termina al llegar al último paso.'}</small>
             </div>
             <div>
                 <span>Qué medir después</span>

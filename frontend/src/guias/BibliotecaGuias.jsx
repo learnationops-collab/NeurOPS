@@ -5,6 +5,7 @@ import { useGuias } from './GuiasContext';
 import { ROTULO_ROL } from './roles';
 import EquipoGuias from './EquipoGuias';
 import { estadoDe, vencimiento } from './estados';
+import { escenarioDe } from './practica/escenarios';
 import './guias.css';
 
 // La biblioteca de guías (Herramientas › Guías, en el lugar del Playbook). Quien edita ve todas, por rol.
@@ -30,7 +31,7 @@ function Estado({ g }) {
 }
 const accion = (g, desde) => {
     if (!g.practica) return desde ? 'Seguir' : 'Reproducir';
-    return !g.pendiente ? 'Repasar' : g.estado === 'practicando' ? 'Seguir' : 'Practicar';
+    return !g.pendiente ? 'Repasar' : g.estado === 'practicando' ? 'Seguir' : escenarioDe(g)?.enVivo ? 'Empezar' : 'Practicar';
 };
 
 function TarjetaGuia({ g, reproducir }) {
@@ -43,7 +44,7 @@ function TarjetaGuia({ g, reproducir }) {
                 {g.descripcion && <p>{g.descripcion}</p>}
                 <div className="guia-card-meta">
                     <Estado g={g} />
-                    <span>{g.practica ? `${g.misiones_total} ${g.misiones_total === 1 ? 'misión' : 'misiones'} y una evaluación` : `${g.pasos.length} pasos · ${minutos(g)} min`}</span>
+                    <span>{escenarioDe(g)?.enVivo ? `${g.misiones_total} partes, en tu cuenta` : g.practica ? `${g.misiones_total} ${g.misiones_total === 1 ? 'misión' : 'misiones'} y una evaluación` : `${g.pasos.length} pasos · ${minutos(g)} min`}</span>
                     {vencimiento(g) && <span>{vencimiento(g)}</span>}
                 </div>
                 {secciones.length > 1 && (

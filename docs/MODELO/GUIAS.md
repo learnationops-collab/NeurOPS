@@ -49,6 +49,8 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 
 **Medidas de impacto** (`guias_impacto.py`): `whatsapp_desde_work` y `seguimientos_desde_conexion` (leads en silencio de Conexión en adelante a los que se les volvió a escribir después del aviso; cada silencio cuenta una vez).
 
+**En vivo (ADR-W723).** Un escenario con `enVivo` no usa ejemplos: se hace en la cuenta real de la persona (`practica/EnVivo.jsx`) y nada queda bloqueado. Cada paso avanza cuando quedó hecho; `escuchar` lo sabe por los pedidos que hace la pantalla y `leer` lo confirma al empezar y al terminar. Empieza por lo que falta (`desdeDonde`), `espera: 'sigue'` muestra «Siguiente» y, si un paso lleva a Google, al volver sigue sola (`practica/retomar.js`). Se aprueba cuando todo quedó conectado. Hoy: `recibir_agendas` («Conectá todo para recibir agendas»).
+
 **Sumar un escenario:** un archivo en `practica/escenarios/` con `{ label, consigna, detalle, almacen, rutas, esperas, crear, evaluar, pista, repetir, limpiar }` y su clave en `index.js`. Si cambia un endpoint de esa pantalla, hay que cambiar su ejemplo.
 
 ## Reglas

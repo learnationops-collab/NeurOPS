@@ -171,7 +171,7 @@ export function TarjetaCalendar({ volver }) {
                     </div>
                     <Cupos version={version} />
                     {todos.length > 0 && (
-                        <div className="cu-cals" role="group" aria-labelledby="cu-conf-tit">
+                        <div className="cu-cals" role="group" data-guia="Te bloquean" aria-labelledby="cu-conf-tit">
                             <p className="cu-cals-cab">
                                 <span className="t-rotulo" id="cu-conf-tit">Te bloquean</span>
                                 <span className="t-cap mut">Solo lo marcado como Ocupado. Lo Disponible no te bloquea.</span>
@@ -253,7 +253,7 @@ export function TarjetaWhatsapp() {
                         </li>
                     ))}
                 </ol>
-                <div className="cu-fila">
+                <div className="cu-fila" data-guia="Tu WhatsApp">
                     <InputGroup prefix={<>+</>} style={{ flex: '1 1 240px' }} data-tip="Con código de país, sin + ni espacios">
                         <label className="sr" htmlFor="cu-wa">Tu número, con código de país</label>
                         <input id="cu-wa" type="tel" inputMode="numeric" placeholder="5491122334455" value={numero}

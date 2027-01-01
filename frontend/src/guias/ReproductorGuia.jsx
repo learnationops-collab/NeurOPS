@@ -6,7 +6,9 @@ import { useGuias } from './GuiasContext';
 import useVoz, { palabrasDe } from './useVoz';
 import { buscarObjetivo, esperarObjetivo } from './foco';
 import { rutaPendiente, useCapaGuia, usePosicion } from './reproduccion';
+import EnVivo from './practica/EnVivo';
 import Practica from './practica/Practica';
+import { slugARetomar } from './practica/retomar';
 import { escenarioDe } from './practica/escenarios';
 import './guias.css';
 
@@ -19,7 +21,7 @@ const VELOCIDADES = [1, 1.25, 1.5, 0.85];
 // Un enlace con ?guia=slug arranca esa guía apenas cargan las guías. El slug se guarda al cargar la página
 // (antes de que el login o la redirección por rol saquen el parámetro) y se saca de la URL.
 const CLAVE_ENLACE = 'guia_enlace';
-const slugInicial = new URLSearchParams(window.location.search).get('guia');
+const slugInicial = new URLSearchParams(window.location.search).get('guia') || slugARetomar;
 if (slugInicial) sessionStorage.setItem(CLAVE_ENLACE, slugInicial);
 
 function useEnlaceGuia(guias, reproducir) {
@@ -49,7 +51,10 @@ export default function ReproductorGuia() {
     useEnlaceGuia(guias, reproducir);
     if (!enCurso || !(enCurso.guia?.pasos || []).length) return null;
     // Con práctica (ADR-W660) se hace y se evalúa, no se mira.
-    if (escenarioDe(enCurso.guia)) return <Practica key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} />;
+    const escenario = escenarioDe(enCurso.guia);
+    // En vivo (ADR-W723), se hace en la cuenta de la persona.
+    if (escenario?.enVivo) return <EnVivo key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} />;
+    if (escenario) return <Practica key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} />;
     return <Reproductor key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} marcar={marcarVistos} />;
 }
 

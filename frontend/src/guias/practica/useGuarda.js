@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 const MOVERSE = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Shift']);
 const PUNTERO = ['pointerdown', 'mousedown', 'click', 'dblclick'];
 
-/** `actual()`: el elemento resaltado o null. `raiz`: la capa de la guía. `onToca`: tocó lo resaltado. */
-export default function useGuarda({ activa, actual, raiz, onToca, onFuera }) {
+/** `libre`: no frena nada, solo avisa `onToca` (se trabaja en la cuenta real). `actual()`: el elemento resaltado o null. `raiz`: la capa de la guía. `onToca`: tocó lo resaltado. */
+export default function useGuarda({ activa, libre = false, actual, raiz, onToca, onFuera }) {
     const f = useRef({});
     f.current = { actual, onToca, onFuera };
     useEffect(() => {
@@ -19,10 +19,12 @@ export default function useGuarda({ activa, actual, raiz, onToca, onFuera }) {
             const el = f.current.actual();
             if (!el) return;
             if (el.contains(e.target)) { if (e.type === 'click') f.current.onToca(); return; }
+            if (libre) return;
             frenar(e);
             if (e.type === 'click') f.current.onFuera();
         };
         const tecla = (e) => {
+            if (libre) return;
             // Escape cerraría lo que el paso necesita abierto.
             if (e.key === 'Escape') { frenar(e); return; }
             if (raiz.current?.contains(e.target) || MOVERSE.has(e.key)) return;
@@ -35,5 +37,5 @@ export default function useGuarda({ activa, actual, raiz, onToca, onFuera }) {
             PUNTERO.forEach((t) => window.removeEventListener(t, puntero, true));
             window.removeEventListener('keydown', tecla, true);
         };
-    }, [activa, raiz]);
+    }, [activa, libre, raiz]);
 }

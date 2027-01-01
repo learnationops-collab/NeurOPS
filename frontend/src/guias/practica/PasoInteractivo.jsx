@@ -16,7 +16,7 @@ const REABRIR = 3000;
 const ACOMODAR = 1500; // recién aparecido, la pantalla todavía se acomoda: se lo sigue trayendo a la vista
 const PERDIDO_A = 7000; // recién ahí se ofrece salir
 
-export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, atado, onHecho, onYaSe, onSeguirDespues, onCerrar }) {
+export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, atado, enVivo = false, onHecho, onYaSe, onSeguirDespues, onCerrar }) {
     const paso = pasos[i];
     const navigate = useNavigate();
     const location = useLocation();
@@ -28,6 +28,7 @@ export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, 
     const { hablar, callar } = useVoz();
     const espera = esperas.find((e) => e.value === paso.espera);
     const narrado = !paso.espera;
+    const conBoton = narrado || paso.espera === 'sigue'; // revisa algo a su ritmo y toca Siguiente
     const pos = usePosicion(objetivo, tarjeta, true, `${i}-${perdido}`);
 
     // Avanza una sola vez por paso, aunque avisen el clic, el pedido y el reloj a la vez.
@@ -86,7 +87,7 @@ export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, 
     }, [paso, espera, S, buscar, avanzar]);
 
     useGuarda({
-        activa: true, raiz, actual: buscar,
+        activa: true, libre: enVivo, raiz, actual: buscar,
         onToca: () => { if (paso.espera === 'toca') avanzar(); },
         onFuera: () => {
             const t = tarjeta.current;
@@ -111,19 +112,19 @@ export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, 
                 <div className="gp-cab">
                     <span className="gp-tramos" aria-hidden="true">{misiones.map((x, k) => <i key={x} className={k < m ? 'ya' : k === m ? 'on' : undefined} />)}</span>
                     <IconButton size="xs" icon={conVoz ? <Volume2 size={14} /> : <VolumeX size={14} />} label={conVoz ? 'Leer sin voz' : 'Leer con voz'} onClick={cambiarVoz} />
-                    {!atado && <IconButton size="xs" icon={<X size={14} />} label="Salir de la práctica" onClick={onCerrar} />}
+                    {!atado && <IconButton size="xs" icon={<X size={14} />} label={enVivo ? 'Salir de la guía' : 'Salir de la práctica'} onClick={onCerrar} />}
                 </div>
-                <div className="guia-sec">Misión {m + 1} de {misiones.length} · {paso.sec}</div>
+                <div className="guia-sec">{enVivo ? 'Parte' : 'Misión'} {m + 1} de {misiones.length} · {paso.sec}</div>
                 <div aria-live="polite">
                     <h3 className="guia-titulo">{paso.titulo}</h3>
                     <p className="gp-voz">{paso.voz}</p>
                 </div>
                 {perdido ? <p className="gp-espera" role="status">No encuentro ese botón en tu pantalla.</p>
-                    : !narrado && <p className="gp-espera"><span className="gp-punto" aria-hidden="true" />Esperando que lo hagas</p>}
+                    : !conBoton && <p className="gp-espera"><span className="gp-punto" aria-hidden="true" />Esperando que lo hagas</p>}
                 <div className="gp-pie">
                     {perdido ? <Button size="sm" onClick={onSeguirDespues}>Seguir después</Button>
-                        : <Button size="sm" variant="ghost" onClick={onYaSe}>Ya sé hacerlo</Button>}
-                    {narrado && <Button size="sm" variant="primary" onClick={avanzar}>Siguiente</Button>}
+                        : onYaSe && <Button size="sm" variant="ghost" onClick={onYaSe}>Ya sé hacerlo</Button>}
+                    {conBoton && <Button size="sm" variant="primary" onClick={avanzar}>Siguiente</Button>}
                 </div>
             </div>
         </>

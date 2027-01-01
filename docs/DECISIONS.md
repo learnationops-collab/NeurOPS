@@ -6421,3 +6421,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Cotización:** dos fuentes públicas desde el servidor, sin mandarles datos; si ninguna responde, la última guardada con su fecha.
 - **Qué se pierde (nombrado):** habilitar a otra persona se hace por datos, no hay pantalla.
 - **Consecuencias:** migración `f4c9e6a2b857`, solo tablas nuevas. Para volver atrás: revertir el código y, si no se quiere conservar lo cargado, `downgrade` a `e3b8d5f1a746` (borra los gastos).
+
+## ADR-W723: una guía que se hace en la cuenta real, para conectar todo y recibir agendas
+
+- **Estado:** aceptada (31/12/2026).
+- **Contexto:** un closer no recibe agendas por el link hasta conectar Google Calendar, confirmar su WhatsApp y cargar su horario. La guía de closers decía que eso lo explicaba otra guía, que no existía. Una narrada tapa los clics: se mira, pero no se hace. Las de práctica usan leads de ejemplo y no dejan nada conectado.
+- **Decisión:** un tercer modo, en vivo (`enVivo` en el escenario). Resalta dónde tocar, la persona lo hace en su Configuración y el paso avanza cuando quedó hecho. Empieza por lo que falta, retoma sola al volver de Google y termina mostrando qué quedó conectado.
+- **Qué se pierde:** no hay ensayo: lo que se toca es de verdad. Los clics fuera de lo resaltado no se frenan.
+- **Consecuencias:** sirve para otras configuraciones con solo sumar un escenario. Si cambian los rótulos de Configuración, hay que revisar los pasos.
