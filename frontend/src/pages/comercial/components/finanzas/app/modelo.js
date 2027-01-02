@@ -5,14 +5,11 @@
  * las personas son la Nómina del mes (`/public/finance/payroll`), las comisiones las de Payroll
  * (`/public/financial-sales/payroll`), los cobros los de Finanzas › Cobros y los saldos la foto de Profit.
  */
+import { money, verMonto } from './montos';
 
+export { money };
 export const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 export const sum = (lista, f = (x) => x) => r2(lista.reduce((t, x) => t + (Number(f(x)) || 0), 0));
-export const money = (n, dec = 2) => {
-    const v = Number(n) || 0;
-    const txt = Math.abs(v).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    return `${v < 0 ? '−' : ''}$${txt}`;
-};
 export const pctTxt = (n) => `${String(n ?? 0).replace('.', ',')}%`;
 export const pctDe = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 export const iniciales = (n) => (n || '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -147,7 +144,7 @@ const salioDespues = (personas, desde) => {
         let v = sum(p.mov.filter((x) => x.t === 'pago' && x.e > desde), (x) => x.m);
         if (SALE(p.estado) && p.salio > desde) v += Math.max(0, p.neto - p.pag);
         v = r2(v);
-        if (v > 0) L.push([v, 'sp', `${p.n} ${money(v)} · pagado`]);
+        if (v > 0) L.push([v, 'sp', `${p.n} ${verMonto(v)} · pagado`]);
     });
     return L;
 };
@@ -184,8 +181,8 @@ export const gastosDe = (foto, presupuesto, gastadoPlataforma) => (Array.isArray
 const filaGasto = (g, i) => {
     const total = r2(g.monto), ya = Math.min(total, r2(g.gastado || 0)), queda = Math.max(0, r2(total - ya));
     return [g.nombre, queda, COLORES_GASTO[i % COLORES_GASTO.length], ya > 0
-        ? [[ya, 'sp', `Gastado ${money(ya)}`], [queda, '', `Falta ${money(queda)} de ${money(total)}`]]
-        : [[queda, '', `${g.nombre} ${money(queda)}`]], { total, ya }];
+        ? [[ya, 'sp', `Gastado ${verMonto(ya)}`], [queda, '', `Falta ${verMonto(queda)} de ${verMonto(total)}`]]
+        : [[queda, '', `${g.nombre} ${verMonto(queda)}`]], { total, ya }];
 };
 
 /**
@@ -203,7 +200,7 @@ export const profitDe = ({ personas, foto, presupuesto, gastadoAnuncios }) => {
     const queda = r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0]));
     const ya = r2(Math.max(0, sum(personas.filter((p) => !p.fijo), (p) => p.trans) - sum(salio, (x) => x[0])));
     const payroll = ['Payroll', queda, COLOR_PAYROLL,
-        [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])],
+        [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${verMonto(p.falta)}`])],
         { total: r2(queda + ya), ya, personas: pend.length }];
     const res = [payroll, ...gastosDe(foto, presupuesto, gastadoAnuncios).map(filaGasto)];
     const gastos = sum(res, (r) => r[1]);

@@ -7,6 +7,7 @@ import VistaConciliacion, { PESTANA_GUARDADA } from './VistaConciliacion';
 import VistaPersonal from './VistaPersonal';
 import VistaProfit from './VistaProfit';
 import { montoParaBanco } from './modelo';
+import { useMontosOcultos } from './montos';
 import { MenuDelTitulo, copiar } from './piezas';
 import './finanzasApp.css';
 
@@ -33,6 +34,7 @@ const titular = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 /** `menuPeriodo`: la píldora del mes, que cada vista muestra junto a su título (ver `Titulo`). */
 const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) => {
+    useMontosOcultos(); // el ojito redibuja la vista entera
     // Diferencias es una pestaña de Conciliación y Comisiones una de Payroll (04/12/2026): los links
     // a ellas abren esa pestaña.
     const PESTANA_DE = { diferencias: ['procesadores', PESTANA_GUARDADA], comisiones: ['payroll', PESTANA_PAYROLL] };

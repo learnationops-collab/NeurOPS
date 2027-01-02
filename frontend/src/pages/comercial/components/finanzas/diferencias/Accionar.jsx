@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, Ban, CalendarDays, Check, Clock, Contact, Cr
     Percent, Search, Split, Undo2, Unlink, Users, X, Zap } from 'lucide-react';
 import { Button, IconButton, Input, Modal, ModalHeader, Select } from '../../../../../components/standard';
 import { iniciales, money } from '../app/modelo';
+import { verMonto, verTexto } from '../app/montos';
 import { Numero } from '../app/piezas';
 import { analisisDe, propioDe, vinculoDe } from './analisis';
 import EditorVenta from './EditorVenta';
@@ -120,10 +121,10 @@ const decisionesDe = (fila) => {
     if (fila.estado === 'monto_distinto') {
         // Tomar uno de los dos lados (Mario, 04/12/2026): el de bancos corrige lo reportado; el de
         // equipo lo deja como está y la fila queda revisada con la nota de por qué.
-        lista.push({ id: 'usar', titulo: `Tomar el de bancos · ${money(fila.ingresado)}`, desc: `Lo reportado pasa de ${money(v.monto)} a ${money(fila.ingresado)}`,
-            tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Tomado el de bancos: ${money(fila.ingresado)}`) });
+        lista.push({ id: 'usar', titulo: `Tomar el de bancos · ${verMonto(fila.ingresado)}`, desc: `Lo reportado pasa de ${verMonto(v.monto)} a ${verMonto(fila.ingresado)}`,
+            tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Tomado el de bancos: ${verMonto(fila.ingresado)}`) });
         // «Equipo» también es la base de la comisión (ADR-W358): por defecto se paga sobre bancos.
-        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Queda lo reportado y la comisión se paga sobre esto',
+        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${verMonto(v.monto)}`, desc: 'Queda lo reportado y la comisión se paga sobre esto',
             tipo: 'directa', run: (a) => a.tomarEquipo(`Vale el de equipo: ${money(v.monto)} (bancos ${money(fila.ingresado)})`) });
         lista.push({ id: 'editar', titulo: 'Editar a mano', desc: 'Otro monto, fecha o medio', tipo: 'editor' });
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
@@ -135,21 +136,21 @@ const decisionesDe = (fila) => {
     }
     if (fila.conjunto) {
         const c = fila.conjunto;
-        lista.push({ id: 'conjunto', titulo: `Un pago para ${c.ventas.length} ventas · ${money(c.monto)}`,
-            desc: c.ventas.map((x) => `${x.nombre} ${money(x.monto)}`).join(' + '), tipo: 'directa', run: (a) => a.unirVarias(c) });
+        lista.push({ id: 'conjunto', titulo: `Un pago para ${c.ventas.length} ventas · ${verMonto(c.monto)}`,
+            desc: c.ventas.map((x) => `${x.nombre} ${verMonto(x.monto)}`).join(' + '), tipo: 'directa', run: (a) => a.unirVarias(c) });
     }
     if (medio) lista.push(medio);
     if (fila.estado === 'sin_ingreso' && fila.transferencia) {
         // Pagó por transferencia (Mario, 04/12/2026): se toma lo de bancos y la venta pasa a transferencia.
         const t = fila.transferencia;
-        lista.unshift({ id: 'transf', titulo: `Tomar el de bancos · ${money(t.monto)}`, desc: `Fue transferencia: lo reportado pasa de ${money(v.monto)} por ${v.metodo_pago} a ${money(t.monto)} por transferencia`,
+        lista.unshift({ id: 'transf', titulo: `Tomar el de bancos · ${verMonto(t.monto)}`, desc: `Fue transferencia: lo reportado pasa de ${verMonto(v.monto)} por ${v.metodo_pago} a ${verMonto(t.monto)} por transferencia`,
             tipo: 'transferencia', monto: t.monto });
     }
     if (fila.estado === 'sin_ingreso') {
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
         lista.push({ id: 'editar', titulo: 'Fue por otro medio', desc: 'Transferencia u otro: cambiar medio o monto', tipo: 'editor' });
-        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Pagó por otro lado: la comisión va sobre lo reportado',
+        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${verMonto(v.monto)}`, desc: 'Pagó por otro lado: la comisión va sobre lo reportado',
             tipo: 'directa', run: (a) => a.tomarEquipo(`Vale el de equipo: ${money(v.monto)} (no está en bancos)`) });
         lista.push({ id: 'ok', titulo: 'Todavía no pagó', desc: 'Comisión $0 hasta que llegue a bancos', tipo: 'nota' });
         lista.push(excluir(v));
@@ -187,7 +188,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
     const dif = !cobros.length && fila.transferencia && venta ? Math.round((fila.transferencia.monto - venta.monto) * 100) / 100 : fila.diferencia;
     const falta = !venta ? 'equipo' : !enBancos ? 'bancos' : null;
     const igual = !falta && Math.abs(dif) < 0.005;
-    const puente = falta ? `Falta en ${falta}` : igual ? 'Mismo monto' : `${dif > 0 ? 'Entró de más' : 'Faltan en bancos'} ${money(Math.abs(dif))}`;
+    const puente = falta ? `Falta en ${falta}` : igual ? 'Mismo monto' : `${dif > 0 ? 'Entró de más' : 'Faltan en bancos'} ${verMonto(Math.abs(dif))}`;
     const tono = fila.revisada ? 'ui-muted' : igual ? 'success' : tipo.tono;
 
     const hacer = async (fn) => {
@@ -219,7 +220,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                 </Lado>
                 <span className="fz-acc-puente" title={puente}>
                     <i aria-hidden="true" />
-                    <b role="img" aria-label={puente}>{falta ? <Unlink /> : igual ? <Check /> : `${dif > 0 ? '+' : '−'}${money(Math.abs(dif))}`}</b>
+                    <b role="img" aria-label={puente}>{falta ? <Unlink /> : igual ? <Check /> : `${dif > 0 ? '+' : '−'}${verMonto(Math.abs(dif))}`}</b>
                 </span>
                 <Lado titulo="Bancos" icono={<Landmark aria-hidden="true" />} vacio={!cobros.length && !fila.transferencia && `No está en ${PASARELAS[fila.pasarela] || 'bancos'}`}>
                     {!cobros.length && fila.transferencia && (
@@ -232,7 +233,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                     {cobros.length > 0 && (
                         <>
                             <span title={[...cobros.map((m) => m.email).filter(Boolean),
-                                comision != null ? `Comisión ${money(comision)} · llegó ${money(fila.ingresado - comision)}` : null].filter(Boolean).join('\n') || undefined}>
+                                comision != null ? `Comisión ${verMonto(comision)} · llegó ${verMonto(fila.ingresado - comision)}` : null].filter(Boolean).join('\n') || undefined}>
                                 <Numero valor={fila.ingresado} dec={2} className="fz-acc-monto" />
                             </span>
                             <Datos fecha={cobros[0].fecha} medio={PASARELAS[fila.pasarela]} extra={cobros.length > 1 ? nCobros(cobros.length) : null} />
@@ -253,8 +254,8 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                         <span className="fz-acc-chip fz-acc-chip--aviso" title={DEBILES[fila.identidad][1]}><AlertTriangle aria-hidden="true" />{DEBILES[fila.identidad][0]}</span>
                     )}
                     {fila.revisada && (
-                        <span className="fz-acc-chip" title={fila.revisada.nota || undefined}>
-                            <Check aria-hidden="true" />Revisada por <b>{fila.revisada.por || 'alguien'}</b> el {dia(fila.revisada.at)}{fila.revisada.nota ? ` · «${fila.revisada.nota}»` : ''}
+                        <span className="fz-acc-chip" title={verTexto(fila.revisada.nota) || undefined}>
+                            <Check aria-hidden="true" />Revisada por <b>{fila.revisada.por || 'alguien'}</b> el {dia(fila.revisada.at)}{fila.revisada.nota ? ` · «${verTexto(fila.revisada.nota)}»` : ''}
                         </span>
                     )}
                 </div>
@@ -268,7 +269,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                             <li key={`h${i}`} className={h.fuerte ? 'is-fuerte' : ''}>
                                 <span>
                                     <b>{h.texto}</b>
-                                    <small>{money(h.monto)} · {dia(h.fecha)}{h.pasarela ? ` · ${PASARELAS[h.pasarela] || h.pasarela}` : ''}</small>
+                                    <small>{verMonto(h.monto)} · {dia(h.fecha)}{h.pasarela ? ` · ${PASARELAS[h.pasarela] || h.pasarela}` : ''}</small>
                                     {!h.sinVinculo && <Vinculo items={vinculoDe(propio, h, h.completa)} />}
                                 </span>
                                 {h.unible && h.fila && (
@@ -280,7 +281,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                             <li key={p.clave}>
                                 <span>
                                     <b>¿{p.nombre || 'Sin nombre'}?</b>
-                                    <small>{money(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}{p.ocupado ? ' · ya tiene otro cobro' : ''}</small>
+                                    <small>{verMonto(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}{p.ocupado ? ' · ya tiene otro cobro' : ''}</small>
                                     <Vinculo items={vinculoDe(propio, p)} />
                                 </span>
                                 {unibles.includes(p) && (
@@ -333,7 +334,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                                         options={[{ value: '', label: 'Se le hizo a…' }, ...(opciones?.transferido_a || []).map((o) => ({ value: o.clave, label: o.label }))]} />
                                     <Button variant="primary" disabled={haciendo || !quien} onClick={() => hacer((a) => a.corregir(venta.id,
                                         { monto: decision.monto, metodo_pago: medioTransferencia(opciones), transferido_a: quien },
-                                        `Tomado el de bancos: transferencia de ${money(decision.monto)}`))}>{HACER.transf}</Button>
+                                        `Tomado el de bancos: transferencia de ${verMonto(decision.monto)}`))}>{HACER.transf}</Button>
                                 </>
                             )}
                             {decision.tipo === 'directa' && (

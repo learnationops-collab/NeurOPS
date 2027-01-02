@@ -49,6 +49,7 @@ import { MenuPeriodoFinanzas, guardarPeriodo, leerPeriodoGuardado, periodoDe } f
 import './components/finanzas/finanzas.css';
 import FinanzasApp, { IDS_FINANZAS, SECCIONES_FINANZAS, SECCION_REGISTROS, copiarFaltantes } from './components/finanzas/app/FinanzasApp';
 import LearnitoIsotipo from './components/finanzas/app/LearnitoIsotipo';
+import Ojito from './components/finanzas/app/Ojito';
 import useFinanzasApp from './components/finanzas/app/useFinanzasApp';
 
 /**
@@ -916,6 +917,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             con las dos fechas debajo de los períodos. */}
                         {/* En las vistas de la app de Finanzas la píldora va junto al título (`menuPeriodo`). */}
                         {delEspacio && !sinPermiso && !IDS_FINANZAS.includes(seccion) && menuPeriodo}
+                        {seccion === 'registros' && !sinPermiso && <Ojito />}
 
                         {!enRevisar && pildorasAlcance}
 

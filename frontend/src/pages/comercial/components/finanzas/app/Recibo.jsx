@@ -3,8 +3,12 @@ import toast from 'react-hot-toast';
 import { Download } from 'lucide-react';
 import { Button, Modal, ModalHeader } from '../../../../../components/standard';
 import { conTitulos, pctTxt, sum } from './modelo';
+import { verTexto } from './montos';
 import { NOTA_RECIBO, archivoDelRecibo, descargarRecibo, emitidoEl, pm, resumenDelRecibo } from './reciboPdf';
 import './recibo.css';
+
+/** Con los montos ocultos la hoja se tapa; el PDF que se baja sale siempre completo. */
+const ver = (n) => verTexto(pm(n));
 
 /** La hoja A4 del recibo, igual al PDF que se descarga. */
 const Hoja = ({ p, d, titulo }) => {
@@ -18,7 +22,7 @@ const Hoja = ({ p, d, titulo }) => {
             </header>
             <div className="rcb-quien">
                 <span><b>{p.n}</b><small>{p.rol} · {d.regla}</small></span>
-                <span><small>Comisión del período</small><strong>{pm(p.com)}</strong></span>
+                <span><small>Comisión del período</small><strong>{ver(p.com)}</strong></span>
             </div>
             <div className="rcb-tabla">
                 <table>
@@ -27,19 +31,19 @@ const Hoja = ({ p, d, titulo }) => {
                         {conTitulos(d.rows).map((r) => (r.titulo ? <tr key={r.id} className="g"><td colSpan={6}>{r.titulo}</td></tr> : (
                             <tr key={`${r.id}-${r.sub}`} className={r.fuera ? 'fuera' : ''}>
                                 <td>{r.c1}</td><td>{r.cli}{r.sub ? ` · ${r.sub}` : ''}</td><td>{r.tipo}</td>
-                                <td className="n">{r.fuera ? 'No cuenta' : pm(r.pago)}</td><td className="n">{pctTxt(r.pct)}</td>
-                                <td className="n"><b>{r.fuera ? '-' : pm(r.com)}</b></td>
+                                <td className="n">{r.fuera ? 'No cuenta' : ver(r.pago)}</td><td className="n">{pctTxt(r.pct)}</td>
+                                <td className="n"><b>{r.fuera ? '-' : ver(r.com)}</b></td>
                             </tr>
                         )))}
                     </tbody>
-                    <tfoot><tr><td /><td>Total</td><td>{ok.length} {ok.length === 1 ? 'cobro' : 'cobros'}</td><td className="n">{pm(sum(ok, (r) => r.pago))}</td><td /><td className="n">{pm(p.com)}</td></tr></tfoot>
+                    <tfoot><tr><td /><td>Total</td><td>{ok.length} {ok.length === 1 ? 'cobro' : 'cobros'}</td><td className="n">{ver(sum(ok, (r) => r.pago))}</td><td /><td className="n">{ver(p.com)}</td></tr></tfoot>
                 </table>
             </div>
             <div className="rcb-pie">
                 <p>{NOTA_RECIBO}</p>
                 <dl>
-                    {renglones.map(([a, b], i) => <div key={`${a}-${i}`}><dt>{a}</dt><dd>{b}</dd></div>)}
-                    <div className="fin"><dt>{final[0]}</dt><dd>{final[1]}</dd></div>
+                    {renglones.map(([a, b], i) => <div key={`${a}-${i}`}><dt>{a}</dt><dd>{verTexto(b)}</dd></div>)}
+                    <div className="fin"><dt>{final[0]}</dt><dd>{verTexto(final[1])}</dd></div>
                 </dl>
             </div>
             <footer><span>{emitidoEl()}</span><span>Learnation · Payroll</span></footer>

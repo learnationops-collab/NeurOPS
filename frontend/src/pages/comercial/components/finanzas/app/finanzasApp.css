@@ -916,3 +916,13 @@
 @media (max-width:640px){.psc-fijos label,.psc-fijos label.psc-meta{width:100%}.psc-fijos label.psc-meta{grid-template-columns:minmax(0,1fr) auto}.psc-acc{margin-left:0}}
 /* En pantallas bajas o en teléfono la ventana desliza: el pie con Guardar queda a la vista. */
 .pfe-form:has(.psc) .pfe-pie{position:sticky;bottom:calc(var(--ui-s6, 24px) * -1);z-index:1;margin:0 -6px calc(var(--ui-s6, 24px) * -1 + 8px);padding:12px 6px var(--ui-s6, 24px);background:#060A1F}
+
+/* El ojito (Mario, 02/01/2027): tapa los montos de toda Finanzas. Va junto al mes, a su alto. */
+.dc-shell .fz-ojito.ui-ibtn.ui-ibtn{position:relative;width:34px;height:34px}
+.dc-shell .fz-ojito.ui-ibtn.ui-ibtn svg{width:16px;height:16px}
+.dc-shell .fz-ojito.ui-ibtn.ui-ibtn::after{content:'';position:absolute;inset:-5px;border-radius:999px}
+.dc-shell .fz-ojito.ui-ibtn.ui-ibtn[data-on]{color:var(--text-on-surface);border-color:var(--text-muted)}
+
+.dc-shell .fz .vh-mes{display:inline-flex;align-items:center;gap:8px;min-width:0}
+/* Los campos con montos se ven como puntos, salvo el que se está editando. Los porcentajes no. */
+html[data-montos="ocultos"] :is(.dc-shell,.ui-modal) :is(input[inputmode="decimal"],input[inputmode="numeric"],input[type="number"]):not(:focus,.stp input,.psc-in.pc input){-webkit-text-security:disc}

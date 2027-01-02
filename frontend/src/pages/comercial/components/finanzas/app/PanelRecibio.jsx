@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import FichaLeadModal from '../../../../../components/ficha/FichaLeadModal';
-import { money } from './modelo';
+import { verMonto } from './montos';
 
 /**
  * Lo que una persona recibió en su cuenta por transferencia de un cliente (Mario, 04/12/2026): cada pago
@@ -19,7 +19,7 @@ const PanelRecibio = ({ p }) => {
                     <div className="fz-pt">Lo que recibió {p.n}</div>
                     <div className="cms">Pagos de clientes por transferencia a su cuenta: se le descuentan</div>
                 </div>
-                <div className="cmk"><span>Recibió<b style={{ color: 'var(--bad)' }}>−{money(p.recibio)}</b></span></div>
+                <div className="cmk"><span>Recibió<b style={{ color: 'var(--bad)' }}>−{verMonto(p.recibio)}</b></span></div>
             </div>
             <div className="dscroll">
                 <table className="dt">
@@ -31,7 +31,7 @@ const PanelRecibio = ({ p }) => {
                                 <td>{r.nombre_cliente || '—'}</td>
                                 <td>{r.tipo_pago || '—'}</td>
                                 <td>{r.cargo || '—'}</td>
-                                <td className="n">{money(r.monto)}</td>
+                                <td className="n">{verMonto(r.monto)}</td>
                                 <td className="n">
                                     {(r.client_id || r.person_uuid) && (
                                         <button type="button" className="aj" onClick={() => setFicha(r)}>Ver ficha</button>

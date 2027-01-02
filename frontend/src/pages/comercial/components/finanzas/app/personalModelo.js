@@ -1,4 +1,5 @@
 import { r2, sum } from './modelo';
+import { TAPADO, montosOcultos } from './montos';
 
 /**
  * La cuenta de Finanzas › Personal (31/12/2026), sin React.
@@ -14,9 +15,11 @@ const ORDEN = CATEGORIAS.map(([k]) => k);
 export const categoriaDe = (id) => CATEGORIAS.find(([k]) => k === id) || CATEGORIAS[CATEGORIAS.length - 1];
 
 export const plata = (n, moneda = 'BRL', dec = 2) => {
+    const simbolo = moneda === 'BRL' ? 'R$' : 'US$';
+    if (montosOcultos()) return `${simbolo} ${TAPADO}`;
     const v = Number(n) || 0;
     const txt = Math.abs(v).toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-    return `${v < 0 ? '−' : ''}${moneda === 'BRL' ? 'R$' : 'US$'} ${txt}`;
+    return `${v < 0 ? '−' : ''}${simbolo} ${txt}`;
 };
 export const aReales = (n, moneda, tasa) => (moneda === 'BRL' ? Number(n) : Number(n) * tasa);
 

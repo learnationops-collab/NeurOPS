@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as apiFz from '../finanzasApi';
-import { PAL, agrupar, dashboardDe, money, origenDe, pctDe, porDia, procesadorDe, profitDe, r2, tipoDe } from './modelo';
+import { PAL, agrupar, dashboardDe, origenDe, pctDe, porDia, procesadorDe, profitDe, r2, tipoDe } from './modelo';
+import { verMonto } from './montos';
 import { Barras, Humo, Numero, Titulo } from './piezas';
 import { tieneSaldos } from './profitPiezas';
 
@@ -25,7 +26,7 @@ const Dias = ({ filas, desde, hasta }) => {
                 ))}
                 {tip && (
                     <div className="dtip" style={{ left: tip.left, top: tip.top }}>
-                        {fecha(d[tip.i].iso)} · {d[tip.i].v ? `${money(d[tip.i].v)} · ${d[tip.i].n} ${d[tip.i].n === 1 ? 'cobro' : 'cobros'}` : 'sin cobros'}
+                        {fecha(d[tip.i].iso)} · {d[tip.i].v ? `${verMonto(d[tip.i].v)} · ${d[tip.i].n} ${d[tip.i].n === 1 ? 'cobro' : 'cobros'}` : 'sin cobros'}
                     </div>
                 )}
             </div>
@@ -107,15 +108,15 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
                         sub={pro == null ? 'faltan los saldos' : 'en las cuentas, después de gastos'} />
                 </div>
                 <div className="db-flujo">
-                    <div className="db-fc"><span>Qué pasó con cada dólar cobrado</span><b>{money(bruto, 0)} bruto</b></div>
+                    <div className="db-fc"><span>Qué pasó con cada dólar cobrado</span><b>{verMonto(bruto, 0)} bruto</b></div>
                     <div className="db-fbar">
                         {flujo.map(([t, v, c], i) => (
-                            <i key={t} className="grow" title={`${t} ${money(v, 0)}`} style={{ flex: v, background: c, '--d': `${i * 0.1}s` }} />
+                            <i key={t} className="grow" title={`${t} ${verMonto(v, 0)}`} style={{ flex: v, background: c, '--d': `${i * 0.1}s` }} />
                         ))}
                     </div>
                     <div className="db-fley">
                         {flujo.map(([t, v, c]) => (
-                            <span key={t} style={{ '--c': c }}><i>{t}</i><b>{money(v, 0)}</b><em>{pctDe(v, bruto)}%</em></span>
+                            <span key={t} style={{ '--c': c }}><i>{t}</i><b>{verMonto(v, 0)}</b><em>{pctDe(v, bruto)}%</em></span>
                         ))}
                     </div>
                 </div>
@@ -128,7 +129,7 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
                             <Barras items={[['Equipo', reportado || 0, 'var(--vio)', `${n.reportado.ventas} ventas`],
                                 ['Bancos', real?.neto || 0, 'var(--neu)', real ? `${real.cobros} cobros` : 'falta el CSV']]} />
                             <div className="db-pie">
-                                <span>Diferencia <b className={dif == null ? '' : Math.abs(dif) < 10 ? 'ok' : 'amb'}>{dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${money(Math.abs(dif), 0)}`}</b></span>
+                                <span>Diferencia <b className={dif == null ? '' : Math.abs(dif) < 10 ? 'ok' : 'amb'}>{dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${verMonto(Math.abs(dif), 0)}`}</b></span>
                                 <span>{pendientes ? `${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'} de conciliar` : 'Todo conciliado'}</span>
                             </div>
                         </>
@@ -137,13 +138,13 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
                 <Tarjeta titulo="Nómina" sub="Por departamento y por concepto" onVer={() => onIr('payroll')}>
                     <Barras items={D.areas.map(([t, v, c, k]) => [t, v, c, `${k} ${k === 1 ? 'persona' : 'personas'} · ${pctDe(v, D.out)}%`])} />
                     <div className="db-chips">
-                        {D.cats.map(([t, v, c]) => <span key={t} style={{ '--c': c }}>{t}<b>{money(v, 0)}</b></span>)}
+                        {D.cats.map(([t, v, c]) => <span key={t} style={{ '--c': c }}>{t}<b>{verMonto(v, 0)}</b></span>)}
                     </div>
                 </Tarjeta>
             </div>
 
             <div className="card dc">
-                <div className="db-th"><div><h3>Cash por día</h3><p>Lo que entró cada día · ticket promedio {money(D.n ? D.cobrado / D.n : 0, 0)}</p></div></div>
+                <div className="db-th"><div><h3>Cash por día</h3><p>Lo que entró cada día · ticket promedio {verMonto(D.n ? D.cobrado / D.n : 0, 0)}</p></div></div>
                 <Dias filas={D.filas} desde={periodo.desde} hasta={periodo.hasta} />
             </div>
 

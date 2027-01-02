@@ -5,7 +5,7 @@
  * repetida?) o cobros que juntos suman lo reportado. Misma persona: misma persona en la base, mismo
  * correo o parecido, o el nombre parecido, de quien figura en la venta o de quien pagó.
  */
-import { money } from '../app/modelo';
+import { verMonto } from '../app/montos';
 import { PASARELAS, correoParecido, dia, dias, emailDe, nombreDe, nombreParecido, normal } from './modelo';
 
 const VENTANA = 5;   // días alrededor de la fecha
@@ -44,9 +44,9 @@ export const analisisDe = (fila, filas, pasarelas = {}) => {
                 fila: otra, unible: fila.venta && suelta(otra, 'bancos') };
             if (falta > 0.5 && Math.abs(m.bruto - falta) < 1) {
                 hallazgos.push({ ...base, fuerte: true, completa: true, peso: 5,
-                    texto: `Partido en dos: otro cobro de ${money(m.bruto)} el ${dia(m.fecha)} completa los ${money(fila.venta.monto)}` });
+                    texto: `Partido en dos: otro cobro de ${verMonto(m.bruto)} el ${dia(m.fecha)} completa los ${verMonto(fila.venta.monto)}` });
             } else if (otra.venta) {
-                hallazgos.push({ ...base, peso: 2, texto: `Otro cobro de la misma persona el ${dia(m.fecha)}, ya va con una venta de ${money(otra.venta.monto)}` });
+                hallazgos.push({ ...base, peso: 2, texto: `Otro cobro de la misma persona el ${dia(m.fecha)}, ya va con una venta de ${verMonto(otra.venta.monto)}` });
             } else {
                 hallazgos.push({ ...base, peso: 3, texto: `Otro cobro de la misma persona el ${dia(m.fecha)}` });
             }
@@ -65,7 +65,7 @@ export const analisisDe = (fila, filas, pasarelas = {}) => {
     const sueltos = cobrosAparte.filter(({ otra }) => suelta(otra, 'bancos'));
     if (falta > 0.5 && sueltos.length > 1 && Math.abs(r2(sueltos.reduce((s, x) => s + x.m.bruto, 0)) - falta) < 1) {
         hallazgos.unshift({ monto: falta, fecha, pasarela: null, fila: null, unible: false, fuerte: true, sinVinculo: true, peso: 6,
-            texto: `${sueltos.length} cobros más de la misma persona suman los ${money(falta)} que faltan` });
+            texto: `${sueltos.length} cobros más de la misma persona suman los ${verMonto(falta)} que faltan` });
     }
     // El CSV no cubre los días después de la venta (Mario, 04/12/2026: Monica Rocca pagó $250 el 30/11 a
     // las 22:15 y $250 el 1/12 a las 0:07): la otra parte puede estar en un CSV que falta subir.

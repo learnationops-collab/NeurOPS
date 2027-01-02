@@ -7,7 +7,8 @@ import PanelComision from './PanelComision';
 import PanelRecibio from './PanelRecibio';
 import PestanaComisiones from './PestanaComisiones';
 import PestanaFijos from './PestanaFijos';
-import { AREAS, EST, MET, heroDe, iniciales, money, montoParaBanco, sum } from './modelo';
+import { AREAS, EST, MET, heroDe, iniciales, montoParaBanco, sum } from './modelo';
+import { montosOcultos, verMonto } from './montos';
 import { Humo, IconoCopiar, Numero, Titulo, useCopiado } from './piezas';
 
 /**
@@ -29,28 +30,29 @@ const Chips = ({ p, onMetodo, editable, recibioAbierto, onRecibio }) => (
         <span className="chip rl">{p.rol}</span>
         <button type="button" className="chip mt" style={{ '--c': MET[p.metodo][1] }} disabled={!editable}
             title="Cambiar método de pago" onClick={onMetodo}>{MET[p.metodo][0]}</button>
-        {p.base > 0 && <span className="chip">Base <b>{money(p.base, 0)}</b></span>}
-        {p.com > 0 && <span className="chip cm">Comisión <b>{money(p.com)}</b></span>}
-        {p.bonos > 0 && <span className="chip dd">Bonos <b>{money(p.bonos)}</b></span>}
+        {p.base > 0 && <span className="chip">Base <b>{verMonto(p.base, 0)}</b></span>}
+        {p.com > 0 && <span className="chip cm">Comisión <b>{verMonto(p.com)}</b></span>}
+        {p.bonos > 0 && <span className="chip dd">Bonos <b>{verMonto(p.bonos)}</b></span>}
         {p.recibio > 0 && (
             <button type="button" className="chip ng chip-bt" aria-expanded={recibioAbierto} title="Ver qué pagos recibió por transferencia de un cliente"
-                onClick={onRecibio}>Recibió <b>−{money(p.recibio)}</b></button>
+                onClick={onRecibio}>Recibió <b>−{verMonto(p.recibio)}</b></button>
         )}
-        {p.desc > 0 && <span className="chip ng">Descuento <b>−{money(p.desc)}</b></span>}
+        {p.desc > 0 && <span className="chip ng">Descuento <b>−{verMonto(p.desc)}</b></span>}
     </div>
 );
 
 const Monto = ({ p }) => {
     const [marca, copiar] = useCopiado();
     const v = montoParaBanco(p);
-    const nota = p.demas ? `De más ${money(p.demas)}` : p.falta > 0 && p.trans > 0 ? `Falta ${money(p.falta)}` : null;
+    const rotulo = montosOcultos() ? 'Copiar el monto' : `Copiar ${v}`;
+    const nota = p.demas ? `De más ${verMonto(p.demas)}` : p.falta > 0 && p.trans > 0 ? `Falta ${verMonto(p.falta)}` : null;
     return (
         <>
-            <button type="button" className={`cpa${marca ? ` ${marca}` : ''}`} title={`Copiar ${v}`} aria-label={`Copiar ${v}`}
+            <button type="button" className={`cpa${marca ? ` ${marca}` : ''}`} title={rotulo} aria-label={rotulo}
                 onClick={() => copiar(v)}>
-                <b>{money(p.neto)}</b><IconoCopiar />
+                <b>{verMonto(p.neto)}</b><IconoCopiar />
             </button>
-            {nota && <button type="button" className="falta cpa2" title={`Copiar ${v}`} onClick={() => copiar(v)}>{nota}</button>}
+            {nota && <button type="button" className="falta cpa2" title={rotulo} onClick={() => copiar(v)}>{nota}</button>}
         </>
     );
 };
@@ -94,13 +96,13 @@ const Hero = ({ personas }) => {
             <div className="hc-tot">
                 <div className="l">Total del período</div>
                 <div className="n"><Numero valor={h.tot} dec={2} /></div>
-                <div className="stbar">{h.seg.map(([l, v, c]) => <i key={l} title={`${l} ${money(v)}`} style={{ width: `${(v / base) * 100}%`, background: c }} />)}</div>
+                <div className="stbar">{h.seg.map(([l, v, c]) => <i key={l} title={`${l} ${verMonto(v)}`} style={{ width: `${(v / base) * 100}%`, background: c }} />)}</div>
             </div>
             <div className="hc-tiles">
-                {h.seg.map(([l, v, c]) => <div key={l} className="pill" style={{ '--c': c }}><span>{l}</span><b>{money(v)}</b></div>)}
+                {h.seg.map(([l, v, c]) => <div key={l} className="pill" style={{ '--c': c }}><span>{l}</span><b>{verMonto(v)}</b></div>)}
                 {h.metodos.map(([m, v, n]) => (
                     <div key={m} className="mc" style={{ '--c': MET[m][1] }} title={`${n} ${n === 1 ? 'persona' : 'personas'}`}>
-                        <span>Falta por {MET[m][0]}</span><b>{money(v)}</b>
+                        <span>Falta por {MET[m][0]}</span><b>{verMonto(v)}</b>
                         <i><em style={{ width: `${(v / mx) * 100}%` }} /></i>
                     </div>
                 ))}
@@ -143,7 +145,7 @@ const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
                         if (!ps.length) return null;
                         return (
                             <div key={a} style={{ '--c': c }}>
-                                <div className="ah"><h3>{t}</h3><span>{money(sum(ps, (p) => p.neto))}</span></div>
+                                <div className="ah"><h3>{t}</h3><span>{verMonto(sum(ps, (p) => p.neto))}</span></div>
                                 <div className="plist">
                                     {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
                                 </div>
@@ -167,7 +169,7 @@ const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
         try { localStorage.setItem(PESTANA_PAYROLL, p); } catch { /* sin almacenamiento: dura mientras la página está abierta */ }
     };
     const { personas } = app;
-    const cuenta = (f) => (personas ? money(f(), 0) : null);
+    const cuenta = (f) => (personas ? verMonto(f(), 0) : null);
     const pestanas = [
         { value: 'fijos', label: 'Fijos', icon: <Lock size={14} />, count: cuenta(() => sum(personas, (p) => p.base)) },
         { value: 'comisiones', label: 'Comisiones', icon: <Percent size={14} />, count: cuenta(() => sum(personas, (p) => p.com)) },

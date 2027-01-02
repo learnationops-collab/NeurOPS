@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { money, r2, resumenDe, sum } from './modelo';
+import { r2, resumenDe, sum } from './modelo';
+import { verMonto } from './montos';
 import { useCopiado } from './piezas';
 
 /**
@@ -24,11 +25,11 @@ const Resumen = ({ p, titulo }) => {
     const tb = Math.max(p.tot, sum(segs, (s) => s[0])) || 1;
     return (
         <div className="pr2">
-            <div className="sumr"><span>Le corresponde</span><b>{money(p.tot)}</b></div>
-            {p.desc > 0 && <div className="sumr"><span>Descuentos</span><b className="neg">−{money(p.desc)}</b></div>}
-            {p.trans > 0 && <div className="sumr"><span>Ya le pagué</span><b className="okc">−{money(p.trans)}</b></div>}
+            <div className="sumr"><span>Le corresponde</span><b>{verMonto(p.tot)}</b></div>
+            {p.desc > 0 && <div className="sumr"><span>Descuentos</span><b className="neg">−{verMonto(p.desc)}</b></div>}
+            {p.trans > 0 && <div className="sumr"><span>Ya le pagué</span><b className="okc">−{verMonto(p.trans)}</b></div>}
             <div className="sbar">{segs.map(([v, c], i) => <i key={i} style={{ width: `${(v / tb) * 100}%`, background: c }} />)}</div>
-            <div className="sumr big"><span>{p.demas ? 'Le pagué de más' : 'Falta transferir'}</span><b>{money(p.demas || p.falta)}</b></div>
+            <div className="sumr big"><span>{p.demas ? 'Le pagué de más' : 'Falta transferir'}</span><b>{verMonto(p.demas || p.falta)}</b></div>
             <button type="button" className={`cpres cp${marca ? ` ${marca}` : ''}`} onClick={() => copiar(resumenDe(p, titulo))}>
                 Copiar resumen para {p.n}
             </button>

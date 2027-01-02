@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { money, pctDe } from './modelo';
+import { pctDe } from './modelo';
+import { montosOcultos, verMonto } from './montos';
+import Ojito from './Ojito';
 
 /**
  * Las piezas visuales de la app de Finanzas: humo, números que cuentan, donas, barras y el botón
@@ -36,8 +38,9 @@ export const Numero = ({ valor, dec = 0, className, signo = false }) => {
         ultimo.current = valor;
         return () => { vivo = false; };
     }, [valor]);
-    const txt = money(Math.abs(v), dec);
-    return <b className={className}>{signo && valor < 0 ? `−${txt}` : signo && valor > 0 ? `+${txt}` : money(v, dec)}</b>;
+    const txt = verMonto(Math.abs(v), dec);
+    if (montosOcultos()) return <b className={className}>{txt}</b>;
+    return <b className={className}>{signo && valor < 0 ? `−${txt}` : signo && valor > 0 ? `+${txt}` : verMonto(v, dec)}</b>;
 };
 
 export const Anillo = ({ items, total, centro, sub }) => {
@@ -68,7 +71,7 @@ export const Leyenda = ({ items, total, pie = null }) => {
             {items.map(([n, v, c, s], i) => (
                 <div key={n} className="li" style={{ '--c': c }}>
                     <span title={n}>{n}{s ? <small style={{ color: 'var(--meta)' }}> {s}</small> : null}</span>
-                    <b>{money(v, 0)}</b><em>{pctDe(v, total)}%</em>
+                    <b>{verMonto(v, 0)}</b><em>{pctDe(v, total)}%</em>
                     <div className="ln"><i className="grow" style={{ width: `${(v / mx) * 100}%`, '--d': `${0.1 + i * 0.08}s` }} /></div>
                 </div>
             ))}
@@ -77,7 +80,7 @@ export const Leyenda = ({ items, total, pie = null }) => {
     );
 };
 
-export const Barras = ({ items, unidad = (v) => money(v, 0) }) => {
+export const Barras = ({ items, unidad = (v) => verMonto(v, 0) }) => {
     const mx = Math.max(1, ...items.map((x) => x[1]));
     return items.map(([n, v, c, s], i) => (
         <div key={n} className="hr" style={{ '--c': c }}>
@@ -92,7 +95,7 @@ export const Apilada = ({ items, total }) => (
     <>
         <div className="tr">
             {items.map(([n, v, c], i) => (
-                <i key={n} className="grow" title={`${n} ${money(v, 0)}`}
+                <i key={n} className="grow" title={`${n} ${verMonto(v, 0)}`}
                     style={{ width: `${total ? (v / total) * 100 : 0}%`, background: c, '--d': `${i * 0.1}s` }} />
             ))}
         </div>
@@ -164,7 +167,8 @@ export const Titulo = ({ num, texto, chip = null }) => {
         <div className="vh">
             <span className="vh-izq">
                 <h1 className="fz-vt"><span className="vnum">{num}</span>{texto}</h1>
-                {menu}
+                {/* Juntos: en el teléfono bajan los dos a la misma línea. */}
+                <span className="vh-mes">{menu}<Ojito /></span>
             </span>
             {chip && <span className="vh-der">{React.isValidElement(chip) ? chip : <span className="vchip">{chip}</span>}</span>}
         </div>

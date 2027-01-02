@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { Button, InputGroup, Modal, ModalHeader } from '../../../../../components/standard';
-import { money } from './modelo';
+import { verMonto } from './montos';
 import { tween, wait } from './piezas';
 
 /**
@@ -37,7 +37,7 @@ export const Ventana = ({ id, icono, titulo, subtitulo, onCerrar, onGuardar, gua
 /** Hay saldos cargados: la foto del mes puede existir solo con el plan de «Mes actual». */
 export const tieneSaldos = (foto) => !!foto && Object.keys(foto.accounts || {}).length > 0;
 
-export const money0 = (n) => money(n, 0);
+export const money0 = (n) => verMonto(n, 0);
 export const ETIQUETA = 0.09; // un tramo más angosto que esto no lleva texto: va en la línea de abajo
 
 export const Editar = ({ que, onEditar }) => (
@@ -56,7 +56,7 @@ export const Barra = ({ items, escala, hueco, previo = 0, w, elegido, onElegir, 
             const parte = x.v / escala;
             return (
                 <button key={x.n} type="button" className={`pfh-sg${parte > ETIQUETA ? '' : ' chico'}${elegido === x.n ? ' on' : ''}`}
-                    aria-pressed={elegido === x.n} aria-label={`${x.n} ${fmt === money0 ? money(x.v) : fmt(x.v)}`} title={`${x.n} ${fmt === money0 ? money(x.v) : fmt(x.v)}`}
+                    aria-pressed={elegido === x.n} aria-label={`${x.n} ${fmt === money0 ? verMonto(x.v) : fmt(x.v)}`} title={`${x.n} ${fmt === money0 ? verMonto(x.v) : fmt(x.v)}`}
                     onClick={() => onElegir?.(x.n)} style={{ flexGrow: parte * w, '--c': x.c }}>
                     {parte > ETIQUETA && <><small>{x.n}</small><strong>{fmt(x.v)}</strong></>}
                 </button>
@@ -69,7 +69,7 @@ export const Barra = ({ items, escala, hueco, previo = 0, w, elegido, onElegir, 
 const porciento = (v, total) => (total ? `${((v / total) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %` : '');
 
 /** Todo lo que compone la barra, con nombre y monto: al tocar uno dice qué parte es y de qué está hecho (`d`). */
-export const Leyenda = ({ items, total, elegido, onElegir, fmt = money, children }) => (
+export const Leyenda = ({ items, total, elegido, onElegir, fmt = verMonto, children }) => (
     <div className="pfh-ley">
         {items.map((x) => {
             const on = elegido === x.n;

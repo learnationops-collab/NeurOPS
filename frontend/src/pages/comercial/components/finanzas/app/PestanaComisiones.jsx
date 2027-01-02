@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import EditorTasas from './EditorTasas';
 import PanelComision from './PanelComision';
-import { money } from './modelo';
+import { verMonto } from './montos';
 
 /**
  * Payroll › Comisiones (04/12/2026: antes era una vista del dock). Arriba los porcentajes editables
@@ -34,7 +34,7 @@ const PestanaComisiones = ({ app, titulo, mes }) => {
                                     onClick={() => setAbierta(abierta === p.k ? null : p.k)}>
                                     <div><b>{p.n}</b><small>{p.rol}</small></div>
                                     <div className="tr"><i className="grow" style={{ width: `${(p.com / mx) * 100}%`, '--d': `${i * 0.08}s` }} /></div>
-                                    <b>{money(p.com)}</b>
+                                    <b>{verMonto(p.com)}</b>
                                 </button>
                                 {abierta === p.k && <PanelComision p={p} payroll={app.payroll} titulo={titulo} editable={app.editable} onExcluir={app.excluir} />}
                             </div>

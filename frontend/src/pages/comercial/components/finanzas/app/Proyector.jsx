@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { numero } from './PanelAjustes';
-import { money, profitDe, proyeccionDe } from './modelo';
+import { profitDe, proyeccionDe } from './modelo';
+import { verMonto } from './montos';
 import { Humo } from './piezas';
 import { Lapiz, money0, tieneSaldos, useAnimacion } from './profitPiezas';
 
@@ -18,7 +19,7 @@ const leer = () => {
     try { return { ...INICIAL, ...JSON.parse(localStorage.getItem(GUARDADO) || '{}') }; } catch { return INICIAL; }
 };
 const pct = (x) => `${x.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %`;
-const mas = (n, dec = 2) => `${n < 0 ? '−' : '+'}${money(Math.abs(n), dec)}`;
+const mas = (n, dec = 2) => `${n < 0 ? '−' : '+'}${verMonto(Math.abs(n), dec)}`;
 
 const Campo = ({ nombre, valor, onCambio, antes, despues, color }) => (
     <label className="pfp-campo" style={{ '--c': color }}>
@@ -71,11 +72,11 @@ const Proyector = ({ app, onEditar, vuelta }) => {
             <div className="pfh-col">
                 <section className="pfh-pn pfp-eq aura">
                     <Humo tam="mid" />
-                    <div className="pfh-k"><div className="pfh-kh"><span className="eb">Disponible</span></div><b>{money(liq * w)}</b></div>
+                    <div className="pfh-k"><div className="pfh-kh"><span className="eb">Disponible</span></div><b>{verMonto(liq * w)}</b></div>
                     <span className="pfh-op" aria-hidden="true">+</span>
-                    <div className="pfh-k pfp-nuevo"><div className="pfh-kh"><span className="eb">Queda de lo nuevo</span></div><b key={sel.extra}>{money(sel.neto * w)}</b></div>
+                    <div className="pfh-k pfp-nuevo"><div className="pfh-kh"><span className="eb">Queda de lo nuevo</span></div><b key={sel.extra}>{verMonto(sel.neto * w)}</b></div>
                     <span className="pfh-op" aria-hidden="true">−</span>
-                    <div className="pfh-k gold"><div className="pfh-kh"><span className="eb">Comprometido</span></div><b>{money(gastos * w)}</b></div>
+                    <div className="pfh-k gold"><div className="pfh-kh"><span className="eb">Comprometido</span></div><b>{verMonto(gastos * w)}</b></div>
                 </section>
 
                 <section className="pfh-pn pfp-esc">
@@ -91,13 +92,13 @@ const Proyector = ({ app, onEditar, vuelta }) => {
                                     <button type="button" className={`pfp-row${on ? ' on' : ''}${f.pro < 0 ? ' neg' : ''}`} aria-pressed={on} onClick={() => poner('elegido')(f.extra)}>
                                         <span className="pfp-mas">{f.extra ? `+${money0(f.extra)}` : 'Hoy'}</span>
                                         <span className="pfp-track" aria-hidden="true">
-                                            {tramo(pro < 0 ? 'hoy rojo' : 'hoy', Math.min(0, pro), Math.max(0, pro), `Profit de hoy ${money(pro)}`)}
-                                            {tramo('neto', pro, pro + f.neto, `Queda ${money(f.neto)}`)}
-                                            {tramo('clo', pro + f.neto, pro + f.neto + f.closing, `Closing ${money(f.closing)}`)}
-                                            {tramo('set', pro + f.neto + f.closing, pro + f.extra, `Setting ${money(f.setting)}`)}
+                                            {tramo(pro < 0 ? 'hoy rojo' : 'hoy', Math.min(0, pro), Math.max(0, pro), `Profit de hoy ${verMonto(pro)}`)}
+                                            {tramo('neto', pro, pro + f.neto, `Queda ${verMonto(f.neto)}`)}
+                                            {tramo('clo', pro + f.neto, pro + f.neto + f.closing, `Closing ${verMonto(f.closing)}`)}
+                                            {tramo('set', pro + f.neto + f.closing, pro + f.extra, `Setting ${verMonto(f.setting)}`)}
                                             {lo < 0 && <u style={{ left: `${en(0)}%` }} />}
                                         </span>
-                                        <b className="pfp-val">{money(f.pro)}</b>
+                                        <b className="pfp-val">{verMonto(f.pro)}</b>
                                         <em className="pfp-dif">{f.extra ? mas(f.neto, 0) : ''}</em>
                                     </button>
                                 </li>
@@ -111,10 +112,10 @@ const Proyector = ({ app, onEditar, vuelta }) => {
                 <section className="pfh-pn pfp-fin aura">
                     <Humo tam="mid" />
                     <div className={`pfh-res ${sel.pro < 0 ? 'neg' : 'pos'}`}>
-                        <div><span className="eb">Profit a fin de mes</span><b key={sel.extra} className="pfp-num">{money(sel.pro * w)}</b></div>
+                        <div><span className="eb">Profit a fin de mes</span><b key={sel.extra} className="pfp-num">{verMonto(sel.pro * w)}</b></div>
                     </div>
                     <ul className="pfp-cuenta" key={sel.extra}>
-                        <li><span>Profit de hoy</span><b>{money(pro)}</b></li>
+                        <li><span>Profit de hoy</span><b>{verMonto(pro)}</b></li>
                         <li><span>Entra</span><b>{mas(sel.extra)}</b></li>
                         <li className="clo"><span><i aria-hidden="true" />Closing {pct(closing)}</span><b>{mas(-sel.closing)}</b></li>
                         <li className="set"><span><i aria-hidden="true" />Setting {pct(setting)}</span><b>{mas(-sel.setting)}</b></li>

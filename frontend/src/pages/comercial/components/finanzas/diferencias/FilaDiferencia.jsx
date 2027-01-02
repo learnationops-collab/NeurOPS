@@ -1,6 +1,6 @@
 import { Zap } from 'lucide-react';
 import { Chip } from '../../../../../components/standard';
-import { money } from '../app/modelo';
+import { verMonto } from '../app/montos';
 import { COLOR_PASARELA, PASARELAS, TIPOS, dia, diaHora, emailDe, esCambio, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
 
 /**
@@ -8,7 +8,7 @@ import { COLOR_PASARELA, PASARELAS, TIPOS, dia, diaHora, emailDe, esCambio, nCob
  * cada lado, la diferencia y un solo botón, «Accionar», que abre las decisiones.
  */
 const Lado = ({ monto, sub }) => (monto == null ? <span className="fz-dl-monto fz-dl-falta">—</span> : (
-    <span className="fz-dl-monto"><b>{money(monto)}</b><small>{sub}</small></span>
+    <span className="fz-dl-monto"><b>{verMonto(monto)}</b><small>{sub}</small></span>
 ));
 
 const FilaDiferencia = ({ fila, pista, onAccionar }) => {
@@ -41,7 +41,7 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
                 {esCambio(fila) && <small>Cambio de moneda</small>}
                 {abierta && fila.conjunto ? (
                     <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">
-                        Un pago de {money(fila.conjunto.monto)} para {fila.conjunto.ventas.map((v) => v.nombre).join(' y ')}
+                        Un pago de {verMonto(fila.conjunto.monto)} para {fila.conjunto.ventas.map((v) => v.nombre).join(' y ')}
                     </button>
                 ) : abierta && pista && (
                     <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista, fila)}</button>
@@ -54,7 +54,7 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
                     sub={cobros.length && `${entroPor}${cobros.length > 1 ? nCobros(cobros.length) : diaHora(cobros[0].fecha)}`} />
             )}
             <span className="fz-dl-dif" style={{ color: `var(--${dif > 0.004 ? 'success' : dif < -0.004 ? 'error' : 'text-muted'})` }}>
-                {dif > 0.004 ? '+' : ''}{money(dif)}
+                {dif > 0.004 ? '+' : ''}{verMonto(dif)}
             </span>
             <span className="fz-dl-accion">
                 {abierta ? (

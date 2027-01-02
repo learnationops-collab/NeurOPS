@@ -1,5 +1,5 @@
 import React from 'react';
-import { money } from './app/modelo';
+import { verMonto } from './app/montos';
 import { Numero } from './app/piezas';
 import './nucleo.css';
 
@@ -8,14 +8,14 @@ import './nucleo.css';
  * y la diferencia, en grande y después de comisiones; debajo de cada cifra, la misma antes de comisiones.
  * Las dos barras comparan lo que llegó con lo reportado; debajo, lo conciliado y lo que falta. Los números vienen de `conciliacion_service._nucleo`.
  */
-const conSigno = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v))}`);
+const conSigno = (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${verMonto(Math.abs(v))}`);
 const tonoDe = (v) => (v == null || Math.abs(v) < 1 ? 'ok' : v < 0 ? 'mal' : 'aviso');
 
 const Cifra = ({ rotulo, valor, antes, clase = '', signo = false }) => (
     <div className={`nuc-c ${clase}`}>
         <span>{rotulo}</span>
         {valor == null ? <b>—</b> : <Numero valor={valor} dec={2} signo={signo} />}
-        <small>Antes de comisiones <b>{signo ? conSigno(antes) : antes == null ? '—' : money(antes)}</b></small>
+        <small>Antes de comisiones <b>{signo ? conSigno(antes) : antes == null ? '—' : verMonto(antes)}</b></small>
     </div>
 );
 
@@ -37,16 +37,16 @@ const Avance = ({ filas }) => {
     const a = avance(filas);
     const total = a.listo + a.falta;
     const pct = total ? Math.round((a.listo / total) * 100) : 100;
-    const partes = [a.bancos && `en bancos sin equipo ${money(a.bancos)}`, a.equipo && `en equipo sin bancos ${money(a.equipo)}`,
-        a.distintos && `montos distintos ${money(a.distintos)}`].filter(Boolean);
+    const partes = [a.bancos && `en bancos sin equipo ${verMonto(a.bancos)}`, a.equipo && `en equipo sin bancos ${verMonto(a.equipo)}`,
+        a.distintos && `montos distintos ${verMonto(a.distintos)}`].filter(Boolean);
     return (
         <div className="nuc-av">
             <div className="nuc-av-c nuc-av-c--ok">
-                <span>Conciliado</span><b>{money(a.listo)}</b>
+                <span>Conciliado</span><b>{verMonto(a.listo)}</b>
                 <small>{a.nListo} de {a.nListo + a.nFalta} · {pct}%</small>
             </div>
             <div className="nuc-av-c nuc-av-c--falta">
-                <span>Falta conciliar</span><b>{money(a.falta)}</b>
+                <span>Falta conciliar</span><b>{verMonto(a.falta)}</b>
                 <small>{a.nFalta} {a.nFalta === 1 ? 'pendiente' : 'pendientes'}{partes.length ? ` · ${partes.join(' · ')}` : ''}</small>
             </div>
             <div className="nuc-av-barra" role="img" aria-label={`${pct}% conciliado`}>
@@ -78,8 +78,8 @@ const NucleoDiferencias = ({ nucleo, filas = [] }) => {
             </div>
             {filas.length > 0 && <Avance filas={filas} />}
             <p className="nuc-pie">
-                Llegó: pasarelas {money(real.pasarelas)} · transferencias {money(real.transferencias)}.
-                {' '}Reportado: {reportado.ventas} ventas, con la comisión estimada ({money(reportado.comision)}) descontada.
+                Llegó: pasarelas {verMonto(real.pasarelas)} · transferencias {verMonto(real.transferencias)}.
+                {' '}Reportado: {reportado.ventas} ventas, con la comisión estimada ({verMonto(reportado.comision)}) descontada.
             </p>
         </section>
     );

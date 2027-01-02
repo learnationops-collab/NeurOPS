@@ -3,7 +3,7 @@
  * el equipo en el sistema, y «Bancos», lo que entró de verdad por Stripe y Hotmart. Cada fila dice qué
  * pasó en pocas palabras y con qué otra fila suelta puede ir (correo o nombre parecido, mismo monto).
  */
-import { money } from '../app/modelo';
+import { verMonto } from '../app/montos';
 
 export const PASARELAS = { stripe: 'Stripe', hotmart: 'Hotmart', paypal: 'PayPal' };
 /** Los colores de Procesadores, para reconocer la plataforma igual en las dos pantallas. */
@@ -191,5 +191,5 @@ export const pistaCorta = (p, fila) => {
     const f = fila && (fila.venta?.fecha || fila.movimientos[0]?.fecha);
     const d = f && p.fecha ? Math.round((new Date(p.fecha) - new Date(f)) / 86400000) : null;
     const cuando = d == null ? null : d === 0 ? 'mismo día' : `${Math.abs(d)} ${Math.abs(d) === 1 ? 'día' : 'días'} ${d > 0 ? 'después' : 'antes'}`;
-    return [`¿${p.nombre || 'Sin nombre'}?`, money(p.monto), cuando, ...p.razones].filter(Boolean).join(' · ');
+    return [`¿${p.nombre || 'Sin nombre'}?`, verMonto(p.monto), cuando, ...p.razones].filter(Boolean).join(' · ');
 };

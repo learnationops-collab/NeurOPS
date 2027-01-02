@@ -3,7 +3,8 @@ import { Button } from '../../../../../components/standard';
 import { FileText } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import Recibo from './Recibo';
-import { conTitulos, money, pctTxt, r2, sum } from './modelo';
+import { conTitulos, pctTxt, r2, sum } from './modelo';
+import { verMonto } from './montos';
 
 /**
  * Las comisiones de una persona: cada cobro con el cliente, lo que pagó (el neto que llegó, o el
@@ -52,8 +53,8 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
                     <div className="cms">{d.rows.length} {d.rows.length === 1 ? 'cobro' : 'cobros'} · {d.regla}</div>
                 </div>
                 <div className="cmk">
-                    <span>Cobrado<b>{money(sum(ok, (r) => r.pago))}</b></span>
-                    <span>Comisión<b className="mg">{money(p.com)}</b></span>
+                    <span>Cobrado<b>{verMonto(sum(ok, (r) => r.pago))}</b></span>
+                    <span>Comisión<b className="mg">{verMonto(p.com)}</b></span>
                 </div>
             </div>
             <div className="dscroll">
@@ -66,10 +67,10 @@ const PanelComision = ({ p, payroll, titulo, onExcluir, editable }) => {
                                 <td>{r.cli}{r.sub ? <small> · {r.sub}</small> : null}</td>
                                 <td>{r.tipo}</td>
                                 <td className={`n${r.fuera ? ' x' : ''}`} title={r.sinVerificar ? 'Estimado: el pago todavía no está verificado' : undefined}>
-                                    {r.fuera ? 'No cuenta' : `${money(r.pago)}${r.sinVerificar ? ' *' : ''}`}
+                                    {r.fuera ? 'No cuenta' : `${verMonto(r.pago)}${r.sinVerificar ? ' *' : ''}`}
                                 </td>
                                 <td className="n">{pctTxt(r.pct)}</td>
-                                <td className="n">{money(r.com)}</td>
+                                <td className="n">{verMonto(r.com)}</td>
                                 <td className="n">
                                     {/* La de otro mes no se saca desde acá: cambiaría una nómina ya pagada. */}
                                     {!r.grupo && <button type="button" className="aj" disabled={!editable}

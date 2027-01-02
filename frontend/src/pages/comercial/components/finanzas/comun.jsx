@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Calendar } from 'lucide-react';
 import { Humo, PillMenu, Tip } from '../Shared';
 import Cifra from '../Cifra';
+import { TAPADO, montosOcultos } from './app/montos';
 import RangoFechas, { rangoDe, textoRango } from '../RangoFechas';
 
 /**
@@ -11,6 +12,7 @@ import RangoFechas, { rangoDe, textoRango } from '../RangoFechas';
  * para leer un período de ventas pero no para conciliar una pasarela ni pagar una nómina.
  */
 export const dinero = (v) => {
+    if (montosOcultos()) return `$${TAPADO}`;
     const n = Number(v) || 0;
     const texto = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${n < 0 ? '-' : ''}$${texto}`;
@@ -18,7 +20,7 @@ export const dinero = (v) => {
 
 /** Diferencia con signo: «+$10.00» en verde, «-$10.00» en rojo, «$0.00» neutro. */
 export const tonoDe = (n) => (n > 0.004 ? 'success' : n < -0.004 ? 'error' : 'text-muted');
-export const conSigno = (n) => (n > 0.004 ? `+${dinero(n)}` : dinero(n));
+export const conSigno = (n) => (n > 0.004 && !montosOcultos() ? `+${dinero(n)}` : dinero(n));
 
 const v = (tono) => `var(--${tono})`;
 

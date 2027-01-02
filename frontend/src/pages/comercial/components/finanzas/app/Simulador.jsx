@@ -3,7 +3,8 @@ import { Copy, Minus, Plus, RotateCcw, Settings2, SlidersHorizontal, Undo2, X } 
 import { Button } from '../../../../../components/standard';
 import * as apiFz from '../finanzasApi';
 import { numero } from './PanelAjustes';
-import { dashboardDe, gastosDe, money, pctDe, r2, sum } from './modelo';
+import { dashboardDe, gastosDe, pctDe, r2, sum } from './modelo';
+import { verMonto } from './montos';
 import { Humo } from './piezas';
 import { Ventana } from './profitPiezas';
 
@@ -134,7 +135,7 @@ const leer = () => {
     } catch { return null; }
 };
 
-const signo = (n) => `${n < 0 ? '−' : ''}${money(Math.abs(n), 0)}`;
+const signo = (n) => `${n < 0 ? '−' : ''}${verMonto(Math.abs(n), 0)}`;
 const miles = (n) => Math.round(n || 0).toLocaleString('es-AR');
 const coma = (n) => String(n ?? 0).replace('.', ',');
 
@@ -165,11 +166,11 @@ const Plata = ({ rotulo, de, valor, onCambio, paso, tope, nombre }) => {
     return (
         <div className="psr-plata" data-l={rotulo}>
             <div className="psr-campo">
-                <button type="button" aria-label={`Restar ${money(paso, 0)} a ${rotulo.toLowerCase()} de ${de}`} title={`−${money(paso, 0)}`} disabled={valor <= 0} onClick={() => mover(-1)}><Minus /></button>
+                <button type="button" aria-label={`Restar ${verMonto(paso, 0)} a ${rotulo.toLowerCase()} de ${de}`} title={`−${verMonto(paso, 0)}`} disabled={valor <= 0} onClick={() => mover(-1)}><Minus /></button>
                 <label><span aria-hidden="true">$</span>
                     <input inputMode="numeric" size={1} autoComplete="off" name={nombre} aria-label={`${rotulo} de ${de}`} {...campo} onKeyDown={tecla} />
                 </label>
-                <button type="button" aria-label={`Sumar ${money(paso, 0)} a ${rotulo.toLowerCase()} de ${de}`} title={`+${money(paso, 0)}`} onClick={() => mover(1)}><Plus /></button>
+                <button type="button" aria-label={`Sumar ${verMonto(paso, 0)} a ${rotulo.toLowerCase()} de ${de}`} title={`+${verMonto(paso, 0)}`} onClick={() => mover(1)}><Plus /></button>
             </div>
             <input type="range" min="0" max={tope} step={paso / 4} value={Math.min(tope, valor)} aria-label={`${rotulo} de ${de}, deslizador`} tabIndex={-1}
                 style={{ '--p': `${Math.min(100, (valor / tope) * 100)}%` }} onChange={(ev) => onCambio(Number(ev.target.value))} />
@@ -205,7 +206,7 @@ const Config = ({ titulo, subtitulo, inicial, muestra, notas, real, deTodos, con
     return (
         <Ventana id="psc-t" clase="psc-v" icono={conMeta ? <Settings2 /> : <SlidersHorizontal />} titulo={titulo} subtitulo={subtitulo} onCerrar={onCerrar}
             onGuardar={() => onGuardar(c, { meta, ingresos })} guardar="Guardar"
-            pie={<>Con {money(ingresos, 0)} y {money(muestra.ads, 0)} en anuncios, Profit <b className={r.profit < 0 ? 'neg' : ''}>{signo(r.profit)}</b></>}>
+            pie={<>Con {verMonto(ingresos, 0)} y {verMonto(muestra.ads, 0)} en anuncios, Profit <b className={r.profit < 0 ? 'neg' : ''}>{signo(r.profit)}</b></>}>
             <div className="psc">
                 <div className="psc-fijos">
                     <label><span>Sueldos fijos</span><Campo rotulo="Sueldos fijos" unidad="$" valor={c.payFijo} onCambio={poner('payFijo')} /></label>
@@ -214,7 +215,7 @@ const Config = ({ titulo, subtitulo, inicial, muestra, notas, real, deTodos, con
                     {conMeta && (
                         <label className="psc-meta"><span>Quiero un profit de</span><Campo rotulo="Profit objetivo" unidad="$" valor={meta} onCambio={setMeta} />
                             {r.necesario != null && (
-                                <small>Hay que cobrar <b>{money(r.necesario, 0)}</b>
+                                <small>Hay que cobrar <b>{verMonto(r.necesario, 0)}</b>
                                     <button type="button" onClick={() => setIngresos(Math.round(r.necesario))}>Usar</button></small>
                             )}
                         </label>
@@ -227,7 +228,7 @@ const Config = ({ titulo, subtitulo, inicial, muestra, notas, real, deTodos, con
                 <div className="psc-roles">
                     {r.coms.map(([k, n, v]) => (
                         <section key={k} className="psc-rol">
-                            <h4>{n}<b>−{money(v, 0)}</b></h4>
+                            <h4>{n}<b>−{verMonto(v, 0)}</b></h4>
                             <label className="psc-x">
                                 <Campo rotulo={`% de ${n}`} unidad="%" tope={100} valor={c.com[k] || 0} onCambio={ponerEn('com', k)} />
                                 <em>{k === 'fulfillment' ? 'de todo lo cobrado' : 'de comisión'}</em>
@@ -267,13 +268,13 @@ const Escenario = ({ e, r, real, mejor, topes, escala, onCambio, onConfig, onDup
                     </span>
                 )}
             </div>
-            {fijo ? <span className="psr-fijo" data-l="Ingresos">{money(e.ingresos, 0)}</span>
+            {fijo ? <span className="psr-fijo" data-l="Ingresos">{verMonto(e.ingresos, 0)}</span>
                 : <Plata rotulo="Ingresos" de={nombre} nombre="ingresos" paso={1000} tope={topes.ingresos} valor={e.ingresos} onCambio={(v) => onCambio({ ingresos: v })} />}
-            {fijo ? <span className="psr-fijo" data-l="Anuncios">{money(e.ads, 0)}</span>
+            {fijo ? <span className="psr-fijo" data-l="Anuncios">{verMonto(e.ads, 0)}</span>
                 : <Plata rotulo="Anuncios" de={nombre} nombre="anuncios" paso={500} tope={topes.ads} valor={e.ads} onCambio={(v) => onCambio({ ads: v })} />}
             <div className="psr-res">
                 <b className={r.profit < 0 ? 'neg' : ''}>{signo(r.profit)}</b>
-                <small>margen {r.margen}%{!fijo && real ? <> · <span className={dif < 0 ? 'neg' : ''}>{dif >= 0 ? '+' : '−'}{money(Math.abs(dif), 0)}</span></> : ''}</small>
+                <small>margen {r.margen}%{!fijo && real ? <> · <span className={dif < 0 ? 'neg' : ''}>{dif >= 0 ? '+' : '−'}{verMonto(Math.abs(dif), 0)}</span></> : ''}</small>
             </div>
             <span className="psim-acc">
                 {!fijo && (
@@ -287,8 +288,8 @@ const Escenario = ({ e, r, real, mejor, topes, escala, onCambio, onConfig, onDup
             <div className="psr-bar">
                 <span style={{ width: `${(total / escala) * 100}%` }}>
                     {r.partes.filter((p) => p[1] > 0).map(([n, v, c]) => (
-                        <span key={n} className="psr-sg" title={`${n} ${money(v, 0)} · ${pctDe(v, r.ingresos)}%`} style={{ flexGrow: v, background: c }}>
-                            <span><small>{n}</small><b>{money(v, 0)}</b></span>
+                        <span key={n} className="psr-sg" title={`${n} ${verMonto(v, 0)} · ${pctDe(v, r.ingresos)}%`} style={{ flexGrow: v, background: c }}>
+                            <span><small>{n}</small><b>{verMonto(v, 0)}</b></span>
                         </span>
                     ))}
                 </span>

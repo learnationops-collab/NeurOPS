@@ -6,7 +6,8 @@ import { Button, Chip, ConfirmDelete, IconButton, Modal, Skeleton, SkeletonPanel
 import ListaConfigurable from '../../../../../components/listas/ListaConfigurable';
 import { SubirCsv } from '../Cobros';
 import * as apiFz from '../finanzasApi';
-import { money, pctDe, sum } from './modelo';
+import { pctDe, sum } from './modelo';
+import { verMonto } from './montos';
 import { Humo, Numero } from './piezas';
 import PagoManual from './PagoManual';
 import CargasCsv from '../diferencias/CargasCsv';
@@ -38,10 +39,10 @@ const columnasDe = (onBorrar) => [
     { key: 'plataforma', header: 'Plataforma', width: '120px', valor: plataforma,
         render: (f) => <Chip color={PLATAFORMAS[f.pasarela]?.color} subtle>{plataforma(f)}</Chip> },
     { key: 'neto', header: 'Entró', width: '120px', alinear: 'der', valor: (f) => f.neto,
-        render: (f) => <b>{money(f.neto)}</b> },
+        render: (f) => <b>{verMonto(f.neto)}</b> },
     { key: 'comision', header: 'Comisión', width: '120px', alinear: 'der', valor: (f) => f.comision,
         render: (f) => (f.comision == null ? <span className="mut" title="El CSV no trae el bruto: no se sabe cuánto se quedó">—</span>
-            : <span className="mut">{money(-f.comision)}</span>) },
+            : <span className="mut">{verMonto(-f.comision)}</span>) },
     { key: 'borrar', header: '', width: '44px', ordenable: false, valor: () => null,
         render: (f) => (f.manual ? (
             <IconButton size="xs" danger label="Borrar pago manual" icon={<Trash2 />}
@@ -86,7 +87,7 @@ const Resumen = ({ cobros }) => {
             <div className="fz-prk-barra" role="img"
                 aria-label={partes.filter((p) => p.v).map((p) => `${p.label} ${pctDe(p.v, neto)}%`).join(', ')}>
                 {partes.filter((p) => p.v > 0).map((p, i) => (
-                    <i key={p.k} title={`${p.label} · ${money(p.v)} · ${pctDe(p.v, neto)}%`}
+                    <i key={p.k} title={`${p.label} · ${verMonto(p.v)} · ${pctDe(p.v, neto)}%`}
                         style={{ flex: p.v, background: p.color, '--d': `${0.15 + i * 0.12}s` }} />
                 ))}
             </div>
@@ -181,7 +182,7 @@ const VistaProcesadores = ({ periodo }) => {
             )}
             {borrando && (
                 <Modal onClose={() => setBorrando(null)} labelledBy="pm-borrar">
-                    <ConfirmDelete name={`el pago de ${borrando.nombre} (${money(borrando.neto)})`}
+                    <ConfirmDelete name={`el pago de ${borrando.nombre} (${verMonto(borrando.neto)})`}
                         onCancel={() => setBorrando(null)} onConfirm={borrar} />
                 </Modal>
             )}

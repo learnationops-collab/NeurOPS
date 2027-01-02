@@ -4,6 +4,7 @@ import { Button, Input, InputGroup, Segmented, Select } from '../../../../../com
 import { numero } from './PanelAjustes';
 import { Humo, Titulo } from './piezas';
 import { Barra, Editar, Leyenda, coma } from './profitPiezas';
+import { money } from './montos';
 import { CATEGORIAS, aReales, categoriaDe, enOrden, pagadoEnMes, personalDe, plata } from './personalModelo';
 import usePersonal, { mesDe } from './usePersonal';
 import './personal.css';
@@ -163,7 +164,7 @@ const VistaPersonal = () => {
 
     return (
         <>
-            <Titulo num="04" texto="Personal" chip={<span className="vchip" title={mia.tasa_vieja ? 'La cotización no respondió: es la última guardada' : 'Cotización de ahora'}>US$ 1 = {plata(tasa, 'BRL')}{mia.tasa_vieja ? ` (${diaMes(mia.tasa_at)})` : ''}</span>} />
+            <Titulo num="04" texto="Personal" chip={<span className="vchip" title={mia.tasa_vieja ? 'La cotización no respondió: es la última guardada' : 'Cotización de ahora'}>US$ 1 = R{money(tasa)}{mia.tasa_vieja ? ` (${diaMes(mia.tasa_at)})` : ''}</span>} />
             <section className="pfh-pn fzp fzp-cuenta aura">
                 <Humo tam="mid" />
                 <Paso titulo="Disponible" reales={c.total} tasa={tasa}>

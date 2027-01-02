@@ -5,7 +5,8 @@ import { Button, Modal, ModalHeader } from '../../../../../components/standard';
 import './editorTasas.css';
 import * as apiFz from '../finanzasApi';
 import { nombreDelMes } from '../comun';
-import { money, r2 } from './modelo';
+import { r2 } from './modelo';
+import { verMonto } from './montos';
 
 /**
  * Los % de comisión del mes, editables en el lugar (el editor del artifact): una pestaña por programa
@@ -130,7 +131,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                     const t = FUENTES.reduce((sm, [f]) => sm + (pool[p + f]?.v || 0), 0);
                     return (
                         <button key={p} type="button" className="tab" role="tab" aria-selected={p === prog} onClick={() => setProg(p)}>
-                            <b>{nom}</b><small>{t ? `${money(t, 0)} en el período` : 'sin ingresos'}</small>
+                            <b>{nom}</b><small>{t ? `${verMonto(t, 0)} en el período` : 'sin ingresos'}</small>
                         </button>
                     );
                 })}
@@ -142,7 +143,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                             <th><b>Persona</b><small>&nbsp;</small></th>
                             {FUENTES.map(([f, l]) => {
                                 const x = pool[prog + f];
-                                return <th key={f} className={x ? '' : 'vac'}><b>{l}</b><small>{x ? `${money(x.v, 0)} · ${x.n} ${x.n === 1 ? 'pago' : 'pagos'}` : 'sin ingresos'}</small></th>;
+                                return <th key={f} className={x ? '' : 'vac'}><b>{l}</b><small>{x ? `${verMonto(x.v, 0)} · ${x.n} ${x.n === 1 ? 'pago' : 'pagos'}` : 'sin ingresos'}</small></th>;
                             })}
                             <th><b>Comisión</b><small>del período</small></th>
                         </tr>
@@ -160,7 +161,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                                                 clases={clases(v, +ok.fulfillment[p.clave][prog][i] || 0, fabrica?.fulfillment?.[p.clave]?.[prog]?.[i], !pool[prog + f])} /></td>
                                         );
                                     })}
-                                    <td className="ct"><b>{money(tot)}</b><small>{tot !== guardada ? <><s>{money(guardada)}</s> sin guardar</> : `${money(r2(comProg(p.clave, prog, tasas)))} en ${prog}`}</small></td>
+                                    <td className="ct"><b>{verMonto(tot)}</b><small>{tot !== guardada ? <><s>{verMonto(guardada)}</s> sin guardar</> : `${verMonto(r2(comProg(p.clave, prog, tasas)))} en ${prog}`}</small></td>
                                 </tr>
                             );
                         })}
@@ -206,10 +207,10 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                     <span className="tas-chips">
                         {PROGS.map(([p, nom]) => {
                             const t = FUENTES.reduce((sm, [f]) => sm + (pool[p + f]?.v || 0), 0);
-                            return <i key={p} title={nom}><em>{p}</em>{t ? money(t, 0) : 'sin ingresos'}</i>;
+                            return <i key={p} title={nom}><em>{p}</em>{t ? verMonto(t, 0) : 'sin ingresos'}</i>;
                         })}
                     </span>
-                    <span className="tas-area-pie"><span>Comisión del período</span><b>{money(totFF)}</b></span>
+                    <span className="tas-area-pie"><span>Comisión del período</span><b>{verMonto(totFF)}</b></span>
                 </button>
                 <button type="button" className="tas-area" style={{ '--c': 'var(--mag)' }} onClick={() => setPaso('ventas')}>
                     <span className="tas-area-cab"><b>Ventas</b><small>Paso 2 · {ventas.length} {ventas.length === 1 ? 'persona' : 'personas'}</small></span>

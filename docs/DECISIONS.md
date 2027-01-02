@@ -6429,3 +6429,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** un tercer modo, en vivo (`enVivo` en el escenario). Resalta dónde tocar, la persona lo hace en su Configuración y el paso avanza cuando quedó hecho. Empieza por lo que falta, retoma sola al volver de Google y termina mostrando qué quedó conectado.
 - **Qué se pierde:** no hay ensayo: lo que se toca es de verdad. Los clics fuera de lo resaltado no se frenan.
 - **Consecuencias:** sirve para otras configuraciones con solo sumar un escenario. Si cambian los rótulos de Configuración, hay que revisar los pasos.
+
+## ADR-W724: el ojito de Finanzas tapa lo que se ve, nunca lo que sale
+
+- **Estado:** aceptada (02/01/2027).
+- **Contexto:** Mario pidió un botón que oculte los números de Finanzas. La función que da formato a los montos en pantalla también arma el mensaje a cada persona, el PDF del recibo y las notas de una revisión: taparla ahí guardaría «$••••» en los datos.
+- **Decisión:** dos formatos en `app/montos.js`. `verMonto` es el de la pantalla y respeta el ojito; `money` dice siempre el monto y es el de lo que se copia, se baja o se guarda. Los campos editables se tapan con CSS, salvo el que se está editando. El ojito va en `Titulo`, así que está en todas las vistas, y queda como se dejó en cada navegador.
+- **Qué se pierde:** quedan a la vista los porcentajes, las cantidades y el largo de las barras.
+- **Consecuencias:** un monto nuevo en pantalla va con `verMonto` (o `plata` y `dinero`, que también lo respetan). Lo cuida `montos.test.js`.

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import * as apiFz from '../finanzasApi';
 import { nombreDelMes } from '../comun';
-import { AREAS, iniciales, money, r2, sum } from './modelo';
+import { AREAS, iniciales, r2, sum } from './modelo';
+import { verMonto } from './montos';
 import { numero } from './PanelAjustes';
 import { Numero } from './piezas';
 import { AccionesPersona, Congelados } from './EquipoFijos';
@@ -72,7 +73,7 @@ const PestanaFijos = ({ app, mes }) => {
                             <div className="fjt-ah">
                                 <h3>{t}</h3>
                                 <small>{conFijo} de {ps.length} con fijo</small>
-                                <b>{money(sum(ps, valor), 0)}</b>
+                                <b>{verMonto(sum(ps, valor), 0)}</b>
                             </div>
                             <div className="fjt-grid">
                                 {ps.map((p) => {

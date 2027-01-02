@@ -7,6 +7,7 @@ import { CampoMonto, Cifron, HUMOS, conSigno, dinero, mesesDelRango, nombreDelMe
 import { esFresco, guardarCache, leerCache } from '../../../../services/cacheDeVistas';
 import * as apiFz from './finanzasApi';
 import Procedencia from './Procedencia';
+import { useMontosOcultos } from './app/montos';
 import Diferencias from './Diferencias';
 import Cobros from './Cobros';
 
@@ -875,6 +876,7 @@ const VISTAS = {
 
 /** `periodo` = {desde, hasta, mes}: ver el docstring de arriba y `periodoDe` en comun.jsx. */
 const Finanzas = ({ tab, periodo }) => {
+    useMontosOcultos(); // el ojito (en la barra) redibuja la vista entera
     const Vista = VISTAS[tab] || Resumen;
     if (mesesDelRango(periodo.desde, periodo.hasta).length > MAX_MESES) {
         return (

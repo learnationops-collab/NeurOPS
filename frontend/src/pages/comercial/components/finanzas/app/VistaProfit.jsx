@@ -3,7 +3,8 @@ import { Landmark, ListChecks, Plus, Projector, RotateCcw, SlidersHorizontal, Wa
 import { Button, IconButton, Input, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
 import Comprometido from './Comprometido';
-import { COLOR_PAYROLL, colorGasto, cuentasDe, money, profitDe, r2, sum } from './modelo';
+import { COLOR_PAYROLL, colorGasto, cuentasDe, profitDe, r2, sum } from './modelo';
+import { verMonto } from './montos';
 import { Humo, Titulo } from './piezas';
 import Proyector from './Proyector';
 import { Barra, Editar, Lapiz, Leyenda, Monto, Ventana, coma, money0, tieneSaldos, useAnimacion } from './profitPiezas';
@@ -44,7 +45,7 @@ const EditorSaldos = ({ foto, onGuardar, onCerrar }) => {
     };
     return (
         <Ventana id="pfe-saldos" icono={<Landmark />} titulo="Saldos de las cuentas" subtitulo="Cargalos antes de pagar el payroll."
-            onCerrar={onCerrar} onGuardar={guardar} guardar="Guardar saldos" pie={<>Disponible <b>{money(total)}</b></>}>
+            onCerrar={onCerrar} onGuardar={guardar} guardar="Guardar saldos" pie={<>Disponible <b>{verMonto(total)}</b></>}>
             <div className="pfe-lista">
                 <div className="pfe-fila pfe-cab pfe-2"><span>Cuenta</span><span>Saldo</span><span /></div>
                 {filas.map((f, i) => (
@@ -94,7 +95,7 @@ const Profit = ({ app, onEditar, vuelta }) => {
     const { liq, res, pro, gastos } = profitDe({ personas: app.personas || [], foto: app.foto, presupuesto, gastadoAnuncios });
     const cuentas = cuentasDe(app.foto);
     // De mayor a menor: la cuenta más grande primero. Una cuenta con varias partes (dos saldos de Stripe) las dice al tocarla.
-    const disp = cuentas.map((c) => ({ n: c.nombre, v: c.monto, c: c.color, d: c.partes.length > 1 ? c.partes.map((x) => money(x)).join(' + ') : null }))
+    const disp = cuentas.map((c) => ({ n: c.nombre, v: c.monto, c: c.color, d: c.partes.length > 1 ? c.partes.map((x) => verMonto(x)).join(' + ') : null }))
         .sort((a, b) => b.v - a.v);
     const color = (i) => (i ? colorGasto(i - 1) : COLOR_PAYROLL);
     const conColor = res.map((r, i) => ({ r, c: color(i) }));
@@ -116,16 +117,16 @@ const Profit = ({ app, onEditar, vuelta }) => {
                     <Humo tam="mid" />
                     <div className="pfh-k">
                         <div className="pfh-kh"><span className="eb">Disponible</span>{editar('disponible', 'saldos')}</div>
-                        <b>{money(liq * w)}</b>
+                        <b>{verMonto(liq * w)}</b>
                     </div>
                     <span className="pfh-op" aria-hidden="true">−</span>
                     <div className="pfh-k gold">
                         <div className="pfh-kh"><span className="eb">Comprometido</span>{editar('comprometido', 'gastos')}</div>
-                        <b>{money(gastos * w)}</b>
+                        <b>{verMonto(gastos * w)}</b>
                     </div>
                     <span className="pfh-op" aria-hidden="true">=</span>
                     <div className={`pfh-res ${neg ? 'neg' : 'pos'}`}>
-                        <div><span className="eb">Profit</span><b>{money(pro * w)}</b></div>
+                        <div><span className="eb">Profit</span><b>{verMonto(pro * w)}</b></div>
                         <div className="pfh-cov"><b>{`${(Math.min(cobertura, 999) * w).toLocaleString('es-AR', { maximumFractionDigits: 1 })}%`}</b><span>cobertura</span></div>
                     </div>
                 </section>
@@ -135,17 +136,17 @@ const Profit = ({ app, onEditar, vuelta }) => {
                     <div className="pfh-fila">
                         <span className="pfh-rl">Disponible<b>{money0(liq)}</b></span>
                         <Barra items={disp} escala={escala} w={w} elegido={elegido.disp} onElegir={elegir('disp')}
-                            hueco={neg ? { clase: 'deficit', v: -pro, t: `Déficit ${money(-pro)}` } : null} />
+                            hueco={neg ? { clase: 'deficit', v: -pro, t: `Déficit ${verMonto(-pro)}` } : null} />
                         <Leyenda items={disp} total={liq} elegido={elegido.disp} onElegir={elegir('disp')}>
-                            {neg && <span className="pfh-ch-fin neg">Déficit {money(-pro)}</span>}
+                            {neg && <span className="pfh-ch-fin neg">Déficit {verMonto(-pro)}</span>}
                         </Leyenda>
                     </div>
                     <div className="pfh-fila">
                         <span className="pfh-rl">Comprometido<b>{money0(gastos)}</b></span>
                         <Barra items={comp} escala={escala} w={w} elegido={elegido.comp} onElegir={elegir('comp')}
-                            hueco={!neg && pro > 0 ? { clase: 'excedente', v: pro, t: `Excedente ${money(pro)}` } : null} />
+                            hueco={!neg && pro > 0 ? { clase: 'excedente', v: pro, t: `Excedente ${verMonto(pro)}` } : null} />
                         <Leyenda items={comp} total={gastos} elegido={elegido.comp} onElegir={elegir('comp')}>
-                            {!neg && pro > 0 && <span className="pfh-ch-fin pos">Excedente {money(pro)}</span>}
+                            {!neg && pro > 0 && <span className="pfh-ch-fin pos">Excedente {verMonto(pro)}</span>}
                         </Leyenda>
                     </div>
                 </section>
@@ -153,14 +154,14 @@ const Profit = ({ app, onEditar, vuelta }) => {
 
             <div className="pfh-col">
                 <section className="pfh-pn pfh-ej">
-                    <div><span className="eb">Ejecutado</span><b className="pfh-tot">{money(totEjec * w)}</b></div>
+                    <div><span className="eb">Ejecutado</span><b className="pfh-tot">{verMonto(totEjec * w)}</b></div>
                     <div className="pfh-stack">
-                        {ejec.map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ flexGrow: (x.v / (totEjec || 1)) * w, '--c': x.c }} />)}
+                        {ejec.map((x) => <i key={x.n} title={`${x.n} ${verMonto(x.v)}`} style={{ flexGrow: (x.v / (totEjec || 1)) * w, '--c': x.c }} />)}
                     </div>
                     <ul className="pfh-li">
                         {ejec.map((x) => (
                             <li key={x.n} style={{ '--c': x.c }}>
-                                <span>{x.n}</span><b>{money(x.v)}</b><em>{totEjec ? Math.round((x.v / totEjec) * 100) : 0}%</em>
+                                <span>{x.n}</span><b>{verMonto(x.v)}</b><em>{totEjec ? Math.round((x.v / totEjec) * 100) : 0}%</em>
                             </li>
                         ))}
                         {!ejec.length && <li className="pfh-nada">Nada ejecutado todavía</li>}

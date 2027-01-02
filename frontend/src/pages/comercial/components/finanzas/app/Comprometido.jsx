@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowUp, Lock, Plus, X } from 'lucide-react';
 import { numero } from './PanelAjustes';
-import { COLOR_PAYROLL, colorGasto, gastosDe, money, profitDe, r2, sum } from './modelo';
+import { COLOR_PAYROLL, colorGasto, gastosDe, profitDe, r2, sum } from './modelo';
+import { verMonto } from './montos';
 import { Humo } from './piezas';
 import { coma, money0, useAnimacion } from './profitPiezas';
 
@@ -53,23 +54,23 @@ const Comprometido = ({ app, vuelta }) => {
             <i style={{ left: `${(tramos[i].desde / escala) * 100 * w}%`, width: `${(items[i].v / escala) * 100 * w}%` }} />
         </span>
     );
-    const queda = (i) => <span data-l="Queda" className={`pfc-queda${tramos[i].queda < 0 ? ' neg' : ''}`}>{money(tramos[i].queda)}</span>;
+    const queda = (i) => <span data-l="Queda" className={`pfc-queda${tramos[i].queda < 0 ? ' neg' : ''}`}>{verMonto(tramos[i].queda)}</span>;
 
     return (
         <div className="pfh">
             <div className="pfh-col">
                 <section className="pfh-pn pfc">
                     <header className="pfc-cab">
-                        <div><span className="eb">Disponible</span><b>{money(liq * w)}</b></div>
+                        <div><span className="eb">Disponible</span><b>{verMonto(liq * w)}</b></div>
                         <div className="pfc-cols" aria-hidden="true"><span>Del mes</span><span>Ya gastado</span><span>Falta</span><span>Queda</span></div>
                     </header>
                     <ol className="pfc-li">
                         <li className="pfc-row" style={{ '--c': COLOR_PAYROLL }}>
                             <span className="pfc-n">1</span>
                             <span className="pfc-nom"><b>Payroll</b><small><Lock aria-hidden="true" />{payroll[4].personas} {payroll[4].personas === 1 ? 'persona' : 'personas'} por pagar</small></span>
-                            <span className="pfc-fijo" data-l="Del mes">{money(payroll[4].total)}</span>
-                            <span className="pfc-fijo" data-l="Ya pagado">{money(payroll[4].ya)}</span>
-                            <b className="pfc-falta">{money(payroll[1])}</b>
+                            <span className="pfc-fijo" data-l="Del mes">{verMonto(payroll[4].total)}</span>
+                            <span className="pfc-fijo" data-l="Ya pagado">{verMonto(payroll[4].ya)}</span>
+                            <b className="pfc-falta">{verMonto(payroll[1])}</b>
                             {queda(0)}
                             <span />
                             {pista(0)}
@@ -83,7 +84,7 @@ const Comprometido = ({ app, vuelta }) => {
                                 </span>
                                 <Monto valor={f.monto} disabled={!app.editable} onCambio={(x) => poner(i, 'monto', x)} corto="Del mes" rotulo={`Del mes: ${f.nombre || 'compromiso'}`} />
                                 <Monto valor={f.gastado} disabled={!app.editable} onCambio={(x) => poner(i, 'gastado', x)} corto="Ya gastado" rotulo={`Ya gastado: ${f.nombre || 'compromiso'}`} />
-                                <b className="pfc-falta">{money(falta(f))}</b>
+                                <b className="pfc-falta">{verMonto(falta(f))}</b>
                                 {queda(i + 1)}
                                 <span className="pfc-acc">
                                     {app.editable && i > 0 && (
@@ -114,9 +115,9 @@ const Comprometido = ({ app, vuelta }) => {
             <div className="pfh-col">
                 <section className="pfh-pn pfh-ej pfc-lado aura">
                     <Humo tam="mid" />
-                    <div className="pfc-tot"><span className="eb">Comprometido</span><b className="pfh-tot gold">{money(total * w)}</b></div>
+                    <div className="pfc-tot"><span className="eb">Comprometido</span><b className="pfh-tot gold">{verMonto(total * w)}</b></div>
                     <div className="pfh-stack">
-                        {items.filter((x) => x.v > 0).map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ flexGrow: (x.v / (total || 1)) * w, '--c': x.c }} />)}
+                        {items.filter((x) => x.v > 0).map((x) => <i key={x.n} title={`${x.n} ${verMonto(x.v)}`} style={{ flexGrow: (x.v / (total || 1)) * w, '--c': x.c }} />)}
                     </div>
                     <ul className="pfh-li">
                         {items.map((x, i) => (
@@ -126,7 +127,7 @@ const Comprometido = ({ app, vuelta }) => {
                 </section>
                 <section className="pfh-pn pfc-pro">
                     <div className={`pfh-res ${pro < 0 ? 'neg' : 'pos'}`}>
-                        <div><span className="eb">Profit</span><b>{money(pro * w)}</b></div>
+                        <div><span className="eb">Profit</span><b>{verMonto(pro * w)}</b></div>
                         <div className="pfh-cov"><b>{`${(Math.min(cobertura, 999) * w).toLocaleString('es-AR', { maximumFractionDigits: 1 })}%`}</b><span>cobertura</span></div>
                     </div>
                 </section>
